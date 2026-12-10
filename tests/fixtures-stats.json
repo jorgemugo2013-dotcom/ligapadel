@@ -1,0 +1,835 @@
+{
+ "backup": {
+  "app": "padel-elo",
+  "version": 1,
+  "players": [
+   {
+    "id": "p1",
+    "name": "Ana",
+    "initialElo": 1000,
+    "playsToday": true,
+    "sortIndex": 0,
+    "createdAt": 0
+   },
+   {
+    "id": "p2",
+    "name": "Luis",
+    "initialElo": 1000,
+    "playsToday": true,
+    "sortIndex": 1,
+    "createdAt": 1
+   },
+   {
+    "id": "p3",
+    "name": "Pablo",
+    "initialElo": 1000,
+    "playsToday": true,
+    "sortIndex": 2,
+    "createdAt": 2
+   },
+   {
+    "id": "p4",
+    "name": "Marta",
+    "initialElo": 1050,
+    "playsToday": true,
+    "sortIndex": 3,
+    "createdAt": 3
+   },
+   {
+    "id": "p5",
+    "name": "Carlos",
+    "initialElo": 1000,
+    "playsToday": true,
+    "sortIndex": 4,
+    "createdAt": 4
+   },
+   {
+    "id": "p6",
+    "name": "Lucía",
+    "initialElo": 1000,
+    "playsToday": true,
+    "sortIndex": 5,
+    "createdAt": 5
+   }
+  ],
+  "matches": [
+   {
+    "id": "m00",
+    "date": "2026-10-01",
+    "createdAt": 1000,
+    "a1": "p3",
+    "a2": "p2",
+    "b1": "p4",
+    "b2": "p6",
+    "setsA": 2,
+    "setsB": 0
+   },
+   {
+    "id": "m01",
+    "date": "2026-10-03",
+    "createdAt": 1001,
+    "a1": "p1",
+    "a2": "p5",
+    "b1": "p6",
+    "b2": "p2",
+    "setsA": 3,
+    "setsB": 0
+   },
+   {
+    "id": "m02",
+    "date": "2026-10-04",
+    "createdAt": 1002,
+    "a1": "p1",
+    "a2": "p5",
+    "b1": "p2",
+    "b2": "p6",
+    "setsA": 2,
+    "setsB": 0
+   },
+   {
+    "id": "m03",
+    "date": "2026-10-06",
+    "createdAt": 1003,
+    "a1": "p4",
+    "a2": "p6",
+    "b1": "p1",
+    "b2": "p5",
+    "setsA": 2,
+    "setsB": 0
+   },
+   {
+    "id": "m04",
+    "date": "2026-10-07",
+    "createdAt": 1004,
+    "a1": "p5",
+    "a2": "p4",
+    "b1": "p1",
+    "b2": "p3",
+    "setsA": 2,
+    "setsB": 0
+   },
+   {
+    "id": "m05",
+    "date": "2026-10-09",
+    "createdAt": 1005,
+    "a1": "p2",
+    "a2": "p5",
+    "b1": "p1",
+    "b2": "p3",
+    "setsA": 3,
+    "setsB": 0
+   },
+   {
+    "id": "m06",
+    "date": "2026-10-10",
+    "createdAt": 1006,
+    "a1": "p4",
+    "a2": "p1",
+    "b1": "p2",
+    "b2": "p5",
+    "setsA": 3,
+    "setsB": 0
+   },
+   {
+    "id": "m07",
+    "date": "2026-10-12",
+    "createdAt": 1007,
+    "a1": "p2",
+    "a2": "p3",
+    "b1": "p4",
+    "b2": "p1",
+    "setsA": 3,
+    "setsB": 0
+   },
+   {
+    "id": "m08",
+    "date": "2026-10-13",
+    "createdAt": 1008,
+    "a1": "p1",
+    "a2": "p5",
+    "b1": "p3",
+    "b2": "p4",
+    "setsA": 1,
+    "setsB": 1
+   },
+   {
+    "id": "m09",
+    "date": "2026-10-15",
+    "createdAt": 1009,
+    "a1": "p2",
+    "a2": "p1",
+    "b1": "p6",
+    "b2": "p4",
+    "setsA": 2,
+    "setsB": 0
+   },
+   {
+    "id": "m10",
+    "date": "2026-10-16",
+    "createdAt": 1010,
+    "a1": "p5",
+    "a2": "p1",
+    "b1": "p6",
+    "b2": "p3",
+    "setsA": 2,
+    "setsB": 1
+   },
+   {
+    "id": "m11",
+    "date": "2026-10-17",
+    "createdAt": 1011,
+    "a1": "p4",
+    "a2": "p5",
+    "b1": "p6",
+    "b2": "p2",
+    "setsA": 0,
+    "setsB": 2
+   },
+   {
+    "id": "m12",
+    "date": "2026-10-19",
+    "createdAt": 1012,
+    "a1": "p5",
+    "a2": "p4",
+    "b1": "p3",
+    "b2": "p2",
+    "setsA": 2,
+    "setsB": 1
+   },
+   {
+    "id": "m13",
+    "date": "2026-10-20",
+    "createdAt": 1013,
+    "a1": "p2",
+    "a2": "p6",
+    "b1": "p1",
+    "b2": "p3",
+    "setsA": 1,
+    "setsB": 2
+   },
+   {
+    "id": "m14",
+    "date": "2026-10-22",
+    "createdAt": 1014,
+    "a1": "p5",
+    "a2": "p4",
+    "b1": "p3",
+    "b2": "p6",
+    "setsA": 0,
+    "setsB": 2
+   },
+   {
+    "id": "m15",
+    "date": "2026-10-23",
+    "createdAt": 1015,
+    "a1": "p3",
+    "a2": "p5",
+    "b1": "p1",
+    "b2": "p4",
+    "setsA": 3,
+    "setsB": 0
+   },
+   {
+    "id": "m16",
+    "date": "2026-10-25",
+    "createdAt": 1016,
+    "a1": "p4",
+    "a2": "p2",
+    "b1": "p3",
+    "b2": "p1",
+    "setsA": 0,
+    "setsB": 2
+   },
+   {
+    "id": "m17",
+    "date": "2026-10-26",
+    "createdAt": 1017,
+    "a1": "p4",
+    "a2": "p1",
+    "b1": "p5",
+    "b2": "p3",
+    "setsA": 3,
+    "setsB": 0
+   },
+   {
+    "id": "m18",
+    "date": "2026-10-28",
+    "createdAt": 1018,
+    "a1": "p3",
+    "a2": "p6",
+    "b1": "p5",
+    "b2": "p4",
+    "setsA": 0,
+    "setsB": 2
+   },
+   {
+    "id": "m19",
+    "date": "2026-10-29",
+    "createdAt": 1019,
+    "a1": "p5",
+    "a2": "p4",
+    "b1": "p1",
+    "b2": "p6",
+    "setsA": 1,
+    "setsB": 2
+   },
+   {
+    "id": "m20",
+    "date": "2026-10-30",
+    "createdAt": 1020,
+    "a1": "p4",
+    "a2": "p1",
+    "b1": "p5",
+    "b2": "p3",
+    "setsA": 1,
+    "setsB": 1
+   },
+   {
+    "id": "m21",
+    "date": "2026-11-01",
+    "createdAt": 1021,
+    "a1": "p3",
+    "a2": "p5",
+    "b1": "p4",
+    "b2": "p2",
+    "setsA": 1,
+    "setsB": 1
+   },
+   {
+    "id": "m22",
+    "date": "2026-11-02",
+    "createdAt": 1022,
+    "a1": "p4",
+    "a2": "p3",
+    "b1": "p1",
+    "b2": "p2",
+    "setsA": 1,
+    "setsB": 2
+   },
+   {
+    "id": "m23",
+    "date": "2026-11-04",
+    "createdAt": 1023,
+    "a1": "p2",
+    "a2": "p5",
+    "b1": "p1",
+    "b2": "p6",
+    "setsA": 2,
+    "setsB": 0
+   },
+   {
+    "id": "m24",
+    "date": "2026-11-05",
+    "createdAt": 1024,
+    "a1": "p2",
+    "a2": "p3",
+    "b1": "p6",
+    "b2": "p5",
+    "setsA": 2,
+    "setsB": 1
+   },
+   {
+    "id": "m25",
+    "date": "2026-11-07",
+    "createdAt": 1025,
+    "a1": "p4",
+    "a2": "p6",
+    "b1": "p5",
+    "b2": "p1",
+    "setsA": 2,
+    "setsB": 1
+   },
+   {
+    "id": "m26",
+    "date": "2026-11-08",
+    "createdAt": 1026,
+    "a1": "p4",
+    "a2": "p6",
+    "b1": "p3",
+    "b2": "p1",
+    "setsA": 0,
+    "setsB": 2
+   },
+   {
+    "id": "m27",
+    "date": "2026-11-10",
+    "createdAt": 1027,
+    "a1": "p5",
+    "a2": "p3",
+    "b1": "p4",
+    "b2": "p2",
+    "setsA": 1,
+    "setsB": 1
+   },
+   {
+    "id": "m28",
+    "date": "2026-11-11",
+    "createdAt": 1028,
+    "a1": "p4",
+    "a2": "p2",
+    "b1": "p5",
+    "b2": "p1",
+    "setsA": 2,
+    "setsB": 1
+   },
+   {
+    "id": "m29",
+    "date": "2026-11-13",
+    "createdAt": 1029,
+    "a1": "p2",
+    "a2": "p6",
+    "b1": "p5",
+    "b2": "p1",
+    "setsA": 0,
+    "setsB": 2
+   },
+   {
+    "id": "m30",
+    "date": "2026-11-14",
+    "createdAt": 1030,
+    "a1": "p5",
+    "a2": "p2",
+    "b1": "p3",
+    "b2": "p6",
+    "setsA": 2,
+    "setsB": 0
+   },
+   {
+    "id": "m31",
+    "date": "2026-11-15",
+    "createdAt": 1031,
+    "a1": "p2",
+    "a2": "p4",
+    "b1": "p3",
+    "b2": "p5",
+    "setsA": 3,
+    "setsB": 0
+   },
+   {
+    "id": "m32",
+    "date": "2026-11-17",
+    "createdAt": 1032,
+    "a1": "p3",
+    "a2": "p2",
+    "b1": "p1",
+    "b2": "p5",
+    "setsA": 1,
+    "setsB": 1
+   },
+   {
+    "id": "m33",
+    "date": "2026-11-18",
+    "createdAt": 1033,
+    "a1": "p5",
+    "a2": "p4",
+    "b1": "p6",
+    "b2": "p2",
+    "setsA": 0,
+    "setsB": 2
+   },
+   {
+    "id": "m34",
+    "date": "2026-11-20",
+    "createdAt": 1034,
+    "a1": "p1",
+    "a2": "p4",
+    "b1": "p5",
+    "b2": "p6",
+    "setsA": 2,
+    "setsB": 1
+   },
+   {
+    "id": "m35",
+    "date": "2026-11-21",
+    "createdAt": 1035,
+    "a1": "p1",
+    "a2": "p2",
+    "b1": "p4",
+    "b2": "p6",
+    "setsA": 2,
+    "setsB": 0
+   },
+   {
+    "id": "m36",
+    "date": "2026-11-23",
+    "createdAt": 1036,
+    "a1": "p3",
+    "a2": "p5",
+    "b1": "p1",
+    "b2": "p4",
+    "setsA": 2,
+    "setsB": 0
+   },
+   {
+    "id": "m37",
+    "date": "2026-11-24",
+    "createdAt": 1037,
+    "a1": "p5",
+    "a2": "p2",
+    "b1": "p1",
+    "b2": "p6",
+    "setsA": 3,
+    "setsB": 0
+   },
+   {
+    "id": "m38",
+    "date": "2026-11-26",
+    "createdAt": 1038,
+    "a1": "p1",
+    "a2": "p6",
+    "b1": "p2",
+    "b2": "p3",
+    "setsA": 0,
+    "setsB": 2
+   },
+   {
+    "id": "m39",
+    "date": "2026-11-27",
+    "createdAt": 1039,
+    "a1": "p2",
+    "a2": "p3",
+    "b1": "p5",
+    "b2": "p4",
+    "setsA": 1,
+    "setsB": 2
+   },
+   {
+    "id": "m40",
+    "date": "2026-11-28",
+    "createdAt": 1040,
+    "a1": "p4",
+    "a2": "p1",
+    "b1": "p5",
+    "b2": "p2",
+    "setsA": 0,
+    "setsB": 2
+   },
+   {
+    "id": "m41",
+    "date": "2026-11-30",
+    "createdAt": 1041,
+    "a1": "p4",
+    "a2": "p6",
+    "b1": "p3",
+    "b2": "p1",
+    "setsA": 2,
+    "setsB": 1
+   },
+   {
+    "id": "m42",
+    "date": "2026-12-01",
+    "createdAt": 1042,
+    "a1": "p1",
+    "a2": "p3",
+    "b1": "p5",
+    "b2": "p2",
+    "setsA": 1,
+    "setsB": 1
+   },
+   {
+    "id": "m43",
+    "date": "2026-12-03",
+    "createdAt": 1043,
+    "a1": "p2",
+    "a2": "p5",
+    "b1": "p1",
+    "b2": "p4",
+    "setsA": 3,
+    "setsB": 0
+   },
+   {
+    "id": "m44",
+    "date": "2026-12-04",
+    "createdAt": 1044,
+    "a1": "p3",
+    "a2": "p2",
+    "b1": "p1",
+    "b2": "p6",
+    "setsA": 1,
+    "setsB": 2
+   },
+   {
+    "id": "m45",
+    "date": "2026-12-06",
+    "createdAt": 1045,
+    "a1": "p6",
+    "a2": "p1",
+    "b1": "p3",
+    "b2": "p4",
+    "setsA": 1,
+    "setsB": 2
+   },
+   {
+    "id": "m46",
+    "date": "2026-12-07",
+    "createdAt": 1046,
+    "a1": "p2",
+    "a2": "p3",
+    "b1": "p6",
+    "b2": "p5",
+    "setsA": 3,
+    "setsB": 0
+   },
+   {
+    "id": "m47",
+    "date": "2026-12-09",
+    "createdAt": 1047,
+    "a1": "p5",
+    "a2": "p3",
+    "b1": "p2",
+    "b2": "p6",
+    "setsA": 2,
+    "setsB": 1
+   }
+  ],
+  "settings": {
+   "k": 32,
+   "bonus": 0.25,
+   "balanced": true
+  }
+ },
+ "ref": {
+  "elo": {
+   "p1": 986.757001,
+   "p2": 1142.323732,
+   "p3": 1016.355045,
+   "p4": 1000.996865,
+   "p5": 1055.380341,
+   "p6": 848.187017
+  },
+  "max": {
+   "p1": 1083.456402,
+   "p2": 1162.619992,
+   "p3": 1059.556143,
+   "p4": 1095.626151,
+   "p5": 1060.495931,
+   "p6": 1000.0
+  },
+  "periods": {
+   "7d": {
+    "p1": {
+     "played": 2,
+     "wins": 1,
+     "losses": 1,
+     "draws": 0,
+     "eloDiff": 7.832,
+     "bestWin": 1,
+     "worstLoss": 1
+    },
+    "p2": {
+     "played": 3,
+     "wins": 1,
+     "losses": 2,
+     "draws": 0,
+     "eloDiff": -20.29626,
+     "bestWin": 1,
+     "worstLoss": 1
+    },
+    "p3": {
+     "played": 4,
+     "wins": 3,
+     "losses": 1,
+     "draws": 0,
+     "eloDiff": 25.522323,
+     "bestWin": 3,
+     "worstLoss": 1
+    },
+    "p4": {
+     "played": 1,
+     "wins": 1,
+     "losses": 0,
+     "draws": 0,
+     "eloDiff": 14.692038,
+     "bestWin": 1,
+     "worstLoss": 0
+    },
+    "p5": {
+     "played": 2,
+     "wins": 1,
+     "losses": 1,
+     "draws": 0,
+     "eloDiff": -2.227778,
+     "bestWin": 1,
+     "worstLoss": 1
+    },
+    "p6": {
+     "played": 4,
+     "wins": 1,
+     "losses": 3,
+     "draws": 0,
+     "eloDiff": -25.522323,
+     "bestWin": 1,
+     "worstLoss": 3
+    }
+   },
+   "30d": {
+    "p1": {
+     "played": 14,
+     "wins": 4,
+     "losses": 8,
+     "draws": 2,
+     "eloDiff": -68.865275,
+     "bestWin": 2,
+     "worstLoss": 5
+    },
+    "p2": {
+     "played": 16,
+     "wins": 10,
+     "losses": 4,
+     "draws": 2,
+     "eloDiff": 90.52599,
+     "bestWin": 4,
+     "worstLoss": 1
+    },
+    "p3": {
+     "played": 12,
+     "wins": 5,
+     "losses": 5,
+     "draws": 2,
+     "eloDiff": -12.958832,
+     "bestWin": 3,
+     "worstLoss": 2
+    },
+    "p4": {
+     "played": 11,
+     "wins": 6,
+     "losses": 5,
+     "draws": 0,
+     "eloDiff": 14.568653,
+     "bestWin": 2,
+     "worstLoss": 2
+    },
+    "p5": {
+     "played": 15,
+     "wins": 8,
+     "losses": 5,
+     "draws": 2,
+     "eloDiff": 52.73355,
+     "bestWin": 4,
+     "worstLoss": 2
+    },
+    "p6": {
+     "played": 12,
+     "wins": 3,
+     "losses": 9,
+     "draws": 0,
+     "eloDiff": -76.004086,
+     "bestWin": 2,
+     "worstLoss": 4
+    }
+   },
+   "mes": {
+    "p1": {
+     "played": 4,
+     "wins": 1,
+     "losses": 2,
+     "draws": 1,
+     "eloDiff": -5.135617,
+     "bestWin": 1,
+     "worstLoss": 1
+    },
+    "p2": {
+     "played": 5,
+     "wins": 2,
+     "losses": 2,
+     "draws": 1,
+     "eloDiff": -7.328643,
+     "bestWin": 1,
+     "worstLoss": 1
+    },
+    "p3": {
+     "played": 5,
+     "wins": 3,
+     "losses": 1,
+     "draws": 1,
+     "eloDiff": 30.349943,
+     "bestWin": 3,
+     "worstLoss": 1
+    },
+    "p4": {
+     "played": 2,
+     "wins": 1,
+     "losses": 1,
+     "draws": 0,
+     "eloDiff": -3.103198,
+     "bestWin": 1,
+     "worstLoss": 1
+    },
+    "p5": {
+     "played": 4,
+     "wins": 2,
+     "losses": 1,
+     "draws": 1,
+     "eloDiff": 10.739838,
+     "bestWin": 1,
+     "worstLoss": 1
+    },
+    "p6": {
+     "played": 4,
+     "wins": 1,
+     "losses": 3,
+     "draws": 0,
+     "eloDiff": -25.522323,
+     "bestWin": 1,
+     "worstLoss": 3
+    }
+   },
+   "all": {
+    "p1": {
+     "played": 34,
+     "wins": 15,
+     "losses": 15,
+     "draws": 4,
+     "eloDiff": -13.242999,
+     "bestWin": 3,
+     "worstLoss": 5
+    },
+    "p2": {
+     "played": 32,
+     "wins": 18,
+     "losses": 10,
+     "draws": 4,
+     "eloDiff": 142.323732,
+     "bestWin": 4,
+     "worstLoss": 3
+    },
+    "p3": {
+     "played": 31,
+     "wins": 13,
+     "losses": 12,
+     "draws": 6,
+     "eloDiff": 16.355045,
+     "bestWin": 4,
+     "worstLoss": 2
+    },
+    "p4": {
+     "played": 32,
+     "wins": 13,
+     "losses": 15,
+     "draws": 4,
+     "eloDiff": -49.003135,
+     "bestWin": 3,
+     "worstLoss": 3
+    },
+    "p5": {
+     "played": 36,
+     "wins": 17,
+     "losses": 13,
+     "draws": 6,
+     "eloDiff": 55.380341,
+     "bestWin": 4,
+     "worstLoss": 2
+    },
+    "p6": {
+     "played": 27,
+     "wins": 8,
+     "losses": 19,
+     "draws": 0,
+     "eloDiff": -151.812983,
+     "bestWin": 2,
+     "worstLoss": 4
+    }
+   }
+  }
+ }
+}

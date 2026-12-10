@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 1100" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <pattern id="turf" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="none"/>
+      <circle cx="2" cy="2" r="1" fill="#fff" fill-opacity=".07"/>
+      <circle cx="6" cy="6" r="1" fill="#000" fill-opacity=".06"/>
+    </pattern>
+    <radialGradient id="light" cx="50%" cy="50%" r="75%">
+      <stop offset="0" stop-color="#fff" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".28"/>
+    </radialGradient>
+  </defs>
+  <!-- suelo exterior -->
+  <rect width="600" height="1100" fill="#2f7a58"/>
+  <rect width="600" height="1100" fill="url(#turf)"/>
+  <!-- pista -->
+  <rect x="50" y="50" width="500" height="1000" fill="#2765b3"/>
+  <rect x="50" y="50" width="500" height="1000" fill="url(#turf)"/>
+  <!-- líneas -->
+  <g stroke="#fff" stroke-width="4" fill="none" stroke-linecap="square">
+    <rect x="50" y="50" width="500" height="1000"/>
+    <line x1="50" y1="202.5" x2="550" y2="202.5"/>
+    <line x1="50" y1="897.5" x2="550" y2="897.5"/>
+    <line x1="300" y1="202.5" x2="300" y2="897.5"/>
+  </g>
+  <!-- cristales y estructura -->
+  <rect x="40" y="40" width="520" height="1020" rx="10" fill="none" stroke="#d6ecff" stroke-opacity=".55" stroke-width="12"/>
+  <rect x="34" y="34" width="532" height="1032" rx="12" fill="none" stroke="#56626b" stroke-width="3"/>
+  <!-- red -->
+  <line x1="30" y1="560" x2="570" y2="560" stroke="#000" stroke-opacity=".28" stroke-width="12"/>
+  <line x1="30" y1="550" x2="570" y2="550" stroke="#fff" stroke-opacity=".55" stroke-width="10" stroke-dasharray="2 3"/>
+  <line x1="30" y1="545" x2="570" y2="545" stroke="#f4f4f4" stroke-width="5"/>
+  <circle cx="30" cy="550" r="10" fill="#3b444b"/><circle cx="570" cy="550" r="10" fill="#3b444b"/>
+  <!-- iluminación -->
+  <rect width="600" height="1100" fill="url(#light)"/>
+</svg>

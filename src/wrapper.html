@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pádel ELO">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1E9E5A">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="__CSP__">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Pádel ELO</title>
+<style>
+:root{--accent:#1E9E5A;--bg:#F2F2F7;--card:#fff;--text:#111;--muted:#6E6E73;--line:rgba(60,60,67,.18)}
+@media (prefers-color-scheme:dark){:root{--accent:#4DD184;--bg:#000;--card:#1C1C1E;--text:#F2F2F7;--muted:#98989F;--line:rgba(84,84,88,.6)}}
+*{box-sizing:border-box}
+:root{--veil:rgba(242,242,247,.55)}
+@media (prefers-color-scheme:dark){:root{--veil:rgba(0,0,0,.6)}}
+body{background:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--veil),var(--veil)),url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20600%201100%22%20preserveAspectRatio=%22xMidYMid%20slice%22%3E%3Cdefs%3E%3Cpattern%20id=%22turf%22%20width=%228%22%20height=%228%22%20patternUnits=%22userSpaceOnUse%22%3E%3Crect%20width=%228%22%20height=%228%22%20fill=%22none%22/%3E%3Ccircle%20cx=%222%22%20cy=%222%22%20r=%221%22%20fill=%22%23fff%22%20fill-opacity=%22.07%22/%3E%3Ccircle%20cx=%226%22%20cy=%226%22%20r=%221%22%20fill=%22%23000%22%20fill-opacity=%22.06%22/%3E%3C/pattern%3E%3CradialGradient%20id=%22light%22%20cx=%2250%25%22%20cy=%2250%25%22%20r=%2275%25%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%23fff%22%20stop-opacity=%22.14%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23000%22%20stop-opacity=%22.28%22/%3E%3C/radialGradient%3E%3C/defs%3E%3C%21--%20suelo%20exterior%20--%3E%3Crect%20width=%22600%22%20height=%221100%22%20fill=%22%232f7a58%22/%3E%3Crect%20width=%22600%22%20height=%221100%22%20fill=%22url(%23turf)%22/%3E%3C%21--%20pista%20--%3E%3Crect%20x=%2250%22%20y=%2250%22%20width=%22500%22%20height=%221000%22%20fill=%22%232765b3%22/%3E%3Crect%20x=%2250%22%20y=%2250%22%20width=%22500%22%20height=%221000%22%20fill=%22url(%23turf)%22/%3E%3C%21--%20l%C3%ADneas%20--%3E%3Cg%20stroke=%22%23fff%22%20stroke-width=%224%22%20fill=%22none%22%20stroke-linecap=%22square%22%3E%3Crect%20x=%2250%22%20y=%2250%22%20width=%22500%22%20height=%221000%22/%3E%3Cline%20x1=%2250%22%20y1=%22202.5%22%20x2=%22550%22%20y2=%22202.5%22/%3E%3Cline%20x1=%2250%22%20y1=%22897.5%22%20x2=%22550%22%20y2=%22897.5%22/%3E%3Cline%20x1=%22300%22%20y1=%22202.5%22%20x2=%22300%22%20y2=%22897.5%22/%3E%3C/g%3E%3C%21--%20cristales%20y%20estructura%20--%3E%3Crect%20x=%2240%22%20y=%2240%22%20width=%22520%22%20height=%221020%22%20rx=%2210%22%20fill=%22none%22%20stroke=%22%23d6ecff%22%20stroke-opacity=%22.55%22%20stroke-width=%2212%22/%3E%3Crect%20x=%2234%22%20y=%2234%22%20width=%22532%22%20height=%221032%22%20rx=%2212%22%20fill=%22none%22%20stroke=%22%2356626b%22%20stroke-width=%223%22/%3E%3C%21--%20red%20--%3E%3Cline%20x1=%2230%22%20y1=%22560%22%20x2=%22570%22%20y2=%22560%22%20stroke=%22%23000%22%20stroke-opacity=%22.28%22%20stroke-width=%2212%22/%3E%3Cline%20x1=%2230%22%20y1=%22550%22%20x2=%22570%22%20y2=%22550%22%20stroke=%22%23fff%22%20stroke-opacity=%22.55%22%20stroke-width=%2210%22%20stroke-dasharray=%222%203%22/%3E%3Cline%20x1=%2230%22%20y1=%22545%22%20x2=%22570%22%20y2=%22545%22%20stroke=%22%23f4f4f4%22%20stroke-width=%225%22/%3E%3Ccircle%20cx=%2230%22%20cy=%22550%22%20r=%2210%22%20fill=%22%233b444b%22/%3E%3Ccircle%20cx=%22570%22%20cy=%22550%22%20r=%2210%22%20fill=%22%233b444b%22/%3E%3C%21--%20iluminaci%C3%B3n%20--%3E%3Crect%20width=%22600%22%20height=%221100%22%20fill=%22url(%23light)%22/%3E%3C/svg%3E") center/contain no-repeat #2f7a58}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
+form{width:100%;max-width:360px;text-align:center;background:var(--card);border-radius:22px;padding:28px 22px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+img{width:96px;height:96px;border-radius:22px;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+h1{font-size:28px;margin:18px 0 4px}
+p{color:var(--muted);margin:0 0 24px}
+input[type=password]{width:100%;font:inherit;font-size:17px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);outline:none}
+input[type=password]:focus{border-color:var(--accent)}
+label{display:flex;align-items:center;gap:8px;justify-content:center;margin:14px 0;color:var(--muted);font-size:15px}
+label input{width:20px;height:20px;accent-color:var(--accent)}
+button{width:100%;font:inherit;font-weight:600;font-size:17px;padding:14px;border:0;border-radius:12px;background:var(--accent);color:#fff}
+button:disabled{opacity:.6}
+body{background:transparent}
+.err{color:#E5484D;font-size:15px;min-height:22px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap" id="login" hidden>
+  <form id="f" autocomplete="on">
+    <img src="apple-touch-icon.png" alt="">
+    <h1>Pádel ELO</h1>
+    <p>Introduce la contraseña del grupo</p>
+    <input type="text" name="username" value="padel-elo" autocomplete="username" hidden>
+    <input type="password" id="pw" placeholder="Contraseña" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+    <label><input type="checkbox" id="rem" checked> Recordar en este dispositivo</label>
+    <button id="go" type="submit">Entrar</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+</div>
+<script>
+(function(){
+  // Pantalla de la contraseña del grupo. La app va cifrada (AES-256-GCM, clave derivada con PBKDF2-SHA256).
+  // Si se marca «Recordar», la clave se guarda en este dispositivo como CryptoKey NO exportable en IndexedDB:
+  // ningún script puede leerla, solo usarla para descifrar esta app.
+  var SALT="__SALT__", IV="__IV__", ITER=__ITER__, DATA="__DATA__";
+  var DB="padel-liga", ST="claves", K="grupo";
+  var dec = function(b){ var s=atob(b), u=new Uint8Array(s.length); for(var i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; };
+  var subtle = window.crypto && window.crypto.subtle;
+  function idb(mode, fn){
+    return new Promise(function(ok, ko){
+      if(!window.indexedDB) return ko(new Error("sin IndexedDB"));
+      var r=indexedDB.open(DB,1);
+      r.onupgradeneeded=function(){ r.result.createObjectStore(ST); };
+      r.onerror=function(){ ko(r.error); };
+      r.onsuccess=function(){ var db=r.result, tx=db.transaction(ST,mode), q=fn(tx.objectStore(ST));
+        tx.oncomplete=function(){ db.close(); ok(q && q.result); }; tx.onerror=function(){ db.close(); ko(tx.error); }; };
+    });
+  }
+  window.__padelForgetKey = function(){ try{ localStorage.removeItem("padel-elo-key"); }catch(e){} return idb("readwrite", function(s){ return s.delete(K); }).catch(function(){}); };
+  function show(msg){ document.getElementById("login").hidden=false; if(msg) document.getElementById("err").textContent=msg; }
+  async function open(key){
+    var plain = await subtle.decrypt({name:"AES-GCM", iv:dec(IV)}, key, dec(DATA));
+    var html = new TextDecoder().decode(plain);
+    document.open(); document.write(html); document.close();
+  }
+  async function derive(pw){
+    var base = await subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+    return subtle.deriveKey({name:"PBKDF2", salt:dec(SALT), iterations:ITER, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  }
+  if(!subtle){ show("Este navegador no permite abrir la app (hace falta una conexión https)."); return; }
+  (async function(){
+    try{ localStorage.removeItem("padel-elo-key"); }catch(e){}            // formato antiguo (clave legible): se borra
+    var saved=null; try{ saved=await idb("readonly", function(s){ return s.get(K); }); }catch(e){}
+    if(saved){
+      try{ await open(saved); return; }
+      catch(e){ await window.__padelForgetKey(); }                         // la contraseña del grupo ha cambiado
+    }
+    show();
+    setTimeout(function(){ document.getElementById("pw").focus(); }, 50);
+  })();
+  document.getElementById("f").addEventListener("submit", async function(e){
+    e.preventDefault();
+    var btn=document.getElementById("go"), err=document.getElementById("err");
+    btn.disabled=true; btn.textContent="Comprobando…"; err.textContent="";
+    var key;
+    try{
+      key=await derive(document.getElementById("pw").value);
+      await subtle.decrypt({name:"AES-GCM", iv:dec(IV)}, key, dec(DATA));
+    }catch(x){
+      btn.disabled=false; btn.textContent="Entrar"; err.textContent="Contraseña incorrecta.";
+      var pw=document.getElementById("pw"); pw.select(); return;
+    }
+    if(document.getElementById("rem").checked){ try{ await idb("readwrite", function(s){ return s.put(key, K); }); }catch(e2){} }
+    await open(key);
+  });
+})();
+</script>
+<style id="gradas-css">
+body::before{background:linear-gradient(var(--veil),var(--veil)),#2f7a58 !important}
+.pista-c{position:fixed;top:14px;bottom:14px;z-index:-1;pointer-events:none;border:7px solid rgba(214,236,255,.55);outline:2px solid #56626b;border-radius:10px;background:#2765b3;overflow:hidden}
+.pista-c svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pista-c:after{content:"";position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at center,rgba(255,255,255,.12),rgba(0,0,0,.25)),linear-gradient(var(--veil),var(--veil))}
+.carril{position:fixed;top:0;bottom:0;z-index:-1;pointer-events:none;
+  background:repeating-linear-gradient(180deg,#77818a 0 46px,#6c767f 46px 48px)}
+.carril .banco,.carril .mochila{position:absolute;z-index:3;filter:drop-shadow(2px 3px 2px rgba(0,0,0,.35))}
+@media (prefers-color-scheme:dark){.carril .banco,.carril .mochila{filter:drop-shadow(2px 3px 2px rgba(0,0,0,.35)) brightness(.85)}}
+.carril .banco svg,.carril .mochila svg{width:100%;height:100%;display:block}
+.pista-c .bola{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;z-index:3;
+  background:radial-gradient(circle at 35% 35%,#fbffb0,#e3f23a 45%,#b9c81c);box-shadow:1px 2px 2px rgba(0,0,0,.35)}
+.carril.izq{border-left:4px solid #e2b93b}
+.carril.der{border-right:4px solid #e2b93b}
+.carril:after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(var(--veil),var(--veil))}
+.gradas{position:fixed;top:0;bottom:0;z-index:-1;pointer-events:none;overflow:hidden;
+  background:repeating-linear-gradient(180deg,#46525b 0 var(--rh),#3a454d var(--rh) calc(var(--rh)*2));
+  box-shadow:inset 0 0 40px rgba(0,0,0,.35)}
+.gradas.izq{left:0}
+.gradas.der{right:0}
+.gradas .fan{position:absolute;width:52px;height:60px}
+.gradas .fan svg{width:100%;height:100%;display:block}
+.gradas .fan.cheer{animation:gradas-bote .45s ease-in-out 6 alternate}
+@keyframes gradas-bote{to{transform:translateY(-9px)}}
+.gradas .bocadillo{position:absolute;z-index:2;max-width:var(--bw);padding:7px 11px;background:#fff;color:#111;
+  border:2.5px solid #111;border-radius:16px;font:800 15px/1.15 "Comic Sans MS","Chalkboard SE","Marker Felt",cursive;
+  text-align:center;box-shadow:3px 3px 0 rgba(0,0,0,.35);transform-origin:var(--tx) 100%;animation:gradas-pop .3s cubic-bezier(.2,1.6,.4,1)}
+.gradas .bocadillo:after,.gradas .bocadillo:before{content:"";position:absolute;left:var(--tx);border-style:solid}
+.gradas .bocadillo:before{bottom:-14px;margin-left:-9px;border-width:14px 9px 0 9px;border-color:#111 transparent transparent}
+.gradas .bocadillo:after{bottom:-9px;margin-left:-6px;border-width:10px 6px 0 6px;border-color:#fff transparent transparent}
+.gradas .bocadillo.fuera{animation:gradas-out .2s forwards}
+@keyframes gradas-pop{from{transform:scale(0)}}
+@keyframes gradas-out{to{transform:scale(0);opacity:0}}
+@media (prefers-color-scheme:dark){.gradas .fan{filter:brightness(.82)}}
+@media (prefers-reduced-motion:reduce){.gradas .fan.cheer,.gradas .bocadillo{animation:none}}
+</style>
+<script id="gradas-js">
+(function () {
+  if (window.__gradasStop) window.__gradasStop();
+  var FRASES = ["¡Vamos, vamos, vamos!", "¡Qué bandeja!", "Esa víbora, madre mía", "¡Por tres metros!", "¡Por cuatro!", "Bajadita y a la red", "¡Eso es pádel del bueno!", "¡Golpe de campeón!", "¡Qué globo más rico!", "¡Remontada a la vista!", "Ese smash ha roto el cristal", "¡Olé, olé y olé!", "¡A por el set!", "¡Bola de partido!", "¡Qué derecha, chaval!", "¡Revés de seda!", "¡Ese chiquito ha sido arte!", "¡Qué paredes tiene!", "¡La pared es tuya!", "¡Muro en la red!", "¡Por ahí no pasa nadie!", "¡Eso no lo devuelve ni un profesional!", "¡Punto para los highlights!", "¡Al resumen de la semana!", "¡Qué reflejos!", "¡Volea perfecta!", "¡Dejada de lujo!", "¡Cómo la ha clavado!", "¡Esa ha salido por la puerta!", "¡Fuera de pista y punto!", "¡Venga, que esto se gana!", "¡Se nota el ELO!", "¡Sube ese ranking!", "¡Esos puntos ELO son tuyos!", "¡Qué pareja más compenetrada!", "¡Así se juega!", "¡Bravo!", "¡Ese es mi jugador!", "¡Te quiero en mi equipo!", "¡Puntazo de los que se recuerdan!", "¡Qué nivelazo!", "¡Esto parece una final!", "¡Sigue así, máquina!", "¡Crack!", "¡Fenómeno!", "¡Bestia!", "¡Qué animal!", "¡Tremendo!", "¡Qué partidazo!", "¡No pestañeéis!", "¡A muerte!", "¡Aguanta, aguanta!", "¡Defensa de hierro!", "¡Qué recuperación!", "¡Ha llegado de milagro!", "¡Contrapared de manual!", "¡Saque imposible!", "¡Venga, que vais ganando!", "¡Ese punto vale doble!", "¡Viva el pádel!", "¡Esto es mejor que la Champions!", "¡Pa' casa!", "¡Toma ya!", "¡Toma, toma, toma!", "¡Qué bonito!", "¡Así sí!", "¡Ese por tres me lo enmarco!", "¡Qué categoría!", "¡Clase!", "¡Elegancia pura!", "¡Eres el mejor de la pista!", "¡Venga, que se puede!", "¡Esa bola tenía GPS!", "¡Al rincón, como manda el manual!", "¡Qué manera de leer el juego!", "¡Eso ha sido magia!", "¡Ponle un monumento!", "¡Esto se merece una caña!", "¡Hoy invita el que gane!", "¡Ni la han visto pasar!", "¡Ese remate ha llegado a Cuenca!", "¡Esta pareja es de otro planeta!", "¡Nooo!", "¡A la red otra vez!", "¡Fuera!", "¡Eso iba fuera de casa!", "¡Al cristal no, por favor!", "¡Qué paquete!", "¡Mi abuela le da más fuerte!", "¡Mueve los pies!", "¡Que estás plantado!", "¡Despierta!", "¡Esa la saco yo con una sartén!", "¡Devuelve la pala!", "¡Vaya globo más corto!", "¡Le has dado con el marco!", "¡Ese smash ha acabado en el parking!", "¡Otra doble falta!", "¡Así no, hombre!", "¡Que esto no es tenis!", "¡Deja de mirar al público!", "¡Os están comiendo!", "¡Qué sufrimiento!", "¡No puedo mirar!", "¡Me voy al bar!", "¡Quién os ha enseñado a jugar!", "¡Ese ELO está en caída libre!", "¡Adiós a los puntos ELO!", "¡Te bajan al último puesto!", "¡Cambia de pareja!", "¡Hablad entre vosotros!", "¡Era tuya!", "¡Mía, mía... y no!", "¡Qué descoordinación!", "¡Esa la tenías!", "¡Ufff!", "¡Ay, ay, ay!", "¡Madre mía!", "¡Qué horror!", "¡Vaya tela!", "¡Estáis dormidos!", "¡Más ganas!", "¡Esto parece un funeral!", "¡Que alguien le pase agua!", "¡Se le ha olvidado jugar!", "¡Vaya bajón!", "¡Pelota regalada!", "¡Qué fallo más tonto!", "¡Esa no la falla ni mi sobrino!", "¡Árbitro, que salga!", "¡Vuelve a la escuela de pádel!", "¡Cómprate otra pala!", "¡Devolvedme la entrada!", "¡Qué desastre!", "¡Así no se gana!", "¡Se os escapa el partido!", "¡Corre, que no llegas!", "¡Demasiado tarde!", "¡Volea a la red, un clásico!", "¡Sube a la red, valiente!", "¡No te escondas en el fondo!", "¡Qué miedo a la red!", "¡Esa bandeja ha sido un plato!", "¡Víbora sin veneno!", "¡Menudo chiquito... chiquitito!", "¡Que te pesa el brazo!", "¡Calienta antes, hombre!", "¡Que no, que no, que no!", "¡Me duele verlo!", "¡Tirad la toalla!"];
+  var CAMBIO_MS = 15000;          // cada bocadillo cambia de persona y de frase cada 15 s
+  var FILAS_CARRIL = 3;           // butacas quitadas junto a la pista = ancho del pasillo
+  var PIEL = ["#FFE0C4", "#F6D3B3", "#EDC09A", "#D9A066", "#B87A4B", "#8D5524", "#5C3A21"];
+  var PELO = ["#2B1B12", "#4A2E1A", "#7A4A21", "#C68B3E", "#E8C36A", "#1A1A1A", "#8C8C8C", "#B5432A", "#F0E3C0"];
+  var ROPA = ["#E5484D", "#0A84FF", "#34C759", "#FF9500", "#AF52DE", "#FFD60A", "#5AC8FA", "#FF2D55", "#30B0C7", "#F2F2F7"];
+  var CW = 56, RH = 64;
+
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function pick(r, a) { return a[Math.floor(r() * a.length)]; }
+
+  // Personaje sentado en su butaca; f = 1 mira a la derecha, -1 a la izquierda (siempre hacia la pista)
+  function fan(r, f, seat) {
+    var skin = pick(r, PIEL), hair = pick(r, PELO), shirt = pick(r, ROPA), style = Math.floor(r() * 7);
+    var dx = 4 * f, ex = 30 + dx, far = 30 - 15 * f;
+    var s = '<svg viewBox="0 0 60 70" xmlns="http://www.w3.org/2000/svg">';
+    s += '<rect x="7" y="16" width="46" height="50" rx="10" fill="' + seat + '"/><rect x="7" y="16" width="46" height="8" rx="4" fill="#000" fill-opacity=".18"/>';
+    if (style === 4) s += '<circle cx="' + (30 - 17 * f) + '" cy="34" r="6" fill="' + hair + '"/>';
+    s += '<path d="M12 72 C12 54 20 49 30 49 S48 54 48 72Z" fill="' + shirt + '"/>';
+    s += '<rect x="26" y="42" width="8" height="9" rx="3" fill="' + skin + '"/>';
+    s += '<ellipse cx="' + far + '" cy="31" rx="3.2" ry="4.2" fill="' + skin + '"/>';
+    s += '<ellipse cx="30" cy="29" rx="15" ry="16.5" fill="' + skin + '"/>';
+    if (style === 0 || style === 4) s += '<path d="M15 27 C15 13 45 13 45 27 C40 21 22 20 15 27Z" fill="' + hair + '"/>';
+    else if (style === 1) s += '<path d="M14 36 C11 12 49 12 46 36 L43 36 C44 24 38 19 30 19 C22 19 16 24 17 36Z" fill="' + hair + '"/>';
+    else if (style === 2) s += '<path d="M15 25 L17 13 L21 19 L25 10 L29 18 L33 9 L36 18 L41 11 L42 19 L46 15 L45 26 C38 20 22 20 15 25Z" fill="' + hair + '"/>';
+    else if (style === 3) s += '<path d="M15.5 30 C15 24 17 22 18 21 L18 30Z M44.5 30 C45 24 43 22 42 21 L42 30Z" fill="' + hair + '"/>';
+    else if (style === 5) { for (var i = 0; i < 7; i++) s += '<circle cx="' + (16 + i * 4.7) + '" cy="' + (17 + Math.abs(i - 3) * 1.6) + '" r="5" fill="' + hair + '"/>'; }
+    else if (style === 6) s += '<path d="M15 24 C15 11 45 11 45 24Z" fill="' + shirt + '"/><path d="M' + (30 + 13 * f) + ' 23 L' + (30 + 24 * f) + ' 25 L' + (30 + 12 * f) + ' 26Z" fill="' + shirt + '" stroke="#000" stroke-opacity=".2"/>';
+    s += '<path d="M' + (ex - 8) + ' 23.5 l5 -1.2 M' + (ex + 3) + ' 22.3 l5 1.2" stroke="' + hair + '" stroke-width="1.6" stroke-linecap="round"/>';
+    s += '<ellipse cx="' + (ex - 5) + '" cy="28.5" rx="1.9" ry="2.6" fill="#1a1a1a"/><ellipse cx="' + (ex + 5) + '" cy="28.5" rx="1.9" ry="2.6" fill="#1a1a1a"/>';
+    if (r() < 0.18) s += '<g fill="none" stroke="#222" stroke-width="1.4"><circle cx="' + (ex - 5) + '" cy="28.5" r="4.2"/><circle cx="' + (ex + 5) + '" cy="28.5" r="4.2"/><path d="M' + (ex - 0.8) + ' 28.5h1.6"/></g>';
+    s += '<path d="M' + (ex + 0.5 * f) + ' 31 q' + (2.2 * f) + ' 2.5 0 3.4" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.2" stroke-linecap="round"/>';
+    var m = Math.floor(r() * 3);
+    if (m === 0) s += '<path d="M' + (ex - 4) + ' 37.5 q4 3.5 8 0" fill="none" stroke="#7a2d2d" stroke-width="1.6" stroke-linecap="round"/>';
+    else if (m === 1) s += '<ellipse cx="' + ex + '" cy="38.5" rx="3" ry="2.4" fill="#7a2d2d"/>';
+    else s += '<path d="M' + (ex - 4.5) + ' 37 q4.5 5 9 0Z" fill="#7a2d2d"/>';
+    s += '<circle cx="' + (ex - 9) + '" cy="34" r="2.3" fill="#ff6b6b" fill-opacity=".25"/><circle cx="' + (ex + 9) + '" cy="34" r="2.3" fill="#ff6b6b" fill-opacity=".25"/>';
+    return s + "</svg>";
+  }
+
+  // Pista vista desde arriba (se estira a lo ancho; las líneas mantienen su grosor)
+  var PISTA_SVG = '<svg viewBox="0 0 500 1000" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<g stroke="#fff" stroke-width="4" fill="none" vector-effect="non-scaling-stroke">' +
+    '<line x1="0" y1="152.5" x2="500" y2="152.5" vector-effect="non-scaling-stroke"/>' +
+    '<line x1="0" y1="847.5" x2="500" y2="847.5" vector-effect="non-scaling-stroke"/>' +
+    '<line x1="250" y1="152.5" x2="250" y2="847.5" vector-effect="non-scaling-stroke"/></g>' +
+    '<line x1="0" y1="503" x2="500" y2="503" stroke="#000" stroke-opacity=".28" stroke-width="10" vector-effect="non-scaling-stroke"/>' +
+    '<line x1="0" y1="500" x2="500" y2="500" stroke="#f4f4f4" stroke-width="5" vector-effect="non-scaling-stroke"/>' +
+    '<line x1="0" y1="494" x2="500" y2="494" stroke="#fff" stroke-opacity=".5" stroke-width="7" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/></svg>';
+
+  // Banco de madera visto desde arriba
+  var BANCO_SVG = '<svg viewBox="0 0 60 170" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<rect x="4" y="8" width="52" height="154" rx="5" fill="#3b3f44"/>' +
+    '<rect x="8" y="2" width="13" height="166" rx="3" fill="#b0784a"/><rect x="23.5" y="2" width="13" height="166" rx="3" fill="#c48a57"/><rect x="39" y="2" width="13" height="166" rx="3" fill="#a96f43"/>' +
+    '<g stroke="#000" stroke-opacity=".15" stroke-width="1"><path d="M12 20v30M27 60v40M45 30v25M14 110v35M30 125v30M44 95v45"/></g>' +
+    '<g fill="#555"><circle cx="14.5" cy="14" r="1.6"/><circle cx="30" cy="14" r="1.6"/><circle cx="45.5" cy="14" r="1.6"/><circle cx="14.5" cy="156" r="1.6"/><circle cx="30" cy="156" r="1.6"/><circle cx="45.5" cy="156" r="1.6"/></g></svg>';
+  function mochila(c) {
+    return '<svg viewBox="0 0 40 46" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M14 9 C14 2 26 2 26 9" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>' +
+      '<rect x="5" y="7" width="30" height="37" rx="10" fill="' + c + '"/>' +
+      '<rect x="5" y="7" width="30" height="10" rx="7" fill="#000" fill-opacity=".15"/>' +
+      '<rect x="10" y="25" width="20" height="15" rx="5" fill="#000" fill-opacity=".18"/>' +
+      '<path d="M10 28 h20" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="2 2"/>' +
+      '<rect x="18" y="20" width="4" height="7" rx="1.5" fill="#ddd"/></svg>';
+  }
+  // Bancos y mochilas en el pasillo (2 bancos y 2 mochilas por lado)
+  function amueblar(el, ancho, H, lado) {
+    var bw = 46, bh = Math.min(170, Math.round(H * 0.24));
+    var bx = Math.round((ancho - bw) / 2);
+    var mochilas = lado === "izq" ? ["#E5484D", "#1F5FAF"] : ["#34C759", "#FF9500"];
+    [0.30, 0.70].forEach(function (pos, i) {
+      var top = Math.round(H * pos - bh / 2);
+      var b = document.createElement("div"); b.className = "banco";
+      b.style.cssText = "left:" + bx + "px;top:" + top + "px;width:" + bw + "px;height:" + bh + "px";
+      b.innerHTML = BANCO_SVG; el.appendChild(b);
+      var m = document.createElement("div"); m.className = "mochila";
+      m.style.cssText = "left:" + (bx + 7) + "px;top:" + (top + (i === 0 ? 18 : bh - 58)) + "px;width:32px;height:37px;transform:rotate(" + (i === 0 ? -12 : 14) + "deg)";
+      m.innerHTML = mochila(mochilas[i]); el.appendChild(m);
+    });
+  }
+  // Pelotas de pádel repartidas por la pista (posición en % para que sigan en su sitio al cambiar el tamaño)
+  var BOLAS = [[24,30],[76,21],[42,63],[82,72],[17,82]];
+  function bolas(el) {
+    BOLAS.forEach(function (b) { var d = document.createElement("div"); d.className = "bola"; d.style.left = b[0] + "%"; d.style.top = b[1] + "%"; el.appendChild(d); });
+  }
+
+  var capas = [], zonas = [], timers = [], mazo = [];
+
+  function siguienteFrase() {
+    if (!mazo.length) { mazo = FRASES.slice(); for (var i = mazo.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = mazo[i]; mazo[i] = mazo[j]; mazo[j] = t; } }
+    return mazo.pop();
+  }
+
+  function add(cls, css, html) {
+    var el = document.createElement("div"); el.className = cls; el.setAttribute("aria-hidden", "true");
+    for (var k in css) el.style[k] = css[k];
+    if (html) el.innerHTML = html;
+    document.body.appendChild(el); capas.push(el); return el;
+  }
+
+  function limpiar() {
+    timers.forEach(function (t) { clearTimeout(t); clearInterval(t); }); timers = [];
+    capas.forEach(function (el) { el.remove(); }); capas = []; zonas = [];
+  }
+
+  function build() {
+    limpiar();
+    var W = window.innerWidth, H = window.innerHeight;
+    var carril = FILAS_CARRIL * CW;
+    // Pista: un 32,5 % de la pantalla (entre 440 y 720 px)
+    var pw = Math.round(Math.min(Math.max(W * 0.325, 440), 720));
+    var zw = Math.floor((W - pw) / 2 - carril);
+    if (zw < CW + 10) {                                 // pantalla estrecha (móvil): solo la pista
+      pw = Math.min(W - 16, 780);
+      bolas(add("pista-c", { left: Math.round((W - pw) / 2) + "px", width: pw + "px" }, PISTA_SVG));
+      return;
+    }
+    bolas(add("pista-c", { left: Math.round((W - pw) / 2) + "px", width: pw + "px" }, PISTA_SVG));
+    amueblar(add("carril izq", { left: zw + "px", width: carril + "px" }), carril - 4, H, "izq");
+    amueblar(add("carril der", { right: zw + "px", width: carril + "px" }), carril - 4, H, "der");
+    [["izq", 1, "#C0392B"], ["der", -1, "#1F5FAF"]].forEach(function (cfg, zi) {
+      var el = add("gradas " + cfg[0], { width: zw + "px" });
+      el.style.setProperty("--rh", RH + "px");
+      var cols = Math.floor(zw / CW), rows = Math.ceil(H / RH), r = rng(1234 + zi * 999);
+      var off = cfg[1] === 1 ? zw - cols * CW : 0, fans = [];   // pegadas al pasillo
+      for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) {
+        var d = document.createElement("div"); d.className = "fan";
+        var left = off + x * CW + 2, top = y * RH + 3;
+        d.style.left = left + "px"; d.style.top = top + "px";
+        if (r() < 0.07) d.innerHTML = '<svg viewBox="0 0 60 70"><rect x="7" y="16" width="46" height="50" rx="10" fill="' + cfg[2] + '"/><rect x="7" y="16" width="46" height="8" rx="4" fill="#000" fill-opacity=".18"/></svg>';
+        else { d.innerHTML = fan(r, cfg[1], cfg[2]); fans.push({ el: d, x: left, y: top }); }
+        el.appendChild(d);
+      }
+      var z = { el: el, fans: fans, w: zw, H: H, f: cfg[1], bocadillo: null, fan: null };
+      zonas.push(z);
+      // un bocadillo por grada; cambia cada 15 s (la derecha va desfasada 7,5 s)
+      var desfase = zi === 0 ? 300 : CAMBIO_MS / 2;
+      timers.push(setTimeout(function () { hablar(z); timers.push(setInterval(function () { hablar(z); }, CAMBIO_MS)); }, desfase));
+    });
+  }
+
+  function hablar(z) {
+    if (z.bocadillo) { var viejo = z.bocadillo; viejo.classList.add("fuera"); setTimeout(function () { viejo.remove(); }, 220); }
+    if (z.fan) z.fan.el.classList.remove("cheer");
+    z.bocadillo = null; z.fan = null;
+    if (document.hidden) return;
+    var cand = z.fans.filter(function (p) { return p.y > 130 && p.y < z.H - 150; });
+    if (!cand.length) return;
+    var p = cand[Math.floor(Math.random() * cand.length)];
+    var b = document.createElement("div");
+    b.className = "bocadillo"; b.textContent = siguienteFrase();
+    b.style.setProperty("--bw", Math.min(200, z.w - 12) + "px");
+    b.style.visibility = "hidden"; z.el.appendChild(b);
+    var w = b.offsetWidth, h = b.offsetHeight;
+    var cx = p.x + 26 + 2 * z.f;                       // centro de la cabeza
+    var left = Math.max(6, Math.min(z.w - w - 6, cx - w / 2));
+    b.style.left = left + "px"; b.style.top = (p.y - h - 6) + "px";
+    b.style.setProperty("--tx", Math.max(14, Math.min(w - 14, cx - left)) + "px");
+    b.style.visibility = "";
+    void p.el.offsetWidth; p.el.classList.add("cheer");
+    z.bocadillo = b; z.fan = p;
+  }
+
+  var rt;
+  function onResize() { clearTimeout(rt); rt = setTimeout(build, 200); }
+  window.addEventListener("resize", onResize);
+  window.__gradasStop = function () { clearTimeout(rt); window.removeEventListener("resize", onResize); limpiar(); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();
+})();
+</script>
+
+</body>
+</html>

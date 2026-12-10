@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pádel ELO">
+<meta name="theme-color" content="#1E9E5A">
+<meta http-equiv="Content-Security-Policy" content="__CSP__">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Pádel ELO</title>
+<style>
+:root{
+  --accent:#1E9E5A; --accent-soft:rgba(30,158,90,.12);
+  --a:#0A84FF; --b:#FF9500; --up:#1E9E5A; --down:#E5484D;
+  --bg:#F2F2F7; --card:#FFFFFF; --text:#111; --muted:#6E6E73; --line:rgba(60,60,67,.14); --fill:rgba(120,120,128,.12);
+  --gold:#F2BF1A; --silver:#B3B8BF; --bronze:#CC8040;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#000;--card:#1C1C1E;--text:#F2F2F7;--muted:#98989F;--line:rgba(84,84,88,.6);--fill:rgba(120,120,128,.24);--accent:#4DD184;--accent-soft:rgba(77,209,132,.16);--up:#4DD184}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding-bottom:calc(72px + var(--sb))}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);padding:calc(10px + var(--st)) 16px 8px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+header.top h1{margin:0;font-size:32px;font-weight:800;letter-spacing:-.5px}
+.iconbtn{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;background:var(--fill);color:var(--accent);font-size:22px;font-weight:600}
+.iconbtn[disabled]{opacity:.35}
+main{padding:4px 16px 24px;max-width:720px;margin:0 auto}
+.banner{font-size:13px;color:var(--muted);background:var(--card);border-radius:12px;padding:10px 12px;margin:6px 0 12px;display:flex;gap:8px;align-items:flex-start}
+.banner.warn{color:#9a6700;background:rgba(255,193,7,.15)}
+.section-title{font-size:13px;text-transform:uppercase;color:var(--muted);margin:22px 4px 6px;display:flex;justify-content:space-between;align-items:center;letter-spacing:.2px}
+.section-foot{font-size:13px;color:var(--muted);margin:6px 4px 0}
+.card{background:var(--card);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:11px 14px;min-height:48px;position:relative;width:100%;text-align:left}
+.row+.row{border-top:.5px solid var(--line)}
+.row.tap:active{background:var(--fill)}
+.grow{flex:1;min-width:0}
+.sub{font-size:13px;color:var(--muted)}
+.name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{color:var(--muted);opacity:.5;font-size:20px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+.tile{background:var(--card);border-radius:14px;padding:12px}
+.tile .t{font-size:12px;color:var(--muted)}
+.tile .v{font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.pos{width:34px;height:34px;border-radius:17px;display:grid;place-items:center;font-weight:700;background:var(--fill);flex:none}
+.pos.m1{background:var(--gold);color:#fff}.pos.m2{background:var(--silver);color:#fff}.pos.m3{background:var(--bronze);color:#fff}
+.elo{text-align:right}
+.elo .e{font-size:20px;font-weight:800}
+.up{color:var(--up)}.down{color:var(--down)}.zero{color:var(--muted)}
+.badge{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--fill);color:var(--muted);white-space:nowrap}
+.badge.up{background:rgba(30,158,90,.14);color:var(--up)}.badge.down{background:rgba(229,72,77,.14);color:var(--down)}
+.badge.play{background:var(--accent-soft);color:var(--accent)}
+.match{display:block;padding:12px 14px;width:100%;text-align:left}
+.match+.match{border-top:.5px solid var(--line)}
+.match:active{background:var(--fill)}
+.mhead{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-bottom:8px}
+.mbody{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.team{font-size:15px;line-height:1.3;min-width:0}
+.team div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team.r{text-align:right}
+.team.win{font-weight:700}
+.team.win.A{color:var(--a)}.team.win.B{color:var(--b)}
+.score{font-size:20px;font-weight:800}
+.empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty .ico{font-size:46px;margin-bottom:10px}
+.empty h2{color:var(--text);margin:0 0 6px;font-size:21px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 18px;border-radius:12px;font-weight:600;background:var(--accent);color:#fff;width:100%}
+.btn:active{opacity:.8}
+.btn.sec{background:var(--fill);color:var(--accent)}
+.btn.danger{background:rgba(229,72,77,.12);color:var(--down)}
+.btn.danger.solid{background:var(--down);color:#fff}
+.btn[disabled]{opacity:.4}
+.btnrow{display:flex;gap:10px;margin-top:10px}
+.link{color:var(--accent);font-weight:500;text-transform:none;font-size:14px}
+/* toggle */
+.sw{position:relative;width:51px;height:31px;flex:none}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw span{position:absolute;inset:0;background:var(--fill);border-radius:31px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:27px;height:27px;left:2px;top:2px;background:#fff;border-radius:50%;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:.2s}
+.sw input:checked+span{background:#34C759}
+.sw input:checked+span:before{transform:translateX(20px)}
+/* stepper */
+.stepper{display:flex;background:var(--fill);border-radius:9px;overflow:hidden;flex:none}
+.stepper button{width:44px;height:32px;font-size:20px;font-weight:500}
+.stepper button+button{border-left:.5px solid var(--line)}
+.stepper button[disabled]{opacity:.3}
+/* suggestion */
+.sugg{padding:16px 14px}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:start}
+.vs .lab{font-size:11px;font-weight:800;letter-spacing:.5px}
+.vs .p{font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vs .x{color:var(--muted);font-weight:600;padding-top:24px}
+.bar{height:8px;border-radius:4px;overflow:hidden;display:flex;margin:14px 0 6px;background:var(--b)}
+.bar i{display:block;background:var(--a)}
+.barlab{display:flex;justify-content:space-between;font-size:12px;font-weight:600}
+.rest{font-size:14px;color:var(--muted);margin-top:12px}
+/* sheet */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.overlay.anim{animation:fade .2s}
+.sheet{background:var(--bg);width:100%;max-width:720px;max-height:calc(100% - 24px - var(--st));border-radius:14px 14px 0 0;display:flex;flex-direction:column}
+.overlay.anim .sheet{animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:.5px solid var(--line);gap:8px}
+.sheet-h b{font-size:17px;text-align:center;flex:1}
+.sheet-h button{color:var(--accent);min-width:72px;text-align:left}
+.sheet-h button.r{text-align:right;font-weight:700}
+.sheet-h button[disabled]{opacity:.35}
+.sheet-b{overflow-y:auto;padding:4px 16px calc(24px + var(--sb));-webkit-overflow-scrolling:touch}
+@keyframes up{from{transform:translateY(100%)}}
+@keyframes fade{from{opacity:0}}
+.field{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;min-height:48px}
+.field+.field{border-top:.5px solid var(--line)}
+.field select,.field input[type=date],.field input[type=text],.field input[type=number]{border:0;background:transparent;text-align:right;max-width:62%;padding:6px 0;outline:none;color:var(--muted);-webkit-appearance:none;appearance:none}
+.field input[type=text]{text-align:left;max-width:none;flex:1;color:var(--text)}
+.field select{color:var(--accent);direction:rtl}
+.field select option{direction:ltr}
+.field.big .v{font-size:20px;font-weight:700}
+.kv{display:flex;justify-content:space-between;padding:11px 14px;gap:10px}
+.kv+.kv{border-top:.5px solid var(--line)}
+.kv span:last-child{color:var(--muted)}
+.err{color:var(--down);font-size:13px;margin:6px 4px 0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;padding:16px 14px}
+.hero .big{font-size:46px;font-weight:800;letter-spacing:-1px;line-height:1}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 14px 14px}
+.stats div{background:var(--fill);border-radius:10px;padding:8px 4px;text-align:center}
+.stats b{display:block;font-size:19px}
+.stats span{font-size:11px;color:var(--muted)}
+.chart{padding:10px 8px 6px}
+.chart svg{width:100%;height:auto;display:block}
+table.ex{width:100%;border-collapse:collapse;font-size:15px}
+table.ex th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:10px 14px 6px}
+table.ex td{padding:8px 14px;border-top:.5px solid var(--line)}
+table.ex th:not(:first-child),table.ex td:not(:first-child){text-align:right}
+.explain{padding:12px 14px;font-size:14px;line-height:1.5}
+.explain p{margin:0 0 8px}.explain p:last-child{margin:0;color:var(--muted)}
+textarea.io{width:100%;min-height:200px;border:0;border-radius:12px;padding:12px;background:var(--card);font:12px/1.4 ui-monospace,Menlo,monospace;resize:vertical}
+.order{display:flex;gap:4px}
+.order button{width:30px;height:30px;border-radius:8px;background:var(--fill);color:var(--accent);font-weight:700}
+.order button[disabled]{opacity:.25}
+/* tab bar */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:space-around;padding:6px 4px calc(6px + var(--sb));background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line)}
+nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:500;color:var(--muted);padding:4px 0}
+nav.tabs button svg{width:26px;height:26px}
+nav.tabs button.on{color:var(--accent)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--sb));background:rgba(30,30,30,.92);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:40;max-width:90%;text-align:center;animation:fade .2s}
+.loading{padding:80px 20px;text-align:center;color:var(--muted)}
+.authwrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:calc(24px + var(--st)) 16px calc(24px + var(--sb))}
+.authcard{width:100%;max-width:380px;background:var(--card);border-radius:22px;padding:26px 20px;box-shadow:0 10px 40px rgba(0,0,0,.25);text-align:center}
+.authcard h1{margin:12px 0 4px;font-size:24px}.authcard .sub{margin-bottom:16px}
+.authlogo{width:72px;height:72px;border-radius:16px}
+.afield{display:block;text-align:left;margin:10px 0}
+.afield span{display:block;font-size:13px;color:var(--muted);margin:0 0 4px 4px}
+.afield input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px;outline:none}
+.afield input:focus{border-color:var(--accent)}
+.authcard .err{min-height:20px;margin:8px 0}
+.authlinks{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.badge.warn{background:rgba(255,193,7,.2);color:#9a6700}
+@media (prefers-color-scheme:dark){.badge.warn{color:#ffd166}}
+.match.pend{display:block;padding:12px 14px}.match.pend+.match{border-top:.5px solid var(--line)}
+.pendbody{display:block;width:100%;text-align:left}
+.avatar{display:inline-grid;place-items:center;border-radius:50%;color:#fff;font-weight:700;flex:none;letter-spacing:.3px}
+.mico{font-size:22px;width:32px;text-align:center}
+.codebox{padding:14px}.codebox .code{font:800 28px/1.2 ui-monospace,Menlo,monospace;letter-spacing:2px;text-align:center;margin:10px 0}
+.uedit{background:var(--fill);border-top:.5px solid var(--line)}
+.uedit .field input[type=text]{text-align:left;flex:1}
+.banner.devreq{flex-wrap:wrap;align-items:center;background:var(--card);color:var(--text);border:2px solid var(--accent);box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.banner.devreq .btn{width:auto;padding:8px 14px}
+.spinner{width:34px;height:34px;margin:18px auto;border-radius:50%;border:4px solid var(--fill);border-top-color:var(--accent);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lbgrid{display:grid;gap:12px;margin-top:12px}
+@media (min-width:700px){.lbgrid{grid-template-columns:1fr 1fr}}
+.lb .lbh{display:flex;gap:8px;align-items:center;padding:12px 14px 4px;font-size:15px}
+.lb .lbf{font-size:12px;color:var(--muted);padding:0 14px 10px}
+.lb .row{min-height:44px;padding:8px 14px}
+.medal{width:22px;height:22px;border-radius:11px;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--fill);flex:none}
+.medal.m1{background:var(--gold);color:#fff}.medal.m2{background:var(--silver);color:#fff}.medal.m3{background:var(--bronze);color:#fff}
+.pairav{display:flex}.pairav .avatar+.avatar{margin-left:-8px;box-shadow:0 0 0 2px var(--card)}
+.last5{display:flex;gap:4px}
+.res{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff}
+.res.V{background:var(--up)}.res.D{background:var(--down)}.res.E{background:var(--silver)}
+
+
+:root{--veil:rgba(242,242,247,.55)}
+@media (prefers-color-scheme:dark){:root{--veil:rgba(0,0,0,.6)}}
+body{background:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--veil),var(--veil)),url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20600%201100%22%20preserveAspectRatio=%22xMidYMid%20slice%22%3E%3Cdefs%3E%3Cpattern%20id=%22turf%22%20width=%228%22%20height=%228%22%20patternUnits=%22userSpaceOnUse%22%3E%3Crect%20width=%228%22%20height=%228%22%20fill=%22none%22/%3E%3Ccircle%20cx=%222%22%20cy=%222%22%20r=%221%22%20fill=%22%23fff%22%20fill-opacity=%22.07%22/%3E%3Ccircle%20cx=%226%22%20cy=%226%22%20r=%221%22%20fill=%22%23000%22%20fill-opacity=%22.06%22/%3E%3C/pattern%3E%3CradialGradient%20id=%22light%22%20cx=%2250%25%22%20cy=%2250%25%22%20r=%2275%25%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%23fff%22%20stop-opacity=%22.14%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23000%22%20stop-opacity=%22.28%22/%3E%3C/radialGradient%3E%3C/defs%3E%3C%21--%20suelo%20exterior%20--%3E%3Crect%20width=%22600%22%20height=%221100%22%20fill=%22%232f7a58%22/%3E%3Crect%20width=%22600%22%20height=%221100%22%20fill=%22url(%23turf)%22/%3E%3C%21--%20pista%20--%3E%3Crect%20x=%2250%22%20y=%2250%22%20width=%22500%22%20height=%221000%22%20fill=%22%232765b3%22/%3E%3Crect%20x=%2250%22%20y=%2250%22%20width=%22500%22%20height=%221000%22%20fill=%22url(%23turf)%22/%3E%3C%21--%20l%C3%ADneas%20--%3E%3Cg%20stroke=%22%23fff%22%20stroke-width=%224%22%20fill=%22none%22%20stroke-linecap=%22square%22%3E%3Crect%20x=%2250%22%20y=%2250%22%20width=%22500%22%20height=%221000%22/%3E%3Cline%20x1=%2250%22%20y1=%22202.5%22%20x2=%22550%22%20y2=%22202.5%22/%3E%3Cline%20x1=%2250%22%20y1=%22897.5%22%20x2=%22550%22%20y2=%22897.5%22/%3E%3Cline%20x1=%22300%22%20y1=%22202.5%22%20x2=%22300%22%20y2=%22897.5%22/%3E%3C/g%3E%3C%21--%20cristales%20y%20estructura%20--%3E%3Crect%20x=%2240%22%20y=%2240%22%20width=%22520%22%20height=%221020%22%20rx=%2210%22%20fill=%22none%22%20stroke=%22%23d6ecff%22%20stroke-opacity=%22.55%22%20stroke-width=%2212%22/%3E%3Crect%20x=%2234%22%20y=%2234%22%20width=%22532%22%20height=%221032%22%20rx=%2212%22%20fill=%22none%22%20stroke=%22%2356626b%22%20stroke-width=%223%22/%3E%3C%21--%20red%20--%3E%3Cline%20x1=%2230%22%20y1=%22560%22%20x2=%22570%22%20y2=%22560%22%20stroke=%22%23000%22%20stroke-opacity=%22.28%22%20stroke-width=%2212%22/%3E%3Cline%20x1=%2230%22%20y1=%22550%22%20x2=%22570%22%20y2=%22550%22%20stroke=%22%23fff%22%20stroke-opacity=%22.55%22%20stroke-width=%2210%22%20stroke-dasharray=%222%203%22/%3E%3Cline%20x1=%2230%22%20y1=%22545%22%20x2=%22570%22%20y2=%22545%22%20stroke=%22%23f4f4f4%22%20stroke-width=%225%22/%3E%3Ccircle%20cx=%2230%22%20cy=%22550%22%20r=%2210%22%20fill=%22%233b444b%22/%3E%3Ccircle%20cx=%22570%22%20cy=%22550%22%20r=%2210%22%20fill=%22%233b444b%22/%3E%3C%21--%20iluminaci%C3%B3n%20--%3E%3Crect%20width=%22600%22%20height=%221100%22%20fill=%22url(%23light)%22/%3E%3C/svg%3E") center/contain no-repeat #2f7a58}
+.section-title,.section-foot{text-shadow:0 0 6px var(--bg)}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading">Cargando…</div></div>
+<nav class="tabs" id="tabs"></nav>
+<div id="sheet"></div>
+<div id="toast"></div>
+<!--BACKEND-->
+<script>
+"use strict";
+/* ===== API de la liga =====
+   El código que antes estaba en el servidor (permisos, validación, registro de cambios) va dentro de la app
+   (PadelBackend) y guarda en el repositorio privado de datos de GitHub. Las rutas /api/... son las mismas. */
+try { PadelBackend.install(window.PADEL_CFG); } catch (e) { console.error(e); }
+const API = {
+  async req(method, path, body) {
+    let r;
+    try { r = await PadelBackend.request(method, path, body); }
+    catch (e) { console.error(e); const err = new Error("No se ha podido conectar con los datos. Revisa tu conexión a internet."); err.status = 0; throw err; }
+    const j = r.body;
+    if (r.status >= 400) {
+      const err = new Error((j && j.error) || "Error (" + r.status + ")");
+      err.status = r.status === 503 ? 0 : r.status;      // 503 = sin conexión o GitHub no disponible
+      err.body = j; throw err;
+    }
+    return j;
+  }
+};
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const newOpId = () => (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).slice(0, 40);
+
+/* Sincronización: lee cada 5 s y envía los cambios de uno en uno.
+   Cada envío lleva un identificador único: si se repite por un corte de red, el servidor no lo aplica dos veces. */
+// Los cambios pendientes se guardan también en el móvil: si se cierra la app antes de que lleguen a GitHub,
+// se envían al volver a abrirla (el identificador de operación evita aplicarlos dos veces).
+const PENDING_LS = "padel-liga-pendientes";
+const Sync = {
+  queue: [], flushing: false, pollTimer: null, started: false,
+  persist() {
+    try {
+      const items = this.queue.concat(this.current ? [this.current] : []).map(i => ({ ops: i.ops, opId: i.opId, user: S.me && S.me.id }));
+      if (items.length) localStorage.setItem(PENDING_LS, JSON.stringify(items)); else localStorage.removeItem(PENDING_LS);
+    } catch (e) {}
+  },
+  start() {
+    if (this.started) return;
+    this.started = true;
+    try {
+      const saved = JSON.parse(localStorage.getItem(PENDING_LS) || "[]");
+      const mine = saved.filter(i => i && i.opId && Array.isArray(i.ops) && S.me && i.user === S.me.id);
+      if (mine.length) { this.queue.push(...mine.map(i => ({ ops: i.ops, opId: i.opId, resolve() {}, reject() {} }))); this.flush(); }
+    } catch (e) {}
+    this.poll();
+    this.pollTimer = setInterval(() => { if (!document.hidden) this.poll(); }, 5000);
+  },
+  stop() { clearInterval(this.pollTimer); this.started = false; this.queue = []; },
+  async poll() {
+    if (!this.started || this.flushing || this.queue.length) return;
+    try { const d = await API.req("GET", "/api/data"); if (!this.flushing && !this.queue.length) applyServer(d); }
+    catch (e) { handleApiError(e, true); }
+  },
+  send(ops) {
+    return new Promise((resolve, reject) => { this.queue.push({ ops, resolve, reject, opId: newOpId() }); this.persist(); this.flush(); });
+  },
+  async flush() {
+    if (this.flushing) return;
+    this.flushing = true;
+    while (this.queue.length) {
+      const item = this.queue.shift();
+      this.current = item; this.persist(); render();
+      try {
+        let res;
+        try { res = await API.req("POST", "/api/data", { opId: item.opId, ops: item.ops }); }
+        catch (e) {
+          if (e.status === 0 || e.status === 409 || e.status >= 500) { await sleep(800); res = await API.req("POST", "/api/data", { opId: item.opId, ops: item.ops }); }
+          else throw e;
+        }
+        this.current = null; this.persist();
+        applyServer(res); item.resolve(res);
+      } catch (e) {
+        if (e.status === 0) {                       // sin conexión: se queda pendiente y se reintenta más tarde
+          this.queue.unshift(item); this.current = null; this.persist(); this.flushing = false;
+          handleApiError(e, true); render();
+          clearTimeout(this.retryT); this.retryT = setTimeout(() => this.flush(), 15000);
+          return;
+        }
+        this.current = null; this.persist();
+        item.reject(e); handleApiError(e);
+        try { applyServer(await API.req("GET", "/api/data")); } catch (x) {}   // vuelve a lo guardado en el servidor
+      }
+    }
+    this.flushing = false;
+    render();
+  }
+};
+window.addEventListener("beforeunload", (e) => { if (Sync.queue.length || Sync.current) { e.preventDefault(); e.returnValue = ""; } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) Sync.poll(); });
+window.addEventListener("online", () => { Sync.flush(); Sync.poll(); });
+
+function applyServer(d) {
+  if (!d) return;
+  const P = {}, M = {};
+  for (const [id, p] of Object.entries(d.players || {})) P[id] = cleanPlayer(id, p);
+  for (const [id, m] of Object.entries(d.matches || {})) M[id] = cleanMatch(id, m);
+  S.players = P; S.matches = M;
+  if (!Store.settingsTimer && !Store.settingsBusy) S.settings = cleanSettings(d.settings || {});
+  S.users = d.users || {};
+  S.frases = Array.isArray(d.frases) && d.frases.length ? d.frases : null;
+  S.deviceRequests = Array.isArray(d.deviceRequests) ? d.deviceRequests : [];
+  if (S.me && S.users[S.me.id]) S.me.playerId = S.users[S.me.id].playerId;
+  S.mode = "cloud"; S.stale = false;
+  render();
+}
+function handleApiError(e, quiet) {
+  if (e && e.status === 401) { Sync.stop(); S.me = null; sheet = null; renderSheet(); S.auth.firstUser = false; showAuth("name", e.message); return; }
+  if (e && e.status === 0) { if (!S.stale) { S.stale = true; render(); } if (!quiet) toast(e.message); return; }
+  if (!quiet) toast((e && e.message) || "No se ha podido guardar.");
+}
+
+/* ===== Permisos (el servidor los vuelve a comprobar siempre) ===== */
+const isAdmin = () => !!(S.me && S.me.role === "admin");
+const myPlayer = () => (S.me && S.me.playerId) || null;
+const policy = () => S.settings.matchPolicy || "propuesta";
+const canCreateMatch = () => isAdmin() || policy() !== "admin";
+const canEditMatch = m => !!m && (isAdmin() || m.createdBy === S.me.id);
+const rivalTeam = m => [m.a1, m.a2].includes(m.createdByPlayer) ? [m.b1, m.b2] : [m.b1, m.b2].includes(m.createdByPlayer) ? [m.a1, m.a2] : [m.a1, m.a2, m.b1, m.b2];
+const canConfirm = m => !!m && m.status === "pending" && (isAdmin() || (!!myPlayer() && rivalTeam(m).includes(myPlayer())));
+const canTogglePlays = p => !!p;           // cualquiera puede organizar quién juega hoy
+const userName = id => (S.users[id] && S.users[id].name) || "alguien";
+
+/* ===== Acceso: cada dispositivo se identifica con un nombre la primera vez ===== */
+function showAuth(step, msg) {
+  S.auth.step = step || "name"; S.auth.msg = msg || ""; S.auth.busy = false;
+  clearInterval(S.auth.poll);
+  if (S.auth.step === "pending") S.auth.poll = setInterval(checkPending, 4000);
+  renderAuth();
+}
+function renderAuth() {
+  document.getElementById("tabs").innerHTML = "";
+  const a = S.auth;
+  let inner;
+  if (a.step === "pending") {
+    inner = `<div class="ico" style="font-size:44px">📱</div><h1>Esperando aprobación</h1>
+      <p class="sub">Este dispositivo quiere entrar como <b>${esc(a.takenName)}</b>. Ábrelo en tu otro móvil y pulsa <b>Aprobar</b>, o pide al administrador que lo apruebe.</p>
+      <div class="spinner"></div><div class="err">${esc(a.msg)}</div>
+      <div class="authlinks"><button type="button" class="link" data-act="authCancel">Cancelar y usar otro nombre</button></div>`;
+  } else if (a.step === "taken") {
+    inner = `<div class="ico" style="font-size:44px">🤔</div><h1>Ya hay un ${esc(a.takenName)}</h1>
+      <p class="sub">¿Eres tú entrando desde otro móvil o tablet?</p><div class="err">${esc(a.msg)}</div>
+      <div style="display:grid;gap:10px"><button class="btn" type="button" data-act="authClaim" ${a.busy ? "disabled" : ""}>Sí, soy yo</button>
+      <button class="btn sec" type="button" data-act="authOther">No, usaré otro nombre</button></div>`;
+  } else {
+    inner = `<img src="apple-touch-icon.png" alt="" class="authlogo"><h1>${a.firstUser ? "¡Bienvenido a Pádel ELO!" : "¡Hola!"}</h1>
+      <p class="sub">${a.firstUser ? "Eres la primera persona en entrar: serás el <b>administrador</b>." : "Es la primera vez que entras desde este dispositivo."} ¿Cómo te llamas?</p>
+      <label class="afield"><span>Tu nombre (como te conoce el grupo)</span><input name="name" type="text" maxlength="30" autocomplete="given-name" autocapitalize="words" required value="${esc(a.name || "")}"></label>
+      <div class="err" role="alert">${esc(a.msg)}</div>
+      <button class="btn" type="submit" ${a.busy ? "disabled" : ""}>${a.busy ? "Un momento…" : "Entrar"}</button>
+      <p class="sub" style="margin-top:14px;font-size:12px">Este móvil se recordará: la próxima vez entrarás directamente.</p>`;
+  }
+  document.getElementById("app").innerHTML = `<div class="authwrap"><form class="authcard" data-form="auth" novalidate>${inner}</form></div>`;
+  if (a.step === "name") setTimeout(() => { const i = document.querySelector('[name=name]'); if (i && !i.value) i.focus(); }, 100);
+}
+async function register(name, claim) {
+  const a = S.auth; a.busy = true; a.msg = ""; a.name = name; renderAuth();
+  try {
+    const r = await API.req("POST", "/api/auth/register", { name, claim: !!claim });
+    a.busy = false;
+    if (r.pending) { a.takenName = r.pending.name; return showAuth("pending"); }
+    S.me = r.user; clearInterval(a.poll); startApp();
+  } catch (e) {
+    a.busy = false;
+    if (e.status === 409 && e.body && e.body.nameTaken) { a.takenName = e.body.name; return showAuth("taken"); }
+    a.msg = e.message; renderAuth();
+  }
+}
+async function submitAuth(form) {
+  const name = (new FormData(form).get("name") || "").toString().trim();
+  if (name.length < 2) { S.auth.msg = "Escribe tu nombre (al menos 2 letras)."; S.auth.name = name; return renderAuth(); }
+  register(name, false);
+}
+async function checkPending() {
+  try { const r = await API.req("GET", "/api/auth/me"); clearInterval(S.auth.poll); S.me = r.user; startApp(); toast("¡Aprobado! Bienvenido, " + r.user.displayName); }
+  catch (e) {
+    if (e.status === 401 && e.body && !e.body.pending) { S.auth.msg = "La petición se ha rechazado o ha caducado."; showAuth("name", S.auth.msg); }
+  }
+}
+async function boot() {
+  document.getElementById("app").innerHTML = `<div class="loading">Cargando…</div>`;
+  try {
+    const r = await API.req("GET", "/api/auth/me");
+    S.me = r.user; startApp();
+  } catch (e) {
+    if (e.status === 401) {
+      const b = e.body || {};
+      S.auth.firstUser = !!b.firstUser;
+      if (b.pending) { S.auth.takenName = b.pending.name; showAuth("pending"); } else showAuth("name");
+    } else {
+      document.getElementById("app").innerHTML = `<div class="empty"><div class="ico">📡</div><h2>No se puede conectar</h2><div>${esc(e.message)}</div>
+        <div style="max-width:320px;margin:20px auto 0"><button class="btn" data-act="retryBoot">Reintentar</button></div></div>`;
+    }
+  }
+}
+function startApp() {
+  const h = location.hash.slice(1);
+  S.tab = VIEWS[h] ? h : "ranking";
+  S.mode = "loading";
+  render();
+  Sync.start();
+}
+
+/* ============ Estado ============ */
+const S = {
+  players: {}, matches: {},
+  settings: { k: 32, bonus: 0.25, balanced: true },
+  mode: "loading",       // loading | cloud | local
+  stale: false,
+  tab: "ranking",
+  me: null,              // usuario de este dispositivo { id, displayName, role, playerId }
+  users: {},             // directorio público de usuarios { id: { name, playerId } }
+  deviceRequests: [],    // dispositivos nuevos que puedo aprobar
+  auth: { step: "name", msg: "", busy: false, firstUser: false },
+  ui: { confirmDeleteAll: false, period: "all" }
+};
+let sheet = null;        // {type, ...}
+const LS_KEY = "padel-elo-v1";
+const TABS = [
+  ["ranking","Ranking",'<path d="M7 4h10v3a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v1a3 3 0 0 1-3 3M7 5H4v1a3 3 0 0 0 3 3M12 12v4M8 20h8M9 16h6v4H9z"/>'],
+  ["partidos","Partidos",'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>'],
+  ["estadisticas","Estadísticas",'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
+  ["emparejar","Emparejar",'<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>'],
+  ["mas","Más",'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>']
+];
+const TAB_OF = { jugadores: "mas", ajustes: "mas" };   // vistas secundarias: se resaltan en «Más»
+
+/* ============ Utilidades ============ */
+const nf1 = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1 });
+const nf2 = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const eloText = v => String(Math.round(v));
+const deltaText = v => { const x = Math.abs(v) < 0.05 ? 0 : v; return x > 0 ? "+" + nf1.format(x) : x < 0 ? "−" + nf1.format(-x) : "0"; };
+const deltaCls = v => v > 0.05 ? "up" : v < -0.05 ? "down" : "zero";
+const pct = v => Math.round(v * 100) + " %";
+const uid = () => (crypto && crypto.randomUUID) ? crypto.randomUUID() : "id" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+const pad = n => String(n).padStart(2, "0");
+const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+const parseDay = s => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+const fmtShort = s => parseDay(s).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" });
+const fmtLong = s => { const t = parseDay(s).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); return t.charAt(0).toUpperCase() + t.slice(1); };
+const num = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.innerHTML = '<div class="toast">' + esc(msg) + "</div>";
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.innerHTML = "", 2600);
+}
+
+/* Datos saneados (los datos compartidos no son de confianza) */
+function cleanPlayer(id, d) {
+  return { id, name: String(d.name ?? "").slice(0, 60), initialElo: num(d.initialElo, 1000),
+           playsToday: d.playsToday !== false, sortIndex: num(d.sortIndex, 0), createdAt: num(d.createdAt, 0) };
+}
+function cleanMatch(id, d) {
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(String(d.date)) ? String(d.date) : todayStr();
+  const str = v => (v == null ? null : String(v));
+  return { id, date, createdAt: num(d.createdAt, 0), a1: String(d.a1 ?? ""), a2: String(d.a2 ?? ""),
+           b1: String(d.b1 ?? ""), b2: String(d.b2 ?? ""),
+           setsA: Math.max(0, Math.min(9, Math.round(num(d.setsA, 0)))), setsB: Math.max(0, Math.min(9, Math.round(num(d.setsB, 0)))),
+           status: d.status === "pending" ? "pending" : "confirmed", createdBy: str(d.createdBy), createdByPlayer: str(d.createdByPlayer),
+           updatedBy: str(d.updatedBy), updatedAt: d.updatedAt || null, confirmedBy: str(d.confirmedBy), confirmedAt: d.confirmedAt || null, season: str(d.season) };
+}
+function cleanSettings(d) {
+  return { k: Math.max(1, Math.min(100, num(d.k, 32))), bonus: Math.max(0, Math.min(1, num(d.bonus, 0.25))), balanced: d.balanced !== false,
+           matchPolicy: ["admin", "propuesta", "directo"].includes(d.matchPolicy) ? d.matchPolicy : "propuesta" };
+}
+const bodyOf = o => { const { id, ...rest } = o; return rest; };
+
+/* ============ Motor ELO (igual que el Excel) ============ */
+const expected = (own, rival) => 1 / (1 + Math.pow(10, (rival - own) / 400));
+const multiplier = (sa, sb, bonus) => 1 + bonus * (Math.max(Math.abs(sa - sb), 1) - 1);
+const scoreA = (sa, sb) => sa > sb ? 1 : sa < sb ? 0 : 0.5;
+
+function sortedPlayers() {
+  return Object.values(S.players).sort((a, b) => a.sortIndex - b.sortIndex || a.createdAt - b.createdAt || a.name.localeCompare(b.name));
+}
+function compute() {
+  const { k, bonus } = S.settings;
+  const players = sortedPlayers();
+  const stats = {};
+  players.forEach((p, i) => stats[p.id] = { elo: p.initialElo, initial: p.initialElo, played: 0, wins: 0, losses: 0, draws: 0, history: [{ n: 0, elo: p.initialElo }], list: i });
+  const ms = Object.values(S.matches).filter(m => m.status !== "pending").sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.createdAt - b.createdAt);
+  const results = []; const byId = {};
+  let n = 0;
+  for (const m of ms) {
+    const ids = [m.a1, m.a2, m.b1, m.b2];
+    if (new Set(ids).size !== 4 || !ids.every(id => stats[id])) continue;
+    n++;
+    const pre = {}; ids.forEach(id => pre[id] = stats[id].elo);
+    const eA = (pre[m.a1] + pre[m.a2]) / 2, eB = (pre[m.b1] + pre[m.b2]) / 2;
+    const prob = expected(eA, eB), mult = multiplier(m.setsA, m.setsB, bonus);
+    const sA = scoreA(m.setsA, m.setsB);
+    const dA = k * mult * (sA - prob);
+    const outcome = sA === 1 ? "A" : sA === 0 ? "B" : "E";
+    const r = { m, n, pre, eA, eB, prob, mult, dA, outcome };
+    results.push(r); byId[m.id] = r;
+    const apply = (id, d, isA) => {
+      const s = stats[id]; s.elo += d; s.played++;
+      if (outcome === "E") s.draws++; else if ((outcome === "A") === isA) s.wins++; else s.losses++;
+      s.history.push({ n, elo: s.elo });
+    };
+    apply(m.a1, dA, true); apply(m.a2, dA, true); apply(m.b1, -dA, false); apply(m.b2, -dA, false);
+  }
+  const ranked = players.slice().sort((a, b) => (stats[b.id].elo - stats[a.id].elo) || (stats[a.id].list - stats[b.id].list));
+  const pending = Object.values(S.matches).filter(m => m.status === "pending").sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : b.createdAt - a.createdAt));
+  return { players, stats, results, byId, ranked, pending };
+}
+
+/* ============ Emparejar ============ */
+function pairing(C) {
+  const today = todayStr();
+  const todayCount = {}, last = {};
+  for (const r of C.results) {
+    for (const id of [r.m.a1, r.m.a2, r.m.b1, r.m.b2]) {
+      last[id] = r.n;
+      if (r.m.date === today) todayCount[id] = (todayCount[id] || 0) + 1;
+    }
+  }
+  const listIdx = {}; C.players.forEach((p, i) => listIdx[p.id] = i);
+  const avail = C.players.filter(p => p.playsToday);
+  if (avail.length < 4) return { todayCount, sugg: null };
+  const prio = avail.slice().sort((a, b) => ((todayCount[a.id] || 0) - (todayCount[b.id] || 0)) || ((last[a.id] || 0) - (last[b.id] || 0)) || (listIdx[a.id] - listIdx[b.id]));
+  const playing = prio.slice(0, 4);
+  const pset = new Set(playing.map(p => p.id));
+  const resting = avail.filter(p => !pset.has(p.id));
+  const elo = p => C.stats[p.id].elo;
+  let A, B;
+  if (S.settings.balanced) {
+    const s = playing.slice().sort((a, b) => (elo(b) - elo(a)) || (listIdx[a.id] - listIdx[b.id]));
+    A = [s[0], s[3]]; B = [s[1], s[2]];
+  } else {
+    const s = playing.slice().sort((a, b) => listIdx[a.id] - listIdx[b.id]);
+    A = [s[0], s[1]]; B = [s[2], s[3]];
+  }
+  const eA = (elo(A[0]) + elo(A[1])) / 2, eB = (elo(B[0]) + elo(B[1])) / 2;
+  return { todayCount, sugg: { A, B, resting, eA, eB, prob: expected(eA, eB), playing: pset } };
+}
+
+/* ============ Guardado: cada cambio se envía al servidor, que comprueba los permisos ============ */
+const Store = {
+  settingsTimer: null, settingsBusy: false,
+  async run(ops, optimistic) {
+    if (optimistic) { optimistic(); render(); }
+    try { await Sync.send(ops); return true; } catch (e) { return false; }
+  },
+  putPlayer(p) { return this.run([{ op: "set", path: "players/" + p.id, data: bodyOf(p) }], () => { S.players[p.id] = p; }); },
+  delPlayer(id) { return this.run([{ op: "delete", path: "players/" + id }], () => { delete S.players[id]; }); },
+  putMatch(m) { return this.run([{ op: "set", path: "matches/" + m.id, data: bodyOf(m) }], () => { S.matches[m.id] = m; }); },
+  delMatch(id) { return this.run([{ op: "delete", path: "matches/" + id }], () => { delete S.matches[id]; }); },
+  confirmMatch(id) { return this.run([{ op: "confirm", path: "matches/" + id }], () => { if (S.matches[id]) S.matches[id] = { ...S.matches[id], status: "confirmed" }; }); },
+  importBackup(d) { return this.run([{ op: "import", path: "backup", data: d }]); },
+  putSettings() {
+    render();
+    clearTimeout(this.settingsTimer);
+    this.settingsTimer = setTimeout(async () => {
+      this.settingsTimer = null; this.settingsBusy = true;
+      await this.run([{ op: "set", path: "config/settings", data: { ...S.settings } }]);
+      this.settingsBusy = false;
+    }, 500);
+  }
+};
+
+/* ============ Render principal ============ */
+const VIEWS = { ranking: vRanking, partidos: vPartidos, estadisticas: (C) => vEstadisticas(C), emparejar: vEmparejar, mas: vMas, jugadores: vJugadores, ajustes: vAjustes };
+function render() {
+  if (!S.me) { renderAuth(); return; }
+  const on = TAB_OF[S.tab] || S.tab;
+  document.getElementById("tabs").innerHTML = TABS.map(([id, label, icon]) =>
+    `<button data-act="tab" data-id="${id}" class="${on === id ? "on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>${label}</button>`).join("");
+  const C = compute();
+  const app = document.getElementById("app");
+  app.innerHTML = (VIEWS[S.tab] || vRanking)(C);
+  if (!sheet || sheet.type === "match" || sheet.type === "detail") renderSheet(C);
+}
+function header(title, right = "") { return `<header class="top"><h1>${title}</h1>${right}</header>`; }
+function staleBanner() {
+  let h = "";
+  if (S.mode === "loading") h += `<div class="banner">Cargando datos…</div>`;
+  if (S.stale) h += `<div class="banner warn">⚠️ No se puede conectar ahora mismo. Los datos pueden no estar actualizados.</div>`;
+  const pend = Sync.queue.length + (Sync.current ? 1 : 0);
+  if (pend) h += `<div class="banner">⏳ Guardando ${pend === 1 ? "1 cambio" : pend + " cambios"}…${S.stale ? " Se enviará en cuanto vuelva la conexión." : ""}</div>`;
+  (S.deviceRequests || []).forEach(r => {
+    const mine = S.me && r.userId === S.me.id;
+    h += `<div class="banner devreq"><div class="grow">📱 <b>${mine ? "Un dispositivo nuevo quiere entrar como tú" : esc(r.name) + " quiere entrar desde un dispositivo nuevo"}</b><div class="sub">${esc(r.ua)} · ${new Date(r.createdAt).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}${mine ? " · Si no eres tú, recházalo." : ""}</div></div>
+      <div class="btnrow" style="margin:0;flex:none"><button class="btn sec" data-act="devReject" data-id="${r.id}">Rechazar</button><button class="btn" data-act="devApprove" data-id="${r.id}">Aprobar</button></div></div>`;
+  });
+  return h;
+}
+function emptyState(icon, title, text, actions = "") {
+  return `<div class="empty"><div class="ico">${icon}</div><h2>${title}</h2><div>${text}</div>${actions ? `<div style="max-width:320px;margin:20px auto 0;display:grid;gap:10px">${actions}</div>` : ""}</div>`;
+}
+const namesOf = C => { const o = {}; C.players.forEach(p => o[p.id] = p.name); return o; };
+
+/* ---- Ranking ---- */
+function vRanking(C) {
+  let h = header("Ranking ELO", C.players.length ? `<button class="iconbtn" data-act="shareRanking" aria-label="Compartir">⇪</button>` : "") + "<main>" + staleBanner();
+  if (!C.players.length) return h + emptyState("🏆", "Sin jugadores", "Añade jugadores en la pestaña Jugadores para empezar el ranking.", `<button class="btn" data-act="tab" data-id="jugadores">Ir a Jugadores</button>`) + "</main>";
+  h += `<div class="tiles">
+    <div class="tile"><div class="t">🎾 Partidos</div><div class="v num">${C.results.length}</div></div>
+    <div class="tile"><div class="t">👥 Jugadores</div><div class="v num">${C.players.length}</div></div>
+    <div class="tile"><div class="t">👑 Líder</div><div class="v">${esc(C.ranked[0].name)}</div></div></div>`;
+  h += `<div class="section-title">Clasificación</div><div class="card">`;
+  C.ranked.forEach((p, i) => {
+    const s = C.stats[p.id];
+    let sub = `${s.played} PJ · ${s.wins}V ${s.losses}D` + (s.draws ? ` ${s.draws}E` : "") + (s.played ? ` · ${pct(s.wins / s.played)}` : "");
+    h += `<button class="row tap" data-act="detail" data-id="${p.id}">
+      <div class="pos num ${i < 3 ? "m" + (i + 1) : ""}">${i + 1}</div>
+      <div class="grow"><div class="name">${esc(p.name)}</div><div class="sub num">${sub}</div></div>
+      <div class="elo num"><div class="e">${eloText(s.elo)}</div><div class="sub ${deltaCls(s.elo - s.initial)}" style="font-weight:600">${deltaText(s.elo - s.initial)}</div></div>
+    </button>`;
+  });
+  return h + "</div></main>";
+}
+
+/* ---- Partidos ---- */
+function matchRow(r, names, highlight) {
+  const m = r.m;
+  let badge;
+  if (highlight) {
+    const d = [m.a1, m.a2].includes(highlight) ? r.dA : -r.dA;
+    badge = `<span class="badge num ${deltaCls(d)}">${deltaText(d)}</span>`;
+  } else badge = `<span class="badge num">±${nf1.format(Math.abs(r.dA))}</span>`;
+  const team = (ids, side) => `<div class="team ${side === "B" ? "r" : ""} ${r.outcome === side ? "win " + side : ""}">${ids.map(id => `<div${id === highlight ? ` style="color:var(--${side.toLowerCase()});font-weight:700"` : ""}>${esc(names[id] || "?")}</div>`).join("")}</div>`;
+  return `<button class="match" data-act="editMatch" data-id="${m.id}">
+    <div class="mhead"><span class="num" style="font-weight:600">#${r.n}</span><span>${fmtShort(m.date)}</span><span class="grow"></span>${badge}</div>
+    <div class="mbody">${team([m.a1, m.a2], "A")}<div class="score num">${m.setsA} – ${m.setsB}</div>${team([m.b1, m.b2], "B")}</div>
+  </button>`;
+}
+function pendingRow(m, names) {
+  const w = m.setsA > m.setsB ? "A" : m.setsB > m.setsA ? "B" : "E";
+  const team = (ids, side) => `<div class="team ${side === "B" ? "r" : ""} ${w === side ? "win " + side : ""}">${ids.map(id => `<div>${esc(names[id] || "?")}</div>`).join("")}</div>`;
+  return `<div class="match pend"><button class="pendbody" data-act="editMatch" data-id="${m.id}">
+    <div class="mhead"><span class="badge warn">Pendiente</span><span>${fmtShort(m.date)} · lo registró ${esc(userName(m.createdBy))}</span></div>
+    <div class="mbody">${team([m.a1, m.a2], "A")}<div class="score num">${m.setsA} – ${m.setsB}</div>${team([m.b1, m.b2], "B")}</div></button>
+    ${canConfirm(m) ? `<div class="btnrow" style="margin-top:8px"><button class="btn" data-act="confirmMatch" data-id="${m.id}">✓ Confirmar resultado</button></div>`
+      : `<div class="sub" style="margin-top:6px">Esperando confirmación de la pareja rival o del administrador.</div>`}
+  </div>`;
+}
+function vPartidos(C) {
+  const can = C.players.length >= 4 && canCreateMatch();
+  let h = header("Partidos", can ? `<button class="iconbtn" data-act="newMatch" aria-label="Nuevo partido">+</button>` : "") + "<main>" + staleBanner();
+  const names = namesOf(C);
+  if (C.pending.length) {
+    h += `<div class="section-title">Pendientes de confirmar (${C.pending.length})</div><div class="card">` + C.pending.map(m => pendingRow(m, names)).join("") + `</div>
+      <div class="section-foot">No cuentan para el ranking hasta que se confirman.</div>`;
+  }
+  if (!C.results.length) {
+    const txt = C.pending.length ? "Todavía no hay partidos confirmados." : C.players.length < 4 ? "Necesitas al menos 4 jugadores para registrar un partido."
+      : can ? "Pulsa + para registrar el primer partido, o usa la pestaña Emparejar." : "Cuando se registre un partido aparecerá aquí.";
+    return h + emptyState(C.pending.length ? "⏳" : "🎾", C.pending.length ? "Nada en el ranking todavía" : "Sin partidos", txt,
+      can && !C.pending.length ? `<button class="btn" data-act="newMatch">Registrar partido</button>` : (C.players.length < 4 && isAdmin() ? `<button class="btn" data-act="tab" data-id="jugadores">Añadir jugadores</button>` : "")) + "</main>";
+  }
+  const groups = {};
+  C.results.forEach(r => (groups[r.m.date] = groups[r.m.date] || []).push(r));
+  Object.keys(groups).sort().reverse().forEach(day => {
+    h += `<div class="section-title">${fmtLong(day)}</div><div class="card">` + groups[day].slice().reverse().map(r => matchRow(r, names)).join("") + "</div>";
+  });
+  const foot = isAdmin() ? "Toca un partido para corregirlo o borrarlo. El ELO se recalcula siempre desde el principio." : "Toca un partido para ver el detalle. Puedes corregir o borrar los que has registrado tú.";
+  return h + `<div class="section-foot">${foot}</div></main>`;
+}
+
+/* ---- Emparejar ---- */
+function vEmparejar(C) {
+  let h = header("Emparejar") + "<main>" + staleBanner();
+  if (!C.players.length) return h + emptyState("🔀", "Sin jugadores", "Cuando haya jugadores, la app propondrá parejas.", isAdmin() ? `<button class="btn" data-act="tab" data-id="jugadores">Ir a Jugadores</button>` : "") + "</main>";
+  const { todayCount, sugg } = pairing(C);
+  h += `<div class="section-title">Próximo partido</div><div class="card">`;
+  if (sugg) {
+    const col = (lab, ps, e, side) => `<div style="text-align:${side === "A" ? "left" : "right"};min-width:0">
+      <div class="lab" style="color:var(--${side.toLowerCase()})">${lab}</div>${ps.map(p => `<div class="p">${esc(p.name)}</div>`).join("")}
+      <div class="sub num">ELO medio ${eloText(e)}</div></div>`;
+    const ids = [...sugg.A, ...sugg.B].map(p => p.id);
+    const canReg = canCreateMatch();
+    h += `<div class="sugg"><div class="vs">${col("PAREJA A", sugg.A, sugg.eA, "A")}<div class="x">vs</div>${col("PAREJA B", sugg.B, sugg.eB, "B")}</div>
+      <div class="bar"><i style="width:${(sugg.prob * 100).toFixed(1)}%"></i></div>
+      <div class="barlab num"><span style="color:var(--a)">${pct(sugg.prob)}</span><span class="sub">Diferencia ELO: ${eloText(Math.abs(sugg.eA - sugg.eB))}</span><span style="color:var(--b)">${pct(1 - sugg.prob)}</span></div>
+      ${sugg.resting.length ? `<div class="rest">☕ Descansan: ${sugg.resting.map(p => esc(p.name)).join(", ")}</div>` : ""}
+      ${canReg ? `<div style="margin-top:14px"><button class="btn" data-act="registerSugg" data-ids="${ids.join(",")}">✎ Registrar este partido</button></div>` : ""}</div>`;
+  } else {
+    h += `<div class="row sub">ℹ️ Hacen falta al menos 4 jugadores marcados en «¿Quién juega hoy?» para ver la sugerencia.</div>`;
+  }
+  h += `</div>`;
+  h += `<div class="card" style="margin-top:16px"><label class="row"><div class="grow">Emparejar equilibrado${isAdmin() ? "" : '<div class="sub">Lo cambia el administrador</div>'}</div>
+    <span class="sw"><input type="checkbox" data-input="balanced" ${S.settings.balanced ? "checked" : ""} ${isAdmin() ? "" : "disabled"}><span></span></span></label></div>
+    <div class="section-foot">${S.settings.balanced ? "El que más ELO tiene juega con el que menos (1.º + 4.º contra 2.º + 3.º): la combinación más igualada posible." : "Las parejas se forman en el orden de la lista de jugadores."}</div>`;
+  h += `<div class="section-title"><span>¿Quién juega hoy?</span><span><button class="link" data-act="allPlay" data-v="1">Todos</button> · <button class="link" data-act="allPlay" data-v="0">Ninguno</button></span></div><div class="card">`;
+  C.players.forEach(p => {
+    const tc = todayCount[p.id] || 0;
+    const st = !p.playsToday ? "" : (sugg && sugg.playing.has(p.id) ? `<span class="badge play">Juega</span>` : (sugg ? `<span class="badge">Descansa</span>` : ""));
+    h += `<label class="row"><div class="grow"><div>${esc(p.name)}${p.id === myPlayer() ? ' <span class="badge">Tú</span>' : ""}</div><div class="sub num">ELO ${eloText(C.stats[p.id].elo)} · ${tc} ${tc === 1 ? "partido" : "partidos"} hoy</div></div>${st}
+      <span class="sw"><input type="checkbox" data-input="plays" data-id="${p.id}" ${p.playsToday ? "checked" : ""} ${canTogglePlays(p) ? "" : "disabled"}><span></span></span></label>`;
+  });
+  return h + `</div><div class="section-foot">Juegan los 4 marcados que menos partidos llevan hoy; si empatan, los que más tiempo llevan sin jugar.</div></main>`;
+}
+
+/* ---- Jugadores ---- */
+function vJugadores(C) {
+  const adm = isAdmin();
+  let h = header("Jugadores", adm ? `<button class="iconbtn" data-act="newPlayer" aria-label="Nuevo jugador">+</button>` : "") + "<main>" + staleBanner();
+  if (!C.players.length) {
+    return h + emptyState("👥", "Sin jugadores", adm ? "Añade a la gente con la que juegas. Todos empiezan con 1000 de ELO, pero puedes cambiarlo." : "El administrador todavía no ha añadido jugadores.",
+      adm ? `<button class="btn" data-act="newPlayer">Añadir jugador</button><button class="btn sec" data-act="sample">Cargar jugadores de ejemplo</button>` : "") + "</main>";
+  }
+  h += `<div class="section-title">${C.players.length} jugadores</div><div class="card">`;
+  C.players.forEach((p, i) => {
+    const linked = Object.values(S.users).some(u => u.playerId === p.id);
+    const order = adm ? `<div class="order"><button data-act="move" data-id="${p.id}" data-d="-1" ${i === 0 ? "disabled" : ""} aria-label="Subir">↑</button><button data-act="move" data-id="${p.id}" data-d="1" ${i === C.players.length - 1 ? "disabled" : ""} aria-label="Bajar">↓</button></div>` : "";
+    h += `<div class="row">${order}${avatar(p, 34)}
+      <button class="grow" style="text-align:left;display:flex;align-items:center;gap:8px" data-act="${adm ? "editPlayer" : "detail"}" data-id="${p.id}">
+        <span class="grow"><span class="name" style="display:block">${esc(p.name)}${p.id === myPlayer() ? ' <span class="badge">Tú</span>' : ""}</span><span class="sub num">ELO inicial ${eloText(p.initialElo)}${adm && !linked ? " · sin usuario" : ""}</span></span><span class="chev">›</span></button></div>`;
+  });
+  return h + `</div><div class="section-foot">${adm ? "El orden de la lista se usa para desempates y para el emparejamiento no equilibrado. Cada amigo aparece aquí solo la primera vez que entra con su nombre." : "Toca un jugador para ver su ficha."}</div></main>`;
+}
+
+/* ---- Ajustes ---- */
+const POLICY_TXT = {
+  admin: ["Solo el administrador", "Solo el administrador registra resultados."],
+  propuesta: ["Propuesta y confirmación", "Los jugadores registran sus partidos, pero no cuentan hasta que los confirma alguien de la pareja rival o el administrador."],
+  directo: ["Directo", "Los jugadores registran sus partidos y cuentan al momento."]
+};
+function vAjustes(C) {
+  const { k, bonus } = S.settings, adm = isAdmin();
+  let h = header("Ajustes") + "<main>" + staleBanner();
+  const me = S.me, pl = myPlayer() && S.players[myPlayer()];
+  h += `<div class="section-title">Mi cuenta</div><div class="card">
+    <div class="row">${pl ? avatar(pl, 40) : `<div class="avatar" style="width:40px;height:40px;background:var(--fill)">👤</div>`}<div class="grow"><div class="name">${esc(me.displayName)}</div>
+    <div class="sub">${me.role === "admin" ? "Administrador" : "Jugador"}${pl ? " · ficha: " + esc(pl.name) : " · sin ficha de jugador"} · este dispositivo está recordado</div></div></div></div>`;
+  h += S.ui.confirmLogout
+    ? `<div class="card" style="padding:14px;margin-top:10px"><b>¿Salir de este dispositivo?</b><div class="sub" style="margin-top:4px">La próxima vez tendrás que escribir tu nombre y aprobar el acceso desde otro dispositivo tuyo${isAdmin() ? "" : " o pedírselo al administrador"}.</div>
+      <div class="btnrow"><button class="btn sec" data-act="logoutCancel">Cancelar</button><button class="btn danger solid" data-act="logout">Salir</button></div></div>`
+    : `<div class="btnrow"><button class="btn sec" data-act="logoutAsk">Salir de este dispositivo</button></div>`;
+  const step = (act, val, lo, hi) => adm ? `<div class="stepper"><button data-act="${act}" data-d="-1" ${val <= lo ? "disabled" : ""}>−</button><button data-act="${act}" data-d="1" ${val >= hi ? "disabled" : ""}>+</button></div>` : "";
+  h += `<div class="section-title">Cálculo del ELO</div><div class="card">
+    <div class="row"><div class="grow">Factor K<div class="sub">Cuánto se mueve el ELO por partido</div></div><b class="num" style="min-width:34px;text-align:right">${eloText(k)}</b>${step("k", k, 1, 100)}</div>
+    <div class="row"><div class="grow">Bonus por set de diferencia<div class="sub">Pon 0 para ignorar los sets</div></div><b class="num" style="min-width:40px;text-align:right">${nf2.format(bonus)}</b>${step("bonus", bonus, 0, 1)}</div>
+  </div><div class="section-foot">${adm ? "Más K = el ranking cambia más rápido (32 es habitual para aficionados). Al cambiar los ajustes se recalcula todo el historial." : "Solo el administrador puede cambiar estos valores."}</div>`;
+  h += `<div class="section-title">Registro de resultados</div><div class="card">` + (adm
+    ? Object.entries(POLICY_TXT).map(([key, [t, d]]) => `<label class="row"><input type="radio" name="policy" data-input="policy" value="${key}" ${policy() === key ? "checked" : ""} style="width:20px;height:20px;accent-color:var(--accent)"><div class="grow">${t}<div class="sub">${d}</div></div></label>`).join("")
+    : `<div class="row"><div class="grow">${POLICY_TXT[policy()][0]}<div class="sub">${POLICY_TXT[policy()][1]}</div></div></div>`) + `</div>`;
+  h += `<div class="section-title">Efecto de los sets (parejas igualadas, 50 %)</div><div class="card"><table class="ex num"><tr><th>Sets de diferencia</th><th>Multiplicador</th><th>Puntos ±</th></tr>`;
+  for (let d = 1; d <= 3; d++) { const m = multiplier(d, 0, bonus); h += `<tr><td>${d}</td><td>×${nf2.format(m)}</td><td>${nf1.format(k * m * 0.5)}</td></tr>`; }
+  h += `</table></div>`;
+  h += `<div class="section-title">Cómo se calcula</div><div class="card explain">
+    <p><b>ELO de la pareja</b> = media de sus dos jugadores.</p>
+    <p><b>Probabilidad de ganar</b> = 1 / (1 + 10^((ELO rival − ELO propio) / 400)).</p>
+    <p><b>Cambio</b> = K × multiplicador × (resultado − probabilidad). Ganar a una pareja más fuerte da más puntos.</p>
+    <p><b>Multiplicador</b> = 1 + bonus × (sets de diferencia − 1).</p>
+    <p>Los dos jugadores de una pareja suben o bajan lo mismo y la pareja rival lo contrario. Empate = 0,5. Los partidos pendientes no cuentan.</p></div>`;
+  h += `<div class="section-title">${adm ? "Datos" : "Este dispositivo"}</div><div style="display:grid;gap:10px">`;
+  if (adm) h += `<button class="btn sec" data-act="exportCsv" ${C.results.length ? "" : "disabled"}>Exportar partidos (CSV)</button>
+    <button class="btn sec" data-act="backup">Copia de seguridad / Restaurar</button>`;
+  h += `<button class="btn sec" data-act="forgetKey">Olvidar la contraseña del grupo en este dispositivo</button>`;
+  if (adm) {
+    h += `<button class="btn sec" data-act="resetSettings">Restablecer ajustes (K = 32, bonus = 0,25)</button>`;
+    if (S.ui.confirmDeleteAll) {
+      h += `<div class="card" style="padding:14px"><b>¿Borrar los ${Object.keys(S.matches).length} partidos?</b><div class="sub" style="margin-top:4px">Los jugadores se mantienen y su ELO vuelve al inicial. Antes haz una copia de seguridad: no se puede deshacer.</div>
+        <div class="btnrow"><button class="btn sec" data-act="cancelDeleteAll">Cancelar</button><button class="btn danger solid" data-act="doDeleteAll">Borrar todo</button></div></div>`;
+    } else {
+      h += `<button class="btn danger" data-act="askDeleteAll" ${Object.keys(S.matches).length ? "" : "disabled"}>Borrar todos los partidos</button>`;
+    }
+  }
+  return h + `</div><div class="section-foot" style="margin-top:18px">iPhone: en Safari pulsa Compartir → «Añadir a pantalla de inicio». Android: instala la app desde el enlace que te pase el administrador.</div></main>`;
+}
+
+/* ---- Más ---- */
+function vMas(C) {
+  const item = (act, id, ico, t, sub) => `<button class="row tap" data-act="${act}" data-id="${id}"><span class="mico">${ico}</span><div class="grow"><div>${t}</div><div class="sub">${sub}</div></div><span class="chev">›</span></button>`;
+  let h = header("Más") + "<main>" + staleBanner();
+  h += `<div class="card">` + item("tab", "jugadores", "👥", "Jugadores", `${C.players.length} en la liga`) + item("tab", "ajustes", "⚙️", "Ajustes y mi cuenta", `${esc(S.me.displayName)} · ${S.me.role === "admin" ? "administrador" : "jugador"}`) + `</div>`;
+  if (isAdmin()) {
+    h += `<div class="section-title">Administración</div><div class="card">` +
+      item("openUsers", "", "🔑", "Usuarios y dispositivos", "Roles, fichas, dispositivos y desactivar") +
+      item("openAudit", "", "📜", "Registro de cambios", "Quién cambió qué y cuándo") +
+      item("openFrases", "", "💬", "Frases de la grada", S.frases ? S.frases.length + " frases del grupo" : "Frases genéricas") + `</div>`;
+  }
+  return h + "</main>";
+}
+
+/* ---- Estadísticas (Fase 1): todo se calcula a partir de los partidos confirmados; no se guarda nada derivado ---- */
+const PERIODS = [
+  ["7d", "Últimos 7 días"], ["30d", "Últimos 30 días"], ["mes", "Este mes"], ["all", "Histórico completo"]
+];
+function periodRange(key) {
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  if (key === "7d") { const f = new Date(t); f.setDate(f.getDate() - 6); return { from: iso(f) }; }
+  if (key === "30d") { const f = new Date(t); f.setDate(f.getDate() - 29); return { from: iso(f) }; }
+  if (key === "mes") return { from: iso(new Date(t.getFullYear(), t.getMonth(), 1)) };
+  return { from: null };
+}
+const inRange = (r, rg) => !rg.from || r.m.date >= rg.from;
+function periodSelect() {
+  return `<div class="card"><div class="field"><span>Periodo</span><select data-input="statPeriod">${PERIODS.map(([k, l]) => `<option value="${k}" ${S.ui.period === k ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>`;
+}
+
+/* Vista de un jugador en un partido */
+function sideOf(r, pid) {
+  const m = r.m;
+  if (m.a1 === pid || m.a2 === pid) return { team: "A", partner: m.a1 === pid ? m.a2 : m.a1, rivals: [m.b1, m.b2], delta: r.dA, sf: m.setsA, sa: m.setsB };
+  if (m.b1 === pid || m.b2 === pid) return { team: "B", partner: m.b1 === pid ? m.b2 : m.b1, rivals: [m.a1, m.a2], delta: -r.dA, sf: m.setsB, sa: m.setsA };
+  return null;
+}
+const resOf = (r, side) => r.outcome === "E" ? "E" : r.outcome === side.team ? "V" : "D";
+
+function streaks(seq) {   // seq: lista de "V" / "D" / "E" en orden
+  let bw = 0, bl = 0, cw = 0, cl = 0;
+  for (const x of seq) { if (x === "V") { cw++; cl = 0; } else if (x === "D") { cl++; cw = 0; } else { cw = 0; cl = 0; } bw = Math.max(bw, cw); bl = Math.max(bl, cl); }
+  const last = seq[seq.length - 1]; let cur = 0;
+  for (let i = seq.length - 1; i >= 0 && seq[i] === last && last !== "E"; i--) cur++;
+  return { bestWin: bw, worstLoss: bl, current: last && last !== "E" ? { type: last, n: cur } : null };
+}
+function bestBy(map, minGames, better) {
+  let best = null;
+  for (const [id, v] of Object.entries(map)) {
+    if (v.played < minGames) continue;
+    if (!best || better(v, best.v)) best = { id, v };
+  }
+  return best;
+}
+const rate = v => v.played ? v.wins / v.played : 0;
+
+function playerStats(C, pid, periodKey) {
+  const rg = periodRange(periodKey);
+  const all = C.results.filter(r => sideOf(r, pid));
+  const R = all.filter(r => inRange(r, rg));
+  const st = { played: 0, wins: 0, losses: 0, draws: 0, eloDiff: 0, setsFor: 0, setsAgainst: 0, partners: {}, rivals: {}, seq: [] };
+  for (const r of R) {
+    const s = sideOf(r, pid), x = resOf(r, s);
+    st.played++; st.eloDiff += s.delta; st.setsFor += s.sf; st.setsAgainst += s.sa; st.seq.push(x);
+    if (x === "V") st.wins++; else if (x === "D") st.losses++; else st.draws++;
+    const p = st.partners[s.partner] = st.partners[s.partner] || { played: 0, wins: 0 };
+    p.played++; if (x === "V") p.wins++;
+    for (const rv of s.rivals) { const q = st.rivals[rv] = st.rivals[rv] || { played: 0, wins: 0 }; q.played++; if (x === "V") q.wins++; }
+  }
+  Object.assign(st, streaks(st.seq));
+  const hist = C.stats[pid].history;
+  st.maxElo = Math.max(...hist.map(h => h.elo));
+  st.last5 = all.slice(-5).reverse().map(r => ({ r, x: resOf(r, sideOf(r, pid)) }));
+  // gráfica del periodo: punto de partida (ELO antes del primer partido del periodo) + un punto por partido
+  if (R.length) {
+    const first = R[0];
+    let e = first.pre[pid]; st.chart = [{ n: first.n - 1, elo: e }];
+    for (const r of R) { e += sideOf(r, pid).delta; st.chart.push({ n: r.n, elo: e }); }
+  } else st.chart = [];
+  st.bestPartner = bestBy(st.partners, 2, (a, b) => rate(a) > rate(b) || (rate(a) === rate(b) && (a.wins > b.wins || (a.wins === b.wins && a.played > b.played))))
+    || bestBy(st.partners, 1, (a, b) => rate(a) > rate(b) || (rate(a) === rate(b) && a.played > b.played));
+  st.bestRival = bestBy(st.rivals, 2, (a, b) => rate(a) > rate(b) || (rate(a) === rate(b) && a.played > b.played));
+  st.worstRival = bestBy(st.rivals, 2, (a, b) => rate(a) < rate(b) || (rate(a) === rate(b) && a.played > b.played));
+  st.R = R;
+  return st;
+}
+
+function leagueStats(C, periodKey) {
+  const rg = periodRange(periodKey);
+  const per = {};
+  C.players.forEach(p => per[p.id] = playerStats(C, p.id, periodKey));
+  // jugador revelación: pocos partidos antes del periodo (menos de 10) y al menos 3 en él; gana quien más ELO sube.
+  // En el histórico completo se mira la subida de los últimos 30 días.
+  const revKey = periodKey === "all" ? "30d" : periodKey, revFrom = periodRange(revKey).from;
+  const rev = C.players.map(p => {
+    const before = C.results.filter(r => r.m.date < revFrom && sideOf(r, p.id)).length;
+    const s = revKey === periodKey ? per[p.id] : playerStats(C, p.id, revKey);
+    return { p, before, s };
+  }).filter(o => o.before < 10 && o.s.played >= 3 && o.s.eloDiff > 0).sort((a, b) => b.s.eloDiff - a.s.eloDiff);
+  // mayor progresión en un mes natural dentro del periodo
+  const months = {};
+  C.results.filter(r => inRange(r, rg)).forEach(r => {
+    const mo = r.m.date.slice(0, 7);
+    [r.m.a1, r.m.a2, r.m.b1, r.m.b2].forEach(pid => { const k = pid + "|" + mo; months[k] = (months[k] || 0) + sideOf(r, pid).delta; });
+  });
+  const monthly = Object.entries(months).map(([k, v]) => { const [pid, mo] = k.split("|"); return { pid, mo, v }; }).filter(o => o.v > 0 && S.players[o.pid]).sort((a, b) => b.v - a.v);
+  // parejas (sin importar el orden de los dos jugadores)
+  const pairs = {};
+  C.results.filter(r => inRange(r, rg)).forEach(r => {
+    const m = r.m;
+    [[m.a1, m.a2, "A"], [m.b1, m.b2, "B"]].forEach(([x, y, side]) => {
+      const key = [x, y].sort().join("|"); const v = pairs[key] = pairs[key] || { ids: [x, y].sort(), played: 0, wins: 0 };
+      v.played++; if (r.outcome === side) v.wins++;
+    });
+  });
+  const pairList = Object.values(pairs);
+  const minPair = pairList.some(v => v.played >= 3) ? 3 : 2;
+  const bestPairs = pairList.filter(v => v.played >= minPair).sort((a, b) => rate(b) - rate(a) || b.wins - a.wins || b.played - a.played);
+  const rows = C.players.map(p => ({ p, s: per[p.id] })).filter(o => o.s.played > 0);
+  const minRate = rows.some(o => o.s.played >= 3) ? 3 : 1;
+  return {
+    per, matches: C.results.filter(r => inRange(r, rg)).length,
+    wins: rows.slice().sort((a, b) => b.s.wins - a.s.wins || rate(b.s) - rate(a.s)).filter(o => o.s.wins > 0),
+    winRate: rows.filter(o => o.s.played >= minRate).sort((a, b) => rate(b.s) - rate(a.s) || b.s.played - a.s.played), minRate,
+    streak: rows.slice().sort((a, b) => b.s.bestWin - a.s.bestWin || b.s.wins - a.s.wins).filter(o => o.s.bestWin > 0),
+    rise: rows.slice().sort((a, b) => b.s.eloDiff - a.s.eloDiff).filter(o => o.s.eloDiff > 0.05),
+    played: rows.slice().sort((a, b) => b.s.played - a.s.played),
+    revelation: rev, revKey, monthly, bestPairs, minPair
+  };
+}
+
+function lbCard(title, icon, list, val, foot) {
+  let h = `<div class="lb card"><div class="lbh"><span>${icon}</span><b>${title}</b></div>`;
+  if (!list.length) h += `<div class="row sub">Todavía no hay datos suficientes.</div>`;
+  list.slice(0, 3).forEach((o, i) => {
+    const p = o.p || S.players[o.pid];
+    h += `<button class="row tap" data-act="detail" data-id="${p.id}"><span class="medal m${i + 1}">${i + 1}</span>${avatar(p, 30)}<div class="grow name">${esc(p.name)}</div><b class="num">${val(o)}</b></button>`;
+  });
+  return h + (foot ? `<div class="lbf">${foot}</div>` : "") + `</div>`;
+}
+function vEstadisticas(C) {
+  let h = header("Estadísticas") + "<main>" + staleBanner() + periodSelect();
+  if (!C.results.length) return h + emptyState("📊", "Sin partidos todavía", "Las estadísticas aparecen en cuanto haya partidos confirmados.") + "</main>";
+  const L = leagueStats(C, S.ui.period);
+  const label = PERIODS.find(p => p[0] === S.ui.period)[1].toLowerCase();
+  h += `<div class="section-foot" style="margin-top:8px">${L.matches} ${L.matches === 1 ? "partido" : "partidos"} en el periodo (${label}).</div>`;
+  if (!L.matches) return h + emptyState("🗓️", "Sin partidos en este periodo", "Prueba con un periodo más largo.") + "</main>";
+  h += `<div class="lbgrid">`;
+  h += lbCard("Más victorias", "🏅", L.wins, o => o.s.wins);
+  h += lbCard("Mayor % de victorias", "🎯", L.winRate, o => pct(rate(o.s)), L.minRate > 1 ? `Mínimo ${L.minRate} partidos.` : "");
+  h += lbCard("Mejor racha", "🔥", L.streak, o => o.s.bestWin + (o.s.bestWin === 1 ? " victoria" : " seguidas"));
+  h += lbCard("Mayor subida de ELO", "📈", L.rise, o => deltaText(o.s.eloDiff));
+  h += lbCard("Más partidos", "🎾", L.played, o => o.s.played);
+  h += lbCard("Jugador revelación", "✨", L.revelation, o => deltaText(o.s.eloDiff), `Menos de 10 partidos antes del periodo, al menos 3 en él y la mayor subida de ELO${L.revKey !== S.ui.period ? " (últimos 30 días)" : ""}.`);
+  h += lbCard("Mayor progresión mensual", "🚀", L.monthly, o => deltaText(o.v) + `<span class="sub"> ${parseDay(o.mo + "-01").toLocaleDateString("es-ES", { month: "short", year: "2-digit" })}</span>`, "Lo que más ha subido alguien en un solo mes.");
+  // mejor pareja
+  h += `<div class="lb card"><div class="lbh"><span>🤝</span><b>Mejor pareja</b></div>`;
+  if (!L.bestPairs.length) h += `<div class="row sub">Ninguna pareja ha jugado ${L.minPair} partidos juntos en el periodo.</div>`;
+  L.bestPairs.slice(0, 3).forEach((v, i) => {
+    const [p1, p2] = v.ids.map(id => S.players[id]);
+    h += `<div class="row"><span class="medal m${i + 1}">${i + 1}</span><span class="pairav">${avatar(p1, 26)}${avatar(p2, 26)}</span><div class="grow"><div class="name">${esc(p1.name)} y ${esc(p2.name)}</div><div class="sub num">${v.wins}V de ${v.played}</div></div><b class="num">${pct(rate(v))}</b></div>`;
+  });
+  h += `<div class="lbf">Mínimo ${L.minPair} partidos juntos.</div></div>`;
+  h += `</div></main>`;
+  return h;
+}
+
+/* ---- Ficha del jugador ---- */
+function shDetail(C) {
+  const p = S.players[sheet.id];
+  if (!p) { sheet = null; return ""; }
+  const s = C.stats[p.id], pos = C.ranked.findIndex(x => x.id === p.id) + 1;
+  const P = playerStats(C, p.id, S.ui.period);
+  const names = namesOf(C);
+  const nm = id => esc((S.players[id] && S.players[id].name) || "?");
+  const last5 = P.last5.length ? P.last5.map(o => `<span class="res ${o.x}" title="${fmtShort(o.r.m.date)}">${o.x}</span>`).join("") : `<span class="sub">Sin partidos</span>`;
+  let body = `<div class="card" style="margin-top:14px"><div class="hero"><div style="display:flex;gap:12px;align-items:center">${avatar(p, 56)}<div><div class="sub">ELO actual</div><div class="big num">${eloText(s.elo)}</div></div></div>
+    <div style="text-align:right"><b>Puesto ${pos}º</b><div class="num ${deltaCls(s.elo - s.initial)}" style="font-weight:600">${deltaText(s.elo - s.initial)} desde ${eloText(s.initial)}</div><div class="sub num">Máximo: ${eloText(P.maxElo)}</div></div></div>
+    <div class="kv"><span>Últimos 5</span><span class="last5">${last5}</span></div></div>`;
+  body += `<div style="margin-top:14px">${periodSelect()}</div>`;
+  const pr = P.played ? pct(P.wins / P.played) : "—";
+  body += `<div class="card" style="margin-top:10px"><div class="stats num" style="padding-top:14px">
+    <div><b>${P.played}</b><span>Partidos</span></div><div><b>${P.wins}</b><span>Victorias</span></div><div><b>${P.losses}</b><span>Derrotas</span></div><div><b>${pr}</b><span>% victorias</span></div>
+    <div><b class="${deltaCls(P.eloDiff)}">${P.played ? deltaText(P.eloDiff) : "—"}</b><span>ELO periodo</span></div><div><b>${P.bestWin}</b><span>Mejor racha</span></div><div><b>${P.worstLoss}</b><span>Peor racha</span></div><div><b>${P.played ? P.setsFor + "-" + P.setsAgainst : "—"}</b><span>Sets</span></div></div>
+    ${P.current ? `<div class="kv"><span>Racha actual</span><span>${P.current.n} ${P.current.type === "V" ? (P.current.n === 1 ? "victoria" : "victorias") : (P.current.n === 1 ? "derrota" : "derrotas")}</span></div>` : ""}
+    ${P.draws ? `<div class="kv"><span>Empates</span><span>${P.draws}</span></div>` : ""}</div>`;
+  if (P.chart.length > 1) body += `<div class="section-title">Evolución del ELO</div><div class="card chart">${chartSvg(P.chart)}</div>`;
+  const rel = (lbl, o, ico) => `<div class="kv"><span>${ico} ${lbl}</span><span>${o ? `<b style="color:var(--text)">${nm(o.id)}</b> · ${o.v.wins}V de ${o.v.played} (${pct(rate(o.v))})` : "—"}</span></div>`;
+  body += `<div class="section-title">Con quién y contra quién</div><div class="card">${rel("Mejor compañero", P.bestPartner, "🤝")}${rel("Rival favorito", P.bestRival, "😎")}${rel("Rival más duro", P.worstRival, "😬")}</div>
+    <div class="section-foot">Rivales: mínimo 2 partidos en contra.</div>`;
+  const mine = P.R.slice().reverse();
+  body += `<div class="section-title">Partidos del periodo</div><div class="card">` + (mine.length ? mine.map(r => matchRow(r, names, p.id)).join("") : `<div class="row sub">Sin partidos en este periodo.</div>`) + `</div>`;
+  return sheetWrap(`<button data-act="close">Cerrar</button>`, p.name, isAdmin() ? `<button class="r" data-act="editPlayer" data-id="${p.id}">Editar</button>` : `<span style="min-width:72px"></span>`, body);
+}
+
+/* ---- Fin estadísticas ---- */
+
+/* ---- Avatar (iniciales con color fijo por jugador) ---- */
+function avatar(p, size = 36) {
+  const name = (p && p.name) || "?";
+  let hsh = 2166136261; for (const ch of String(p && p.id || name)) { hsh ^= ch.charCodeAt(0); hsh = Math.imul(hsh, 16777619) >>> 0; }
+  const hue = (hsh % 24) * 15;
+  const ini = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
+  return `<span class="avatar" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.4)}px;background:hsl(${hue} 55% 45%)">${esc(ini)}</span>`;
+}
+
+/* ============ Hojas (sheets) ============ */
+function sheetWrap(left, title, right, body) {
+  const anim = !sheet.shown; sheet.shown = true;
+  return `<div class="overlay${anim ? " anim" : ""}" data-act="overlay"><div class="sheet" role="dialog" aria-label="${esc(title)}">
+    <div class="sheet-h">${left}<b>${esc(title)}</b>${right}</div><div class="sheet-b">${body}</div></div></div>`;
+}
+function renderSheet(C) {
+  const el = document.getElementById("sheet");
+  if (!sheet) { el.innerHTML = ""; document.body.style.overflow = ""; return; }
+  document.body.style.overflow = "hidden";
+  const prevScroll = el.querySelector(".sheet-b")?.scrollTop || 0;
+  const builders = { match: shMatch, player: shPlayer, detail: shDetail, text: shText, backup: shBackup, users: shUsers, audit: shAudit, frases: shFrases };
+  el.innerHTML = builders[sheet.type](C);
+  if (!sheet) { el.innerHTML = ""; document.body.style.overflow = ""; return; }
+  const b = el.querySelector(".sheet-b"); if (b) b.scrollTop = prevScroll;
+}
+function closeSheet() { sheet = null; renderSheet(); }
+
+/* ---- Frases de la grada (solo administrador; se guardan en el repositorio privado) ---- */
+function shFrases() {
+  const body = `<div class="section-foot" style="margin:14px 4px 8px">Una frase por línea (máximo 80 caracteres cada una). Aparecen en los bocadillos de la grada. Si dejas la lista vacía se usan las genéricas.</div>
+    <textarea class="io" id="frasestext" style="min-height:320px">${esc((S.frases || []).join("\n"))}</textarea>`;
+  return sheetWrap(`<button data-act="close">Cancelar</button>`, "Frases de la grada", `<button class="r" data-act="frasesSave" ${sheet.busy ? "disabled" : ""}>Guardar</button>`, body);
+}
+
+/* ---- Partido ---- */
+function matchCheck(F) {
+  const ids = [F.a1, F.a2, F.b1, F.b2].filter(Boolean);
+  const dup = new Set(ids).size !== ids.length;
+  if (dup) return { ok: false, msg: "Un jugador no puede estar dos veces en el mismo partido.", err: true };
+  if (ids.length < 4) return { ok: false, msg: "Elige los 4 jugadores." };
+  if (F.setsA + F.setsB === 0) return { ok: false, msg: "Introduce los sets de cada pareja." };
+  return { ok: true };
+}
+function shMatch(C) {
+  const F = sheet.f;
+  const existing = F.id ? S.matches[F.id] : null;
+  if (existing && !canEditMatch(existing)) return shMatchView(C, existing);
+  const chk = matchCheck(F);
+  const opts = sel => `<option value="" ${!sel ? "selected" : ""}>Elegir…</option>` + C.players.map(p => `<option value="${p.id}" ${sel === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("");
+  const pick = (label, key) => `<div class="field"><span>${label}</span><select data-input="mf" data-k="${key}">${opts(F[key])}</select></div>`;
+  const sets = key => `<div class="field"><span>Sets</span><span style="display:flex;align-items:center;gap:12px"><b class="num" style="font-size:20px">${F[key]}</b>
+    <span class="stepper"><button data-act="mset" data-k="${key}" data-d="-1" ${F[key] <= 0 ? "disabled" : ""}>−</button><button data-act="mset" data-k="${key}" data-d="1" ${F[key] >= 7 ? "disabled" : ""}>+</button></span></span></div>`;
+  let body = "";
+  if (!isAdmin() && policy() === "propuesta" && !existing) body += `<div class="banner" style="margin-top:14px">ℹ️ El resultado quedará <b>pendiente</b> hasta que lo confirme alguien de la pareja rival o el administrador.</div>`;
+  if (existing && existing.status === "pending") body += `<div class="banner warn" style="margin-top:14px">Partido pendiente de confirmar.</div>`;
+  body += `<div class="section-title">Fecha</div><div class="card"><div class="field"><span>Fecha</span><input type="date" data-input="mf" data-k="date" value="${F.date}" max="${todayStr()}"></div></div>`;
+  body += `<div class="section-title"><span><span class="dot" style="background:var(--a)"></span>Pareja A</span></div><div class="card">${pick("Jugador 1", "a1")}${pick("Jugador 2", "a2")}${sets("setsA")}</div>`;
+  body += `<div class="section-title"><span><span class="dot" style="background:var(--b)"></span>Pareja B</span></div><div class="card">${pick("Jugador 1", "b1")}${pick("Jugador 2", "b2")}${sets("setsB")}</div>`;
+  body += `<div class="section-title">Resultado</div><div class="card">`;
+  if (chk.ok) body += matchPreview(C, F);
+  else body += `<div class="kv" style="${chk.err ? "color:var(--down)" : "color:var(--muted)"}">${chk.msg}</div>`;
+  body += `</div>`;
+  if (existing) {
+    if (canConfirm(existing)) body += `<div style="margin-top:16px"><button class="btn" data-act="confirmMatch" data-id="${existing.id}">✓ Confirmar resultado</button></div>`;
+    body += F.confirmDelete
+      ? `<div class="card" style="padding:14px;margin-top:22px"><b>¿Borrar este partido?</b><div class="sub">El ELO de todos se recalculará.</div><div class="btnrow"><button class="btn sec" data-act="mdelCancel">Cancelar</button><button class="btn danger solid" data-act="mdelDo">Borrar</button></div></div>`
+      : `<div style="margin-top:22px"><button class="btn danger" data-act="mdelAsk">Borrar partido</button></div>`;
+    body += auditLine(existing);
+  }
+  return sheetWrap(`<button data-act="close">Cancelar</button>`, F.id ? "Editar partido" : "Nuevo partido", `<button class="r" data-act="msave" ${chk.ok ? "" : "disabled"}>Guardar</button>`, body);
+}
+function matchPreview(C, F) {
+  const prev = F.id && C.byId[F.id] ? C.byId[F.id].pre : {};
+  const e = id => prev[id] ?? (C.stats[id] ? C.stats[id].elo : 1000);
+  const eA = (e(F.a1) + e(F.a2)) / 2, eB = (e(F.b1) + e(F.b2)) / 2;
+  const prob = expected(eA, eB), mult = multiplier(F.setsA, F.setsB, S.settings.bonus);
+  const dA = S.settings.k * mult * (scoreA(F.setsA, F.setsB) - prob);
+  const n = id => esc(S.players[id]?.name || "?");
+  const res = F.setsA > F.setsB ? `Ganan ${n(F.a1)} y ${n(F.a2)} (${F.setsA}-${F.setsB})` : F.setsB > F.setsA ? `Ganan ${n(F.b1)} y ${n(F.b2)} (${F.setsB}-${F.setsA})` : `Empate (${F.setsA}-${F.setsB})`;
+  return `<div class="kv"><b>${res}</b></div>
+    <div class="kv num"><span>ELO pareja A</span><span>${eloText(eA)}</span></div>
+    <div class="kv num"><span>ELO pareja B</span><span>${eloText(eB)}</span></div>
+    <div class="kv num"><span>Prob. de ganar A</span><span>${pct(prob)}</span></div>
+    <div class="kv num"><span>Multiplicador por sets</span><span>×${nf2.format(mult)}</span></div>
+    <div class="kv num"><span>Cambio cada jugador A</span><b class="${deltaCls(dA)}">${deltaText(dA)}</b></div>
+    <div class="kv num"><span>Cambio cada jugador B</span><b class="${deltaCls(-dA)}">${deltaText(-dA)}</b></div>`;
+}
+function auditLine(m) {
+  const parts = [];
+  if (m.createdBy) parts.push("Registrado por " + esc(userName(m.createdBy)));
+  if (m.confirmedBy && m.confirmedBy !== m.createdBy) parts.push("confirmado por " + esc(userName(m.confirmedBy)));
+  if (m.updatedBy) parts.push("corregido por " + esc(userName(m.updatedBy)));
+  return parts.length ? `<div class="section-foot" style="margin-top:14px">${parts.join(" · ")}.</div>` : "";
+}
+function shMatchView(C, m) {
+  let body = `<div class="section-title">${fmtLong(m.date)}</div><div class="card">${matchPreview(C, m)}</div>`;
+  if (m.status === "pending") body = `<div class="banner warn" style="margin-top:14px">Pendiente de confirmar: todavía no cuenta para el ranking.</div>` + body;
+  if (canConfirm(m)) body += `<div style="margin-top:16px"><button class="btn" data-act="confirmMatch" data-id="${m.id}">✓ Confirmar resultado</button></div>`;
+  body += `<div class="section-foot" style="margin-top:14px">Solo quien lo registró o el administrador pueden corregirlo o borrarlo.</div>` + auditLine(m);
+  return sheetWrap(`<button data-act="close">Cerrar</button>`, "Partido", `<span style="min-width:72px"></span>`, body);
+}
+
+/* ---- Jugador ---- */
+function playerCheck(P) {
+  const t = P.name.trim();
+  const dup = Object.values(S.players).some(p => p.id !== P.id && p.name.trim().toLowerCase() === t.toLowerCase());
+  return { ok: t.length > 0 && !dup && Number.isFinite(P.initialElo), dup };
+}
+function shPlayer() {
+  const P = sheet.f; const chk = playerCheck(P);
+  const hasMatches = P.id && Object.values(S.matches).some(m => [m.a1, m.a2, m.b1, m.b2].includes(P.id));
+  let body = `<div class="section-title">Nombre</div><div class="card"><div class="field"><input type="text" data-input="pname" placeholder="Nombre" maxlength="40" value="${esc(P.name)}" autocapitalize="words" autocomplete="off"></div></div>
+    <div class="err" id="pdup" ${chk.dup ? "" : "hidden"}>Ya hay un jugador con ese nombre.</div>
+    <div class="section-title">ELO inicial</div><div class="card"><div class="field"><span>ELO inicial</span><input type="number" inputmode="numeric" data-input="pelo" value="${P.initialElo}" style="color:var(--text)"></div></div>
+    <div class="section-foot">Todos empiezan en 1000, pero puedes poner otro valor para reflejar niveles diferentes. Cambiarlo recalcula todo el ranking.</div>`;
+  if (P.id) {
+    if (hasMatches) body += `<div class="section-foot" style="margin-top:22px">No se puede borrar porque tiene partidos registrados. Si solo quieres que no juegue, desmárcalo en Emparejar.</div>`;
+    else body += P.confirmDelete
+      ? `<div class="card" style="padding:14px;margin-top:22px"><b>¿Borrar a ${esc(P.name)}?</b><div class="btnrow"><button class="btn sec" data-act="pdelCancel">Cancelar</button><button class="btn danger solid" data-act="pdelDo">Borrar</button></div></div>`
+      : `<div style="margin-top:22px"><button class="btn danger" data-act="pdelAsk">Borrar jugador</button></div>`;
+  }
+  return sheetWrap(`<button data-act="close">Cancelar</button>`, P.id ? "Editar jugador" : "Nuevo jugador", `<button class="r" id="psave" data-act="psave" ${chk.ok ? "" : "disabled"}>Guardar</button>`, body);
+}
+
+/* ---- Detalle jugador ---- */
+function chartSvg(hist) {
+  const W = 340, H = 170, L = 38, R = 10, T = 12, B = 24;
+  const ys = hist.map(p => p.elo); let lo = Math.min(...ys), hi = Math.max(...ys);
+  if (hi - lo < 10) { lo -= 5; hi += 5; }
+  const padY = (hi - lo) * 0.1; lo -= padY; hi += padY;
+  const minN = hist[0].n, maxN = Math.max(minN + 1, hist[hist.length - 1].n);
+  const x = n => L + (W - L - R) * ((n - minN) / (maxN - minN)), y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  const pts = hist.map(p => `${x(p.n).toFixed(1)},${y(p.elo).toFixed(1)}`).join(" ");
+  const ticks = [lo + padY, (lo + hi) / 2, hi - padY];
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución del ELO">`;
+  ticks.forEach(t => s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end" font-size="10" fill="var(--muted)">${Math.round(t)}</text>`);
+  s += `<polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if (hist.length <= 40) hist.forEach(p => s += `<circle cx="${x(p.n)}" cy="${y(p.elo)}" r="3" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>`);
+  s += `<text x="${L}" y="${H - 6}" font-size="10" fill="var(--muted)">${minN ? "Partido " + minN : "Inicio"}</text><text x="${W - R}" y="${H - 6}" font-size="10" fill="var(--muted)" text-anchor="end">Partido ${maxN}</text></svg>`;
+  return s;
+}
+/* ---- Texto para copiar ---- */
+function shText() {
+  const body = `<div class="section-foot" style="margin:14px 4px 8px">${esc(sheet.hint)}</div><textarea class="io" readonly id="iotext">${esc(sheet.text)}</textarea>
+    <div style="margin-top:12px"><button class="btn" data-act="copyText">Copiar</button></div>`;
+  return sheetWrap(`<button data-act="close">Cerrar</button>`, sheet.title, `<span style="min-width:72px"></span>`, body);
+}
+/* ---- Copia de seguridad ---- */
+function shBackup() {
+  const data = JSON.stringify({ app: "padel-elo", version: 2, exportedAt: new Date().toISOString(), players: Object.values(S.players), matches: Object.values(S.matches), settings: S.settings });
+  let body = `<div class="section-title">Copia de seguridad</div><div class="section-foot" style="margin-bottom:8px">Copia este texto y guárdalo (por ejemplo en Notas). Incluye jugadores, partidos (también los pendientes) y ajustes.</div>
+    <textarea class="io" readonly id="iotext" style="min-height:120px">${esc(data)}</textarea>
+    <div style="margin-top:10px"><button class="btn sec" data-act="copyText">Copiar copia de seguridad</button></div>`;
+  if (isAdmin()) body += `<div class="section-title">Restaurar</div><div class="section-foot" style="margin-bottom:8px">Pega una copia de seguridad (sirven también las de la versión anterior). Se añaden o actualizan jugadores, partidos y ajustes; no se borra nada.</div>
+    <textarea class="io" id="importtext" style="min-height:120px" placeholder='{"app":"padel-elo",...}'></textarea>
+    <div style="margin-top:10px"><button class="btn" data-act="doImport">Restaurar</button></div>`;
+  return sheetWrap(`<button data-act="close">Cerrar</button>`, "Copia de seguridad", `<span style="min-width:72px"></span>`, body);
+}
+
+/* ---- Usuarios y dispositivos (administrador) ---- */
+function shUsers() {
+  const U = sheet;
+  if (U.loading && !U.users) return sheetWrap(`<button data-act="close">Cerrar</button>`, "Usuarios", `<span style="min-width:72px"></span>`, `<div class="loading">Cargando…</div>`);
+  let body = U.error ? `<div class="banner warn" style="margin-top:14px">${esc(U.error)}</div>` : "";
+  body += `<div class="section-foot" style="margin:14px 4px 0">Cada amigo se da de alta solo la primera vez que entra con su nombre. Aquí puedes cambiar su rol, su ficha y sus dispositivos.</div>`;
+  const linkedIds = new Set((U.users || []).filter(u => u.active && u.playerId).map(u => u.playerId));
+  const pOpts = (sel, list) => `<option value="">— Sin ficha de jugador —</option>` + list.map(p => `<option value="${p.id}" ${sel === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("");
+  const users = (U.users || []).slice().sort((a, b) => (b.active - a.active) || (a.role === "admin" ? -1 : b.role === "admin" ? 1 : 0) || a.displayName.localeCompare(b.displayName));
+  body += `<div class="section-title">Usuarios (${users.length})</div><div class="card">`;
+  users.forEach(u => {
+    const open = U.open === u.id, me = u.id === S.me.id;
+    const pl = u.playerId && S.players[u.playerId];
+    const seen = u.lastSeenAt ? new Date(u.lastSeenAt).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" }) : "—";
+    body += `<button class="row tap" data-act="userOpen" data-id="${u.id}" style="${u.active ? "" : "opacity:.55"}">${pl ? avatar(pl, 34) : `<span class="avatar" style="width:34px;height:34px;background:var(--fill)">👤</span>`}
+      <div class="grow"><div class="name">${esc(u.displayName)}${me ? ' <span class="badge">Tú</span>' : ""}</div>
+      <div class="sub">${u.role === "admin" ? "Administrador" : "Jugador"} · ${u.devices.length} ${u.devices.length === 1 ? "dispositivo" : "dispositivos"}${u.active ? "" : " · desactivado"}</div>
+      <div class="sub">Última vez: ${seen}</div></div><span class="chev">${open ? "⌄" : "›"}</span></button>`;
+    if (open) {
+      const opts = sortedPlayers().filter(p => p.id === u.playerId || !linkedIds.has(p.id));
+      body += `<div class="uedit">
+        <div class="field"><input type="text" data-input="uname" maxlength="30" value="${esc(u.displayName)}" style="color:var(--text)"><button class="link" data-act="userRename" data-id="${u.id}">Cambiar nombre</button></div>
+        <div class="field"><span>Rol</span><select data-input="uedit" data-uid="${u.id}" data-k="role" ${me ? "disabled" : ""}><option value="jugador" ${u.role === "jugador" ? "selected" : ""}>Jugador</option><option value="admin" ${u.role === "admin" ? "selected" : ""}>Administrador</option></select></div>
+        <div class="field"><span>Ficha</span><select data-input="uedit" data-uid="${u.id}" data-k="playerId">${pOpts(u.playerId, opts)}</select></div>
+        ${u.devices.map(d => `<div class="field"><span>📱 ${esc(d.ua || "Dispositivo")}<span class="sub" style="display:block">desde ${new Date(d.createdAt).toLocaleDateString("es-ES")} · última vez ${new Date(d.lastSeenAt).toLocaleDateString("es-ES")}</span></span>
+          ${me && u.devices.length === 1 ? "" : `<button class="link" data-act="deviceRemove" data-id="${d.id}" style="color:var(--down)">Olvidar</button>`}</div>`).join("")}
+        ${me ? "" : `<div style="padding:10px 14px 14px"><button class="btn ${u.active ? "danger" : "sec"}" data-act="userActive" data-id="${u.id}" data-v="${u.active ? 0 : 1}">${u.active ? "Desactivar (pierde el acceso)" : "Reactivar"}</button></div>`}</div>`;
+    }
+  });
+  body += `</div><div class="section-foot">«Olvidar» un dispositivo le obliga a identificarse otra vez. Desactivar a alguien le quita el acceso en todos sus dispositivos.</div>`;
+  return sheetWrap(`<button data-act="close">Cerrar</button>`, "Usuarios", `<span style="min-width:72px"></span>`, body);
+}
+
+/* ---- Registro de cambios (administrador) ---- */
+const ACTION_TXT = {
+  "player.create": "añadió al jugador", "player.update": "modificó al jugador", "player.delete": "borró al jugador",
+  "match.create": "registró un partido", "match.update": "corrigió un partido", "match.delete": "borró un partido", "match.confirm": "confirmó un partido",
+  "settings.update": "cambió los ajustes", "import": "restauró una copia de seguridad", "backup.export": "descargó una copia de seguridad",
+  "user.first-admin": "entró el primero y es el administrador", "user.register": "entró por primera vez", "user.update": "modificó un usuario",
+  "device.request": "pidió entrar desde un dispositivo nuevo", "device.approve": "aprobó un dispositivo nuevo", "device.reject": "rechazó un dispositivo nuevo",
+  "device.auto-approve": "recuperó el acceso de administrador", "device.logout": "salió de un dispositivo", "device.remove": "olvidó un dispositivo"
+};
+function auditTarget(e) {
+  const v = e.after || e.before;
+  if (e.action.startsWith("player.")) return esc((v && v.name) || (S.players[e.target] && S.players[e.target].name) || "");
+  if (e.action.startsWith("match.") && v && v.a1) {
+    const n = id => esc((S.players[id] && S.players[id].name) || "?");
+    return `${n(v.a1)}/${n(v.a2)} ${v.setsA}-${v.setsB} ${n(v.b1)}/${n(v.b2)}`;
+  }
+  if (e.action.startsWith("device.") && e.after && e.after.name) return esc(e.after.name);
+  if (e.action === "device.request") return esc(e.target || "");
+  if (e.action === "user.register" && e.after) return esc(e.after.name);
+  if (e.action === "user.update" && e.after) return esc(e.after.displayName) + (e.before && e.before.active !== e.after.active ? (e.after.active ? " (reactivado)" : " (desactivado)") : "");
+  if (e.action === "settings.update" && e.after) return `K ${e.after.k}, bonus ${nf2.format(e.after.bonus)}, ${POLICY_TXT[e.after.matchPolicy] ? POLICY_TXT[e.after.matchPolicy][0].toLowerCase() : ""}`;
+  return "";
+}
+function shAudit() {
+  const months = []; const d = new Date();
+  for (let i = 0; i < 6; i++) { const x = new Date(d.getFullYear(), d.getMonth() - i, 1); months.push(x.getFullYear() + "-" + pad(x.getMonth() + 1)); }
+  let body = `<div class="card" style="margin-top:14px"><div class="field"><span>Mes</span><select data-input="auditMonth">${months.map(m => `<option value="${m}" ${m === sheet.month ? "selected" : ""}>${parseDay(m + "-01").toLocaleDateString("es-ES", { month: "long", year: "numeric" })}</option>`).join("")}</select></div></div>`;
+  if (sheet.loading) body += `<div class="loading">Cargando…</div>`;
+  else if (sheet.error) body += `<div class="banner warn">${esc(sheet.error)}</div>`;
+  else if (!sheet.entries.length) body += `<div class="empty" style="padding:30px">Sin cambios registrados este mes.</div>`;
+  else body += `<div class="card" style="margin-top:14px">` + sheet.entries.map(e => `<div class="row" style="align-items:flex-start"><div class="grow"><div><b>${esc(e.user || "sistema")}</b> ${ACTION_TXT[e.action] || esc(e.action)}</div>
+      <div class="sub">${auditTarget(e)}</div></div><div class="sub num" style="white-space:nowrap">${new Date(e.ts).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</div></div>`).join("") + `</div>`;
+  return sheetWrap(`<button data-act="close">Cerrar</button>`, "Registro de cambios", `<span style="min-width:72px"></span>`, body);
+}
+
+/* ============ Acciones ============ */
+function openMatch(prefill, match) {
+  const f = match ? { ...match, confirmDelete: false }
+    : { id: null, date: todayStr(), a1: "", a2: "", b1: "", b2: "", setsA: 0, setsB: 0, confirmDelete: false };
+  if (prefill) [f.a1, f.a2, f.b1, f.b2] = prefill;
+  else if (!match && !isAdmin() && myPlayer()) f.a1 = myPlayer();
+  sheet = { type: "match", f }; renderSheet(compute());
+}
+function openPlayer(p) {
+  sheet = { type: "player", f: p ? { id: p.id, name: p.name, initialElo: p.initialElo, confirmDelete: false } : { id: null, name: "", initialElo: 1000, confirmDelete: false } };
+  renderSheet(compute());
+  setTimeout(() => { const i = document.querySelector('[data-input="pname"]'); if (i && !p) i.focus(); }, 300);
+}
+async function loadUsersSheet() {
+  if (!sheet || sheet.type !== "users") return;
+  sheet.loading = true; renderSheet();
+  try { const r = await API.req("GET", "/api/admin/users"); if (sheet && sheet.type === "users") { sheet.users = r.users; sheet.invites = r.invites; sheet.error = ""; } }
+  catch (e) { if (e.status === 401) return handleApiError(e); if (sheet && sheet.type === "users") sheet.error = e.message; }
+  if (sheet && sheet.type === "users") { sheet.loading = false; renderSheet(); }
+}
+async function loadAudit() {
+  if (!sheet || sheet.type !== "audit") return;
+  sheet.loading = true; renderSheet();
+  try { const r = await API.req("GET", "/api/admin/audit?month=" + sheet.month); if (sheet && sheet.type === "audit") { sheet.entries = r.entries; sheet.error = ""; } }
+  catch (e) { if (e.status === 401) return handleApiError(e); if (sheet && sheet.type === "audit") sheet.error = e.message; }
+  if (sheet && sheet.type === "audit") { sheet.loading = false; renderSheet(); }
+}
+async function adminPost(path, body, okMsg) {
+  if (sheet) { sheet.busy = true; renderSheet(); }
+  try { const r = await API.req("POST", path, body); if (okMsg) toast(okMsg); return r; }
+  catch (e) { if (e.status === 401) handleApiError(e); else toast(e.message); return null; }
+  finally { if (sheet) { sheet.busy = false; renderSheet(); } }
+}
+const A = {
+  tab(d) { S.tab = d.id; S.ui.confirmDeleteAll = false; try { history.replaceState(null, "", "#" + d.id); } catch (e) {} window.scrollTo(0, 0); render(); },
+  overlay(d, el, e) { if (e.target === el) closeSheet(); },
+  close() { closeSheet(); },
+  retryBoot() { boot(); },
+  detail(d) { sheet = { type: "detail", id: d.id }; renderSheet(compute()); },
+  shareRanking() {
+    const C = compute();
+    const lines = [`🏆 Ranking de pádel ELO (${C.results.length} partidos)`, ""];
+    C.ranked.forEach((p, i) => { const s = C.stats[p.id]; lines.push(`${i + 1}. ${p.name} — ${eloText(s.elo)} (${deltaText(s.elo - s.initial)}) · ${s.wins}V ${s.losses}D ${s.draws}E`); });
+    sheet = { type: "text", title: "Compartir ranking", hint: "Copia el texto y pégalo en WhatsApp o donde quieras.", text: lines.join("\n") }; renderSheet();
+  },
+  newMatch() { if (Object.keys(S.players).length >= 4 && canCreateMatch()) openMatch(); },
+  editMatch(d) { const m = S.matches[d.id]; if (m) openMatch(null, m); },
+  registerSugg(d) { openMatch(d.ids.split(",")); },
+  mset(d) { const f = sheet.f; f[d.k] = Math.max(0, Math.min(7, f[d.k] + Number(d.d))); renderSheet(compute()); },
+  async msave() {
+    const f = sheet.f; if (!matchCheck(f).ok) return;
+    const prev = f.id ? S.matches[f.id] : null;
+    const pending = prev ? prev.status === "pending" : !isAdmin() && policy() === "propuesta";
+    const m = cleanMatch(f.id || uid(), { ...(prev || {}), ...f, createdAt: prev ? prev.createdAt : Date.now(),
+      status: pending ? "pending" : "confirmed", createdBy: prev ? prev.createdBy : S.me.id, createdByPlayer: prev ? prev.createdByPlayer : myPlayer() });
+    closeSheet();
+    if (await Store.putMatch(m)) toast(pending ? "Guardado. Queda pendiente de confirmar." : "Partido guardado");
+  },
+  async confirmMatch(d) { if (sheet) closeSheet(); if (await Store.confirmMatch(d.id)) toast("Resultado confirmado. Ya cuenta para el ranking."); },
+  mdelAsk() { sheet.f.confirmDelete = true; renderSheet(compute()); },
+  mdelCancel() { sheet.f.confirmDelete = false; renderSheet(compute()); },
+  async mdelDo() { const id = sheet.f.id; closeSheet(); await Store.delMatch(id); },
+  async allPlay(d) {
+    const v = d.v === "1";
+    const changed = Object.values(S.players).filter(p => p.playsToday !== v);
+    for (const p of changed) await Store.putPlayer({ ...p, playsToday: v });
+  },
+  newPlayer() { if (isAdmin()) openPlayer(null); },
+  editPlayer(d) { const p = S.players[d.id]; if (p && isAdmin()) openPlayer(p); },
+  async psave() {
+    const P = sheet.f; if (!playerCheck(P).ok) return;
+    const existing = P.id ? S.players[P.id] : null;
+    const maxIdx = Math.max(-1, ...Object.values(S.players).map(p => p.sortIndex));
+    const p = existing ? { ...existing, name: P.name.trim(), initialElo: P.initialElo }
+      : { id: uid(), name: P.name.trim(), initialElo: P.initialElo, playsToday: true, sortIndex: maxIdx + 1, createdAt: Date.now() };
+    closeSheet(); await Store.putPlayer(p);
+  },
+  pdelAsk() { sheet.f.confirmDelete = true; renderSheet(compute()); },
+  pdelCancel() { sheet.f.confirmDelete = false; renderSheet(compute()); },
+  async pdelDo() {
+    const id = sheet.f.id;
+    if (Object.values(S.matches).some(m => [m.a1, m.a2, m.b1, m.b2].includes(id))) return;
+    closeSheet(); await Store.delPlayer(id);
+  },
+  async move(d) {
+    const list = sortedPlayers(); const i = list.findIndex(p => p.id === d.id); const j = i + Number(d.d);
+    if (i < 0 || j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    const updates = list.map((p, idx) => ({ ...p, sortIndex: idx })).filter(p => p.sortIndex !== S.players[p.id].sortIndex);
+    updates.forEach(p => S.players[p.id] = p); render();
+    await Store.run(updates.map(p => ({ op: "set", path: "players/" + p.id, data: bodyOf(p) })));
+  },
+  async sample() {
+    const names = ["Ana", "Luis", "Pablo", "Marta", "Carlos", "Lucía"];
+    const now = Date.now();
+    const ps = names.map((n, i) => ({ id: uid(), name: n, initialElo: 1000, playsToday: true, sortIndex: i, createdAt: now + i }));
+    await Store.run(ps.map(p => ({ op: "set", path: "players/" + p.id, data: bodyOf(p) })), () => ps.forEach(p => S.players[p.id] = p));
+  },
+  k(d) { S.settings.k = Math.max(1, Math.min(100, S.settings.k + Number(d.d))); Store.putSettings(); },
+  bonus(d) { S.settings.bonus = Math.max(0, Math.min(1, Math.round((S.settings.bonus + 0.05 * Number(d.d)) * 100) / 100)); Store.putSettings(); },
+  resetSettings() { S.settings.k = 32; S.settings.bonus = 0.25; Store.putSettings(); toast("Ajustes restablecidos"); },
+  askDeleteAll() { S.ui.confirmDeleteAll = true; render(); },
+  cancelDeleteAll() { S.ui.confirmDeleteAll = false; render(); },
+  async doDeleteAll() {
+    S.ui.confirmDeleteAll = false;
+    const ids = Object.keys(S.matches);
+    for (let i = 0; i < ids.length; i += 400) {
+      const chunk = ids.slice(i, i + 400);
+      if (!(await Store.run(chunk.map(id => ({ op: "delete", path: "matches/" + id })), () => chunk.forEach(id => delete S.matches[id])))) return;
+    }
+    toast("Partidos borrados");
+  },
+  exportCsv() {
+    const C = compute(), n = namesOf(C);
+    const f = v => nf2.format(v);
+    const rows = ["Nº;Fecha;A1;A2;B1;B2;Sets A;Sets B;ELO pareja A;ELO pareja B;Prob. A;Cambio A;Cambio B"];
+    C.results.forEach(r => { const m = r.m; rows.push([r.n, fmtShort(m.date), n[m.a1], n[m.a2], n[m.b1], n[m.b2], m.setsA, m.setsB, f(r.eA), f(r.eB), f(r.prob), f(r.dA), f(-r.dA)].join(";")); });
+    sheet = { type: "text", title: "Partidos (CSV)", hint: "Copia el texto y pégalo en Excel o Numbers (separado por punto y coma).", text: rows.join("\n") }; renderSheet();
+  },
+  forgetKey() {
+    try { localStorage.removeItem("padel-elo-key"); } catch (e) {}
+    try { const r = indexedDB.open("padel-liga", 1); r.onupgradeneeded = () => r.result.createObjectStore("claves");
+      r.onsuccess = () => { const db = r.result, tx = db.transaction("claves", "readwrite"); tx.objectStore("claves").delete("grupo");
+        tx.oncomplete = () => { db.close(); location.reload(); }; tx.onerror = () => location.reload(); };
+      r.onerror = () => location.reload(); } catch (e) { location.reload(); }
+  },
+  backup() { sheet = { type: "backup" }; renderSheet(); },
+  async copyText() {
+    const ta = document.getElementById("iotext");
+    try { await navigator.clipboard.writeText(ta.value); toast("Copiado"); }
+    catch (e) { ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); toast("Texto seleccionado: mantén pulsado y copia"); }
+  },
+  async doImport() {
+    let d;
+    try { d = JSON.parse(document.getElementById("importtext").value); } catch (e) { toast("El texto no es una copia válida."); return; }
+    if (!d || d.app !== "padel-elo" || !Array.isArray(d.players)) { toast("El texto no es una copia válida."); return; }
+    closeSheet();
+    if (await Store.importBackup(d)) toast(`Restaurados ${d.players.length} jugadores y ${(d.matches || []).length} partidos`);
+  },
+  /* Acceso y cuenta */
+  authClaim() { register(S.auth.takenName, true); },
+  authOther() { S.auth.name = ""; showAuth("name"); },
+  async authCancel() { clearInterval(S.auth.poll); try { await API.req("POST", "/api/auth/cancel", {}); } catch (e) {} S.auth.name = ""; showAuth("name"); },
+  logoutAsk() { S.ui.confirmLogout = true; render(); },
+  logoutCancel() { S.ui.confirmLogout = false; render(); },
+  async logout() {
+    S.ui.confirmLogout = false;
+    try { await API.req("POST", "/api/auth/logout", {}); } catch (e) { if (e.status !== 401) { toast(e.message); return; } }
+    Sync.stop(); S.me = null; sheet = null; renderSheet(); S.auth.name = ""; S.auth.firstUser = false; showAuth("name");
+  },
+  async devApprove(d) { if (await adminPost("/api/auth/approve", { deviceId: d.id, approve: true }, "Dispositivo aprobado")) { S.deviceRequests = S.deviceRequests.filter(r => r.id !== d.id); render(); Sync.poll(); } },
+  async devReject(d) { if (await adminPost("/api/auth/approve", { deviceId: d.id, approve: false }, "Petición rechazada")) { S.deviceRequests = S.deviceRequests.filter(r => r.id !== d.id); render(); Sync.poll(); } },
+  /* Administración */
+  openUsers() { sheet = { type: "users", loading: true, users: null, open: null }; renderSheet(); loadUsersSheet(); },
+  openFrases() { sheet = { type: "frases" }; renderSheet(); },
+  async frasesSave() {
+    const list = document.getElementById("frasestext").value.split("\n").map(x => x.trim()).filter(Boolean);
+    const r = await adminPost("/api/admin/frases", { frases: list }, "Frases guardadas");
+    if (r) { S.frases = r.frases.length ? r.frases : null; closeSheet(); render(); }
+  },
+  openAudit() { const d = new Date(); sheet = { type: "audit", month: d.getFullYear() + "-" + pad(d.getMonth() + 1), entries: [], loading: true }; renderSheet(); loadAudit(); },
+  userOpen(d) { sheet.open = sheet.open === d.id ? null : d.id; renderSheet(); },
+  async userRename(d) {
+    const v = (document.querySelector('[data-input=uname]') || {}).value || "";
+    if (await adminPost("/api/admin/user", { userId: d.id, displayName: v.trim() }, "Nombre cambiado")) { loadUsersSheet(); Sync.poll(); }
+  },
+  async deviceRemove(d) { if (await adminPost("/api/admin/device-remove", { deviceId: d.id }, "Dispositivo olvidado")) loadUsersSheet(); },
+  async userActive(d) { if (await adminPost("/api/admin/user", { userId: d.id, active: d.v === "1" }, d.v === "1" ? "Usuario reactivado" : "Usuario desactivado: ya no puede entrar")) { loadUsersSheet(); Sync.poll(); } }
+};
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (!el || el.disabled) return;
+  const act = el.dataset.act;
+  if (act !== "overlay") e.stopPropagation();
+  if (act === "overlay" && e.target !== el) return;
+  if (A[act]) A[act](el.dataset, el, e);
+});
+document.addEventListener("submit", async e => {
+  const f = e.target; e.preventDefault();
+  if (f.dataset.form === "auth") return submitAuth(f);
+
+});
+document.addEventListener("change", async e => {
+  const el = e.target; const k = el.dataset && el.dataset.input; if (!k) return;
+  if (k === "balanced") { if (!isAdmin()) return; S.settings.balanced = el.checked; Store.putSettings(); }
+  else if (k === "policy") { if (!isAdmin()) return; S.settings.matchPolicy = el.value; Store.putSettings(); }
+  else if (k === "plays") { const p = S.players[el.dataset.id]; if (p && canTogglePlays(p)) Store.putPlayer({ ...p, playsToday: el.checked }); }
+  else if (k === "mf" && sheet && sheet.type === "match") { if (el.dataset.k === "date") { if (el.value) sheet.f.date = el.value; } else sheet.f[el.dataset.k] = el.value; renderSheet(compute()); }
+  else if (k === "uedit" && sheet && sheet.type === "users") {
+    const body = { userId: el.dataset.uid }; body[el.dataset.k] = el.value || null;
+    if (await adminPost("/api/admin/user", body, "Usuario actualizado")) { loadUsersSheet(); Sync.poll(); } else loadUsersSheet();
+  }
+  else if (k === "auditMonth" && sheet && sheet.type === "audit") { sheet.month = el.value; loadAudit(); }
+  else if (k === "statPeriod") { S.ui.period = el.value; if (sheet && sheet.type === "detail") renderSheet(compute()); render(); }
+  else if (k === "h2h") { S.ui[el.dataset.k] = el.value; render(); }
+});
+document.addEventListener("input", e => {
+  const el = e.target; const k = el.dataset && el.dataset.input;
+  if (!sheet || sheet.type !== "player") return;
+  if (k === "pname") sheet.f.name = el.value;
+  else if (k === "pelo") sheet.f.initialElo = el.value === "" ? NaN : Number(el.value);
+  else return;
+  const chk = playerCheck(sheet.f);
+  const s = document.getElementById("psave"); if (s) s.disabled = !chk.ok;
+  const w = document.getElementById("pdup"); if (w) w.hidden = !chk.dup;
+});
+window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (S.me && VIEWS[h] && h !== S.tab) { S.tab = h; render(); } });
+
+boot();
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+<style id="gradas-css">
+body::before{background:linear-gradient(var(--veil),var(--veil)),#2f7a58 !important}
+.pista-c{position:fixed;top:14px;bottom:14px;z-index:-1;pointer-events:none;border:7px solid rgba(214,236,255,.55);outline:2px solid #56626b;border-radius:10px;background:#2765b3;overflow:hidden}
+.pista-c svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pista-c:after{content:"";position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at center,rgba(255,255,255,.12),rgba(0,0,0,.25)),linear-gradient(var(--veil),var(--veil))}
+.carril{position:fixed;top:0;bottom:0;z-index:-1;pointer-events:none;
+  background:repeating-linear-gradient(180deg,#77818a 0 46px,#6c767f 46px 48px)}
+.carril .banco,.carril .mochila{position:absolute;z-index:3;filter:drop-shadow(2px 3px 2px rgba(0,0,0,.35))}
+@media (prefers-color-scheme:dark){.carril .banco,.carril .mochila{filter:drop-shadow(2px 3px 2px rgba(0,0,0,.35)) brightness(.85)}}
+.carril .banco svg,.carril .mochila svg{width:100%;height:100%;display:block}
+.pista-c .bola{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;z-index:3;
+  background:radial-gradient(circle at 35% 35%,#fbffb0,#e3f23a 45%,#b9c81c);box-shadow:1px 2px 2px rgba(0,0,0,.35)}
+.carril.izq{border-left:4px solid #e2b93b}
+.carril.der{border-right:4px solid #e2b93b}
+.carril:after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(var(--veil),var(--veil))}
+.gradas{position:fixed;top:0;bottom:0;z-index:-1;pointer-events:none;overflow:hidden;
+  background:repeating-linear-gradient(180deg,#46525b 0 var(--rh),#3a454d var(--rh) calc(var(--rh)*2));
+  box-shadow:inset 0 0 40px rgba(0,0,0,.35)}
+.gradas.izq{left:0}
+.gradas.der{right:0}
+.gradas .fan{position:absolute;width:52px;height:60px}
+.gradas .fan svg{width:100%;height:100%;display:block}
+.gradas .fan.cheer{animation:gradas-bote .45s ease-in-out 6 alternate}
+@keyframes gradas-bote{to{transform:translateY(-9px)}}
+.gradas .bocadillo{position:absolute;z-index:2;max-width:var(--bw);padding:7px 11px;background:#fff;color:#111;
+  border:2.5px solid #111;border-radius:16px;font:800 15px/1.15 "Comic Sans MS","Chalkboard SE","Marker Felt",cursive;
+  text-align:center;box-shadow:3px 3px 0 rgba(0,0,0,.35);transform-origin:var(--tx) 100%;animation:gradas-pop .3s cubic-bezier(.2,1.6,.4,1)}
+.gradas .bocadillo:after,.gradas .bocadillo:before{content:"";position:absolute;left:var(--tx);border-style:solid}
+.gradas .bocadillo:before{bottom:-14px;margin-left:-9px;border-width:14px 9px 0 9px;border-color:#111 transparent transparent}
+.gradas .bocadillo:after{bottom:-9px;margin-left:-6px;border-width:10px 6px 0 6px;border-color:#fff transparent transparent}
+.gradas .bocadillo.fuera{animation:gradas-out .2s forwards}
+@keyframes gradas-pop{from{transform:scale(0)}}
+@keyframes gradas-out{to{transform:scale(0);opacity:0}}
+@media (prefers-color-scheme:dark){.gradas .fan{filter:brightness(.82)}}
+@media (prefers-reduced-motion:reduce){.gradas .fan.cheer,.gradas .bocadillo{animation:none}}
+</style>
+<script id="gradas-js">
+(function () {
+  if (window.__gradasStop) window.__gradasStop();
+  var FRASES = ["¡Vamos, vamos, vamos!", "¡Qué bandeja!", "Esa víbora, madre mía", "¡Por tres metros!", "¡Por cuatro!", "Bajadita y a la red", "¡Eso es pádel del bueno!", "¡Golpe de campeón!", "¡Qué globo más rico!", "¡Remontada a la vista!", "Ese smash ha roto el cristal", "¡Olé, olé y olé!", "¡A por el set!", "¡Bola de partido!", "¡Qué derecha, chaval!", "¡Revés de seda!", "¡Ese chiquito ha sido arte!", "¡Qué paredes tiene!", "¡La pared es tuya!", "¡Muro en la red!", "¡Por ahí no pasa nadie!", "¡Eso no lo devuelve ni un profesional!", "¡Punto para los highlights!", "¡Al resumen de la semana!", "¡Qué reflejos!", "¡Volea perfecta!", "¡Dejada de lujo!", "¡Cómo la ha clavado!", "¡Esa ha salido por la puerta!", "¡Fuera de pista y punto!", "¡Venga, que esto se gana!", "¡Se nota el ELO!", "¡Sube ese ranking!", "¡Esos puntos ELO son tuyos!", "¡Qué pareja más compenetrada!", "¡Así se juega!", "¡Bravo!", "¡Ese es mi jugador!", "¡Te quiero en mi equipo!", "¡Puntazo de los que se recuerdan!", "¡Qué nivelazo!", "¡Esto parece una final!", "¡Sigue así, máquina!", "¡Crack!", "¡Fenómeno!", "¡Bestia!", "¡Qué animal!", "¡Tremendo!", "¡Qué partidazo!", "¡No pestañeéis!", "¡A muerte!", "¡Aguanta, aguanta!", "¡Defensa de hierro!", "¡Qué recuperación!", "¡Ha llegado de milagro!", "¡Contrapared de manual!", "¡Saque imposible!", "¡Venga, que vais ganando!", "¡Ese punto vale doble!", "¡Viva el pádel!", "¡Esto es mejor que la Champions!", "¡Pa' casa!", "¡Toma ya!", "¡Toma, toma, toma!", "¡Qué bonito!", "¡Así sí!", "¡Ese por tres me lo enmarco!", "¡Qué categoría!", "¡Clase!", "¡Elegancia pura!", "¡Eres el mejor de la pista!", "¡Venga, que se puede!", "¡Esa bola tenía GPS!", "¡Al rincón, como manda el manual!", "¡Qué manera de leer el juego!", "¡Eso ha sido magia!", "¡Ponle un monumento!", "¡Esto se merece una caña!", "¡Hoy invita el que gane!", "¡Ni la han visto pasar!", "¡Ese remate ha llegado a Cuenca!", "¡Esta pareja es de otro planeta!", "¡Nooo!", "¡A la red otra vez!", "¡Fuera!", "¡Eso iba fuera de casa!", "¡Al cristal no, por favor!", "¡Qué paquete!", "¡Mi abuela le da más fuerte!", "¡Mueve los pies!", "¡Que estás plantado!", "¡Despierta!", "¡Esa la saco yo con una sartén!", "¡Devuelve la pala!", "¡Vaya globo más corto!", "¡Le has dado con el marco!", "¡Ese smash ha acabado en el parking!", "¡Otra doble falta!", "¡Así no, hombre!", "¡Que esto no es tenis!", "¡Deja de mirar al público!", "¡Os están comiendo!", "¡Qué sufrimiento!", "¡No puedo mirar!", "¡Me voy al bar!", "¡Quién os ha enseñado a jugar!", "¡Ese ELO está en caída libre!", "¡Adiós a los puntos ELO!", "¡Te bajan al último puesto!", "¡Cambia de pareja!", "¡Hablad entre vosotros!", "¡Era tuya!", "¡Mía, mía... y no!", "¡Qué descoordinación!", "¡Esa la tenías!", "¡Ufff!", "¡Ay, ay, ay!", "¡Madre mía!", "¡Qué horror!", "¡Vaya tela!", "¡Estáis dormidos!", "¡Más ganas!", "¡Esto parece un funeral!", "¡Que alguien le pase agua!", "¡Se le ha olvidado jugar!", "¡Vaya bajón!", "¡Pelota regalada!", "¡Qué fallo más tonto!", "¡Esa no la falla ni mi sobrino!", "¡Árbitro, que salga!", "¡Vuelve a la escuela de pádel!", "¡Cómprate otra pala!", "¡Devolvedme la entrada!", "¡Qué desastre!", "¡Así no se gana!", "¡Se os escapa el partido!", "¡Corre, que no llegas!", "¡Demasiado tarde!", "¡Volea a la red, un clásico!", "¡Sube a la red, valiente!", "¡No te escondas en el fondo!", "¡Qué miedo a la red!", "¡Esa bandeja ha sido un plato!", "¡Víbora sin veneno!", "¡Menudo chiquito... chiquitito!", "¡Que te pesa el brazo!", "¡Calienta antes, hombre!", "¡Que no, que no, que no!", "¡Me duele verlo!", "¡Tirad la toalla!"];
+  var CAMBIO_MS = 15000;          // cada bocadillo cambia de persona y de frase cada 15 s
+  var FILAS_CARRIL = 3;           // butacas quitadas junto a la pista = ancho del pasillo
+  var PIEL = ["#FFE0C4", "#F6D3B3", "#EDC09A", "#D9A066", "#B87A4B", "#8D5524", "#5C3A21"];
+  var PELO = ["#2B1B12", "#4A2E1A", "#7A4A21", "#C68B3E", "#E8C36A", "#1A1A1A", "#8C8C8C", "#B5432A", "#F0E3C0"];
+  var ROPA = ["#E5484D", "#0A84FF", "#34C759", "#FF9500", "#AF52DE", "#FFD60A", "#5AC8FA", "#FF2D55", "#30B0C7", "#F2F2F7"];
+  var CW = 56, RH = 64;
+
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function pick(r, a) { return a[Math.floor(r() * a.length)]; }
+
+  // Personaje sentado en su butaca; f = 1 mira a la derecha, -1 a la izquierda (siempre hacia la pista)
+  function fan(r, f, seat) {
+    var skin = pick(r, PIEL), hair = pick(r, PELO), shirt = pick(r, ROPA), style = Math.floor(r() * 7);
+    var dx = 4 * f, ex = 30 + dx, far = 30 - 15 * f;
+    var s = '<svg viewBox="0 0 60 70" xmlns="http://www.w3.org/2000/svg">';
+    s += '<rect x="7" y="16" width="46" height="50" rx="10" fill="' + seat + '"/><rect x="7" y="16" width="46" height="8" rx="4" fill="#000" fill-opacity=".18"/>';
+    if (style === 4) s += '<circle cx="' + (30 - 17 * f) + '" cy="34" r="6" fill="' + hair + '"/>';
+    s += '<path d="M12 72 C12 54 20 49 30 49 S48 54 48 72Z" fill="' + shirt + '"/>';
+    s += '<rect x="26" y="42" width="8" height="9" rx="3" fill="' + skin + '"/>';
+    s += '<ellipse cx="' + far + '" cy="31" rx="3.2" ry="4.2" fill="' + skin + '"/>';
+    s += '<ellipse cx="30" cy="29" rx="15" ry="16.5" fill="' + skin + '"/>';
+    if (style === 0 || style === 4) s += '<path d="M15 27 C15 13 45 13 45 27 C40 21 22 20 15 27Z" fill="' + hair + '"/>';
+    else if (style === 1) s += '<path d="M14 36 C11 12 49 12 46 36 L43 36 C44 24 38 19 30 19 C22 19 16 24 17 36Z" fill="' + hair + '"/>';
+    else if (style === 2) s += '<path d="M15 25 L17 13 L21 19 L25 10 L29 18 L33 9 L36 18 L41 11 L42 19 L46 15 L45 26 C38 20 22 20 15 25Z" fill="' + hair + '"/>';
+    else if (style === 3) s += '<path d="M15.5 30 C15 24 17 22 18 21 L18 30Z M44.5 30 C45 24 43 22 42 21 L42 30Z" fill="' + hair + '"/>';
+    else if (style === 5) { for (var i = 0; i < 7; i++) s += '<circle cx="' + (16 + i * 4.7) + '" cy="' + (17 + Math.abs(i - 3) * 1.6) + '" r="5" fill="' + hair + '"/>'; }
+    else if (style === 6) s += '<path d="M15 24 C15 11 45 11 45 24Z" fill="' + shirt + '"/><path d="M' + (30 + 13 * f) + ' 23 L' + (30 + 24 * f) + ' 25 L' + (30 + 12 * f) + ' 26Z" fill="' + shirt + '" stroke="#000" stroke-opacity=".2"/>';
+    s += '<path d="M' + (ex - 8) + ' 23.5 l5 -1.2 M' + (ex + 3) + ' 22.3 l5 1.2" stroke="' + hair + '" stroke-width="1.6" stroke-linecap="round"/>';
+    s += '<ellipse cx="' + (ex - 5) + '" cy="28.5" rx="1.9" ry="2.6" fill="#1a1a1a"/><ellipse cx="' + (ex + 5) + '" cy="28.5" rx="1.9" ry="2.6" fill="#1a1a1a"/>';
+    if (r() < 0.18) s += '<g fill="none" stroke="#222" stroke-width="1.4"><circle cx="' + (ex - 5) + '" cy="28.5" r="4.2"/><circle cx="' + (ex + 5) + '" cy="28.5" r="4.2"/><path d="M' + (ex - 0.8) + ' 28.5h1.6"/></g>';
+    s += '<path d="M' + (ex + 0.5 * f) + ' 31 q' + (2.2 * f) + ' 2.5 0 3.4" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.2" stroke-linecap="round"/>';
+    var m = Math.floor(r() * 3);
+    if (m === 0) s += '<path d="M' + (ex - 4) + ' 37.5 q4 3.5 8 0" fill="none" stroke="#7a2d2d" stroke-width="1.6" stroke-linecap="round"/>';
+    else if (m === 1) s += '<ellipse cx="' + ex + '" cy="38.5" rx="3" ry="2.4" fill="#7a2d2d"/>';
+    else s += '<path d="M' + (ex - 4.5) + ' 37 q4.5 5 9 0Z" fill="#7a2d2d"/>';
+    s += '<circle cx="' + (ex - 9) + '" cy="34" r="2.3" fill="#ff6b6b" fill-opacity=".25"/><circle cx="' + (ex + 9) + '" cy="34" r="2.3" fill="#ff6b6b" fill-opacity=".25"/>';
+    return s + "</svg>";
+  }
+
+  // Pista vista desde arriba (se estira a lo ancho; las líneas mantienen su grosor)
+  var PISTA_SVG = '<svg viewBox="0 0 500 1000" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<g stroke="#fff" stroke-width="4" fill="none" vector-effect="non-scaling-stroke">' +
+    '<line x1="0" y1="152.5" x2="500" y2="152.5" vector-effect="non-scaling-stroke"/>' +
+    '<line x1="0" y1="847.5" x2="500" y2="847.5" vector-effect="non-scaling-stroke"/>' +
+    '<line x1="250" y1="152.5" x2="250" y2="847.5" vector-effect="non-scaling-stroke"/></g>' +
+    '<line x1="0" y1="503" x2="500" y2="503" stroke="#000" stroke-opacity=".28" stroke-width="10" vector-effect="non-scaling-stroke"/>' +
+    '<line x1="0" y1="500" x2="500" y2="500" stroke="#f4f4f4" stroke-width="5" vector-effect="non-scaling-stroke"/>' +
+    '<line x1="0" y1="494" x2="500" y2="494" stroke="#fff" stroke-opacity=".5" stroke-width="7" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/></svg>';
+
+  // Banco de madera visto desde arriba
+  var BANCO_SVG = '<svg viewBox="0 0 60 170" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<rect x="4" y="8" width="52" height="154" rx="5" fill="#3b3f44"/>' +
+    '<rect x="8" y="2" width="13" height="166" rx="3" fill="#b0784a"/><rect x="23.5" y="2" width="13" height="166" rx="3" fill="#c48a57"/><rect x="39" y="2" width="13" height="166" rx="3" fill="#a96f43"/>' +
+    '<g stroke="#000" stroke-opacity=".15" stroke-width="1"><path d="M12 20v30M27 60v40M45 30v25M14 110v35M30 125v30M44 95v45"/></g>' +
+    '<g fill="#555"><circle cx="14.5" cy="14" r="1.6"/><circle cx="30" cy="14" r="1.6"/><circle cx="45.5" cy="14" r="1.6"/><circle cx="14.5" cy="156" r="1.6"/><circle cx="30" cy="156" r="1.6"/><circle cx="45.5" cy="156" r="1.6"/></g></svg>';
+  function mochila(c) {
+    return '<svg viewBox="0 0 40 46" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M14 9 C14 2 26 2 26 9" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>' +
+      '<rect x="5" y="7" width="30" height="37" rx="10" fill="' + c + '"/>' +
+      '<rect x="5" y="7" width="30" height="10" rx="7" fill="#000" fill-opacity=".15"/>' +
+      '<rect x="10" y="25" width="20" height="15" rx="5" fill="#000" fill-opacity=".18"/>' +
+      '<path d="M10 28 h20" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="2 2"/>' +
+      '<rect x="18" y="20" width="4" height="7" rx="1.5" fill="#ddd"/></svg>';
+  }
+  // Bancos y mochilas en el pasillo (2 bancos y 2 mochilas por lado)
+  function amueblar(el, ancho, H, lado) {
+    var bw = 46, bh = Math.min(170, Math.round(H * 0.24));
+    var bx = Math.round((ancho - bw) / 2);
+    var mochilas = lado === "izq" ? ["#E5484D", "#1F5FAF"] : ["#34C759", "#FF9500"];
+    [0.30, 0.70].forEach(function (pos, i) {
+      var top = Math.round(H * pos - bh / 2);
+      var b = document.createElement("div"); b.className = "banco";
+      b.style.cssText = "left:" + bx + "px;top:" + top + "px;width:" + bw + "px;height:" + bh + "px";
+      b.innerHTML = BANCO_SVG; el.appendChild(b);
+      var m = document.createElement("div"); m.className = "mochila";
+      m.style.cssText = "left:" + (bx + 7) + "px;top:" + (top + (i === 0 ? 18 : bh - 58)) + "px;width:32px;height:37px;transform:rotate(" + (i === 0 ? -12 : 14) + "deg)";
+      m.innerHTML = mochila(mochilas[i]); el.appendChild(m);
+    });
+  }
+  // Pelotas de pádel repartidas por la pista (posición en % para que sigan en su sitio al cambiar el tamaño)
+  var BOLAS = [[24,30],[76,21],[42,63],[82,72],[17,82]];
+  function bolas(el) {
+    BOLAS.forEach(function (b) { var d = document.createElement("div"); d.className = "bola"; d.style.left = b[0] + "%"; d.style.top = b[1] + "%"; el.appendChild(d); });
+  }
+
+  var capas = [], zonas = [], timers = [], mazo = [];
+
+  function siguienteFrase() {
+    if (!mazo.length) { mazo = ((typeof S !== "undefined" && S.frases) || FRASES).slice(); for (var i = mazo.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = mazo[i]; mazo[i] = mazo[j]; mazo[j] = t; } }
+    return mazo.pop();
+  }
+
+  function add(cls, css, html) {
+    var el = document.createElement("div"); el.className = cls; el.setAttribute("aria-hidden", "true");
+    for (var k in css) el.style[k] = css[k];
+    if (html) el.innerHTML = html;
+    document.body.appendChild(el); capas.push(el); return el;
+  }
+
+  function limpiar() {
+    timers.forEach(function (t) { clearTimeout(t); clearInterval(t); }); timers = [];
+    capas.forEach(function (el) { el.remove(); }); capas = []; zonas = [];
+  }
+
+  function build() {
+    limpiar();
+    var W = window.innerWidth, H = window.innerHeight;
+    var carril = FILAS_CARRIL * CW;
+    // Pista: un 32,5 % de la pantalla (entre 440 y 720 px)
+    var pw = Math.round(Math.min(Math.max(W * 0.325, 440), 720));
+    var zw = Math.floor((W - pw) / 2 - carril);
+    if (zw < CW + 10) {                                 // pantalla estrecha (móvil): solo la pista
+      pw = Math.min(W - 16, 780);
+      bolas(add("pista-c", { left: Math.round((W - pw) / 2) + "px", width: pw + "px" }, PISTA_SVG));
+      return;
+    }
+    bolas(add("pista-c", { left: Math.round((W - pw) / 2) + "px", width: pw + "px" }, PISTA_SVG));
+    amueblar(add("carril izq", { left: zw + "px", width: carril + "px" }), carril - 4, H, "izq");
+    amueblar(add("carril der", { right: zw + "px", width: carril + "px" }), carril - 4, H, "der");
+    [["izq", 1, "#C0392B"], ["der", -1, "#1F5FAF"]].forEach(function (cfg, zi) {
+      var el = add("gradas " + cfg[0], { width: zw + "px" });
+      el.style.setProperty("--rh", RH + "px");
+      var cols = Math.floor(zw / CW), rows = Math.ceil(H / RH), r = rng(1234 + zi * 999);
+      var off = cfg[1] === 1 ? zw - cols * CW : 0, fans = [];   // pegadas al pasillo
+      for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) {
+        var d = document.createElement("div"); d.className = "fan";
+        var left = off + x * CW + 2, top = y * RH + 3;
+        d.style.left = left + "px"; d.style.top = top + "px";
+        if (r() < 0.07) d.innerHTML = '<svg viewBox="0 0 60 70"><rect x="7" y="16" width="46" height="50" rx="10" fill="' + cfg[2] + '"/><rect x="7" y="16" width="46" height="8" rx="4" fill="#000" fill-opacity=".18"/></svg>';
+        else { d.innerHTML = fan(r, cfg[1], cfg[2]); fans.push({ el: d, x: left, y: top }); }
+        el.appendChild(d);
+      }
+      var z = { el: el, fans: fans, w: zw, H: H, f: cfg[1], bocadillo: null, fan: null };
+      zonas.push(z);
+      // un bocadillo por grada; cambia cada 15 s (la derecha va desfasada 7,5 s)
+      var desfase = zi === 0 ? 300 : CAMBIO_MS / 2;
+      timers.push(setTimeout(function () { hablar(z); timers.push(setInterval(function () { hablar(z); }, CAMBIO_MS)); }, desfase));
+    });
+  }
+
+  function hablar(z) {
+    if (z.bocadillo) { var viejo = z.bocadillo; viejo.classList.add("fuera"); setTimeout(function () { viejo.remove(); }, 220); }
+    if (z.fan) z.fan.el.classList.remove("cheer");
+    z.bocadillo = null; z.fan = null;
+    if (document.hidden) return;
+    var cand = z.fans.filter(function (p) { return p.y > 130 && p.y < z.H - 150; });
+    if (!cand.length) return;
+    var p = cand[Math.floor(Math.random() * cand.length)];
+    var b = document.createElement("div");
+    b.className = "bocadillo"; b.textContent = siguienteFrase();
+    b.style.setProperty("--bw", Math.min(200, z.w - 12) + "px");
+    b.style.visibility = "hidden"; z.el.appendChild(b);
+    var w = b.offsetWidth, h = b.offsetHeight;
+    var cx = p.x + 26 + 2 * z.f;                       // centro de la cabeza
+    var left = Math.max(6, Math.min(z.w - w - 6, cx - w / 2));
+    b.style.left = left + "px"; b.style.top = (p.y - h - 6) + "px";
+    b.style.setProperty("--tx", Math.max(14, Math.min(w - 14, cx - left)) + "px");
+    b.style.visibility = "";
+    void p.el.offsetWidth; p.el.classList.add("cheer");
+    z.bocadillo = b; z.fan = p;
+  }
+
+  var rt;
+  function onResize() { clearTimeout(rt); rt = setTimeout(build, 200); }
+  window.addEventListener("resize", onResize);
+  window.__gradasStop = function () { clearTimeout(rt); window.removeEventListener("resize", onResize); limpiar(); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();
+})();
+</script>
+
+</body>
+</html>

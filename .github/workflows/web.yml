@@ -1,0 +1,51 @@
+# Publica la web (la que usa el iPhone y la que abre la app de Android) en GitHub Pages.
+# Se ejecuta con cada cambio en main. La contraseña del grupo y la clave de datos salen de los «secrets».
+name: Publicar web
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["android/**", "docs/**", "**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Pruebas
+        run: npm test
+      - name: Generar y cifrar la web
+        run: npm run build
+        env:
+          GROUP_PASSWORD: ${{ secrets.GROUP_PASSWORD }}
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN }}
+          DATA_REPO: ${{ vars.DATA_REPO || 'jorgemugo2013-dotcom/datos_liga_padel' }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

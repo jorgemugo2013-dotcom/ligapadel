@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.dev-data.json
+*.jks
+*.keystore
+.env

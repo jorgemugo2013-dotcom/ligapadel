@@ -1,0 +1,51 @@
+plugins {
+    id "com.android.application"
+}
+
+// Dirección de la web y firma: llegan desde GitHub Actions (variables de entorno). Ver .github/workflows/android.yml
+def webUrl = System.getenv("WEB_URL") ?: "https://jorgemugo2013-dotcom.github.io/ligapadel/"
+def ksFile = System.getenv("ANDROID_KEYSTORE_FILE")
+
+android {
+    namespace "io.github.jorgemugo.ligapadel"
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "io.github.jorgemugo.ligapadel"
+        minSdk 26
+        targetSdk 34
+        versionCode((System.getenv("VERSION_CODE") ?: "1") as Integer)
+        versionName System.getenv("VERSION_NAME") ?: "3.0"
+        buildConfigField "String", "WEB_URL", "\"" + webUrl + "\""
+    }
+
+    buildFeatures { buildConfig true }
+
+    signingConfigs {
+        release {
+            if (ksFile) {
+                storeFile file(ksFile)
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS") ?: "ligapadel"
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD") ?: System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ksFile) signingConfig signingConfigs.release
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
