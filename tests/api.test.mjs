@@ -165,6 +165,11 @@ test("validación de datos", async () => {
   assert.equal((await post(jorge, [{ op: "set", path: "players/px", data: { name: "ana", initialElo: 1000 } }])).status, 409);
   assert.equal((await post(jorge, [{ op: "set", path: "config/settings", data: { k: 0, bonus: 0.25 } }])).status, 400);
   assert.equal((await post(jorge, [{ op: "set", path: "../../x", data: {} }])).status, 400);
+  // identificadores con significado especial en JavaScript: rechazados
+  for (const id of ["__proto__", "constructor", "prototype"]) {
+    assert.equal((await post(jorge, [{ op: "set", path: "players/" + id, data: { name: "Raro " + id.length, initialElo: 1000 } }])).status, 400, id);
+    assert.equal((await post(jorge, [{ op: "set", path: "matches/m" + id.length, data: { date: "2026-11-14", a1: id, a2: "p2", b1: "p3", b2: "p5", setsA: 2, setsB: 0 } }])).status, 400, id);
+  }
   assert.equal((await post(jorge, [{ op: "delete", path: "players/p1" }])).status, 409, "no se borra un jugador con partidos");
   assert.equal((await register("<script>")).status, 400);
 });

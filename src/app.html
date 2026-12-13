@@ -570,7 +570,7 @@ function staleBanner() {
   (S.deviceRequests || []).forEach(r => {
     const mine = S.me && r.userId === S.me.id;
     h += `<div class="banner devreq"><div class="grow">📱 <b>${mine ? "Un dispositivo nuevo quiere entrar como tú" : esc(r.name) + " quiere entrar desde un dispositivo nuevo"}</b><div class="sub">${esc(r.ua)} · ${new Date(r.createdAt).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}${mine ? " · Si no eres tú, recházalo." : ""}</div></div>
-      <div class="btnrow" style="margin:0;flex:none"><button class="btn sec" data-act="devReject" data-id="${r.id}">Rechazar</button><button class="btn" data-act="devApprove" data-id="${r.id}">Aprobar</button></div></div>`;
+      <div class="btnrow" style="margin:0;flex:none"><button class="btn sec" data-act="devReject" data-id="${esc(r.id)}">Rechazar</button><button class="btn" data-act="devApprove" data-id="${esc(r.id)}">Aprobar</button></div></div>`;
   });
   return h;
 }
@@ -591,7 +591,7 @@ function vRanking(C) {
   C.ranked.forEach((p, i) => {
     const s = C.stats[p.id];
     let sub = `${s.played} PJ · ${s.wins}V ${s.losses}D` + (s.draws ? ` ${s.draws}E` : "") + (s.played ? ` · ${pct(s.wins / s.played)}` : "");
-    h += `<button class="row tap" data-act="detail" data-id="${p.id}">
+    h += `<button class="row tap" data-act="detail" data-id="${esc(p.id)}">
       <div class="pos num ${i < 3 ? "m" + (i + 1) : ""}">${i + 1}</div>
       <div class="grow"><div class="name">${esc(p.name)}</div><div class="sub num">${sub}</div></div>
       <div class="elo num"><div class="e">${eloText(s.elo)}</div><div class="sub ${deltaCls(s.elo - s.initial)}" style="font-weight:600">${deltaText(s.elo - s.initial)}</div></div>
@@ -623,7 +623,7 @@ function matchRow(r, names, highlight) {
     badge = `<span class="badge num ${deltaCls(d)}">${deltaText(d)}</span>`;
   } else badge = `<span class="badge num">±${nf1.format(Math.abs(r.dA))}</span>`;
   const team = (ids, side) => `<div class="team ${side === "B" ? "r" : ""} ${r.outcome === side ? "win " + side : ""}">${ids.map(id => `<div${id === highlight ? ` style="color:var(--${side.toLowerCase()});font-weight:700"` : ""}>${esc(names[id] || "?")}</div>`).join("")}</div>`;
-  return `<button class="match" data-act="editMatch" data-id="${m.id}">
+  return `<button class="match" data-act="editMatch" data-id="${esc(m.id)}">
     <div class="mhead"><span class="num" style="font-weight:600">#${r.n}</span><span>${fmtShort(m.date)}</span><span class="grow"></span>${badge}</div>
     <div class="mbody">${team([m.a1, m.a2], "A")}<div class="score num">${m.setsA} – ${m.setsB}</div>${team([m.b1, m.b2], "B")}</div>
   </button>`;
@@ -631,10 +631,10 @@ function matchRow(r, names, highlight) {
 function pendingRow(m, names) {
   const w = m.setsA > m.setsB ? "A" : m.setsB > m.setsA ? "B" : "E";
   const team = (ids, side) => `<div class="team ${side === "B" ? "r" : ""} ${w === side ? "win " + side : ""}">${ids.map(id => `<div>${esc(names[id] || "?")}</div>`).join("")}</div>`;
-  return `<div class="match pend"><button class="pendbody" data-act="editMatch" data-id="${m.id}">
+  return `<div class="match pend"><button class="pendbody" data-act="editMatch" data-id="${esc(m.id)}">
     <div class="mhead"><span class="badge warn">Pendiente</span><span>${fmtShort(m.date)} · lo registró ${esc(userName(m.createdBy))}</span></div>
     <div class="mbody">${team([m.a1, m.a2], "A")}<div class="score num">${m.setsA} – ${m.setsB}</div>${team([m.b1, m.b2], "B")}</div></button>
-    ${canConfirm(m) ? `<div class="btnrow" style="margin-top:8px"><button class="btn" data-act="confirmMatch" data-id="${m.id}">✓ Confirmar resultado</button></div>`
+    ${canConfirm(m) ? `<div class="btnrow" style="margin-top:8px"><button class="btn" data-act="confirmMatch" data-id="${esc(m.id)}">✓ Confirmar resultado</button></div>`
       : `<div class="sub" style="margin-top:6px">Esperando a que lo confirme otra persona del grupo.</div>`}
   </div>`;
 }
@@ -737,7 +737,7 @@ function vEmparejar(C) {
       <div class="bar"><i style="width:${(sugg.prob * 100).toFixed(1)}%"></i></div>
       <div class="barlab num"><span style="color:var(--a)">${pct(sugg.prob)}</span><span class="sub">Diferencia ELO: ${eloText(Math.abs(sugg.eA - sugg.eB))}</span><span style="color:var(--b)">${pct(1 - sugg.prob)}</span></div>
       ${sugg.resting.length ? `<div class="rest">☕ Descansan: ${sugg.resting.map(p => esc(p.name)).join(", ")}</div>` : ""}
-      ${canReg ? `<div style="margin-top:14px"><button class="btn" data-act="registerSugg" data-ids="${ids.join(",")}">✎ Registrar este partido</button></div>` : ""}</div>`;
+      ${canReg ? `<div style="margin-top:14px"><button class="btn" data-act="registerSugg" data-ids="${esc(ids.join(","))}">✎ Registrar este partido</button></div>` : ""}</div>`;
   } else {
     h += `<div class="row sub">ℹ️ Hacen falta al menos 4 jugadores marcados en «¿Quién juega hoy?» para ver la sugerencia.</div>`;
   }
@@ -750,7 +750,7 @@ function vEmparejar(C) {
     const tc = todayCount[p.id] || 0;
     const st = !p.playsToday ? "" : (sugg && sugg.playing.has(p.id) ? `<span class="badge play">Juega</span>` : (sugg ? `<span class="badge">Descansa</span>` : ""));
     h += `<label class="row"><div class="grow"><div>${esc(p.name)}${p.id === myPlayer() ? ' <span class="badge">Tú</span>' : ""}</div><div class="sub num">ELO ${eloText(C.stats[p.id].elo)} · ${tc} ${tc === 1 ? "partido" : "partidos"} hoy</div></div>${st}
-      <span class="sw"><input type="checkbox" data-input="plays" data-id="${p.id}" ${p.playsToday ? "checked" : ""} ${canTogglePlays(p) ? "" : "disabled"}><span></span></span></label>`;
+      <span class="sw"><input type="checkbox" data-input="plays" data-id="${esc(p.id)}" ${p.playsToday ? "checked" : ""} ${canTogglePlays(p) ? "" : "disabled"}><span></span></span></label>`;
   });
   return h + `</div><div class="section-foot">Juegan los 4 marcados que menos partidos llevan hoy; si empatan, los que más tiempo llevan sin jugar.</div></main>`;
 }
@@ -766,9 +766,9 @@ function vJugadores(C) {
   h += `<div class="section-title">${C.players.length} jugadores</div><div class="card">`;
   C.players.forEach((p, i) => {
     const linked = Object.values(S.users).some(u => u.playerId === p.id);
-    const order = adm ? `<div class="order"><button data-act="move" data-id="${p.id}" data-d="-1" ${i === 0 ? "disabled" : ""} aria-label="Subir">↑</button><button data-act="move" data-id="${p.id}" data-d="1" ${i === C.players.length - 1 ? "disabled" : ""} aria-label="Bajar">↓</button></div>` : "";
+    const order = adm ? `<div class="order"><button data-act="move" data-id="${esc(p.id)}" data-d="-1" ${i === 0 ? "disabled" : ""} aria-label="Subir">↑</button><button data-act="move" data-id="${esc(p.id)}" data-d="1" ${i === C.players.length - 1 ? "disabled" : ""} aria-label="Bajar">↓</button></div>` : "";
     h += `<div class="row">${order}${avatar(p, 34)}
-      <button class="grow" style="text-align:left;display:flex;align-items:center;gap:8px" data-act="${adm ? "editPlayer" : "detail"}" data-id="${p.id}">
+      <button class="grow" style="text-align:left;display:flex;align-items:center;gap:8px" data-act="${adm ? "editPlayer" : "detail"}" data-id="${esc(p.id)}">
         <span class="grow"><span class="name" style="display:block">${esc(p.name)}${p.id === myPlayer() ? ' <span class="badge">Tú</span>' : ""}</span><span class="sub num">ELO inicial ${eloText(p.initialElo)}${adm && !linked ? " · sin usuario" : ""}</span></span><span class="chev">›</span></button></div>`;
   });
   return h + `</div><div class="section-foot">${adm ? "El orden de la lista se usa para desempates y para el emparejamiento no equilibrado. Cada amigo aparece aquí solo la primera vez que entra con su nombre." : "Toca un jugador para ver su ficha."}</div></main>`;
@@ -960,7 +960,7 @@ function lbCard(title, icon, list, val, foot) {
   if (!list.length) h += `<div class="row sub">Todavía no hay datos suficientes.</div>`;
   list.slice(0, 3).forEach((o, i) => {
     const p = o.p || S.players[o.pid];
-    h += `<button class="row tap" data-act="detail" data-id="${p.id}"><span class="medal m${i + 1}">${i + 1}</span>${avatar(p, 30)}<div class="grow name">${esc(p.name)}</div><b class="num">${val(o)}</b></button>`;
+    h += `<button class="row tap" data-act="detail" data-id="${esc(p.id)}"><span class="medal m${i + 1}">${i + 1}</span>${avatar(p, 30)}<div class="grow name">${esc(p.name)}</div><b class="num">${val(o)}</b></button>`;
   });
   return h + (foot ? `<div class="lbf">${foot}</div>` : "") + `</div>`;
 }
@@ -1057,7 +1057,7 @@ function shDetail(C) {
     <div class="section-foot">Rivales: mínimo 2 partidos en contra.</div>`;
   const mine = P.R.slice().reverse();
   body += `<div class="section-title">Partidos del periodo</div><div class="card">` + (mine.length ? mine.map(r => matchRow(r, names, p.id)).join("") : `<div class="row sub">Sin partidos en este periodo.</div>`) + `</div>`;
-  return sheetWrap(`<button data-act="close">Cerrar</button>`, p.name, `<button class="r" data-act="editPlayer" data-id="${p.id}">Editar</button>`, body);
+  return sheetWrap(`<button data-act="close">Cerrar</button>`, p.name, `<button class="r" data-act="editPlayer" data-id="${esc(p.id)}">Editar</button>`, body);
 }
 
 /* ---- Fin estadísticas ---- */
@@ -1124,7 +1124,7 @@ function shMatch(C) {
   const existing = F.id ? S.matches[F.id] : null;
   if (existing && !canEditMatch(existing)) return shMatchView(C, existing);
   const chk = matchCheck(F);
-  const opts = sel => `<option value="" ${!sel ? "selected" : ""}>Elegir…</option>` + C.players.map(p => `<option value="${p.id}" ${sel === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("");
+  const opts = sel => `<option value="" ${!sel ? "selected" : ""}>Elegir…</option>` + C.players.map(p => `<option value="${esc(p.id)}" ${sel === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("");
   const pick = (label, key) => `<div class="field"><span>${label}</span><select data-input="mf" data-k="${key}">${opts(F[key])}</select></div>`;
   const sets = key => `<div class="field"><span>Sets</span><span style="display:flex;align-items:center;gap:12px"><b class="num" style="font-size:20px">${F[key]}</b>
     <span class="stepper"><button data-act="mset" data-k="${key}" data-d="-1" aria-label="Un set menos" ${F[key] <= 0 ? "disabled" : ""}>−</button><button data-act="mset" data-k="${key}" data-d="1" aria-label="Un set más" ${F[key] >= 7 ? "disabled" : ""}>+</button></span></span></div>`;
@@ -1139,7 +1139,7 @@ function shMatch(C) {
   else body += `<div class="kv" style="${chk.err ? "color:var(--down)" : "color:var(--muted)"}">${chk.msg}</div>`;
   body += `</div>`;
   if (existing) {
-    if (canConfirm(existing)) body += `<div style="margin-top:16px"><button class="btn" data-act="confirmMatch" data-id="${existing.id}">✓ Confirmar resultado</button></div>`;
+    if (canConfirm(existing)) body += `<div style="margin-top:16px"><button class="btn" data-act="confirmMatch" data-id="${esc(existing.id)}">✓ Confirmar resultado</button></div>`;
     body += F.confirmDelete
       ? `<div class="card" style="padding:14px;margin-top:22px"><b>¿Borrar este partido?</b><div class="sub">El ELO de todos se recalculará.</div><div class="btnrow"><button class="btn sec" data-act="mdelCancel">Cancelar</button><button class="btn danger solid" data-act="mdelDo">Borrar</button></div></div>`
       : `<div style="margin-top:22px"><button class="btn danger" data-act="mdelAsk">Borrar partido</button></div>`;
@@ -1172,7 +1172,7 @@ function auditLine(m) {
 function shMatchView(C, m) {
   let body = `<div class="section-title">${fmtLong(m.date)}</div><div class="card">${matchPreview(C, m)}</div>`;
   if (m.status === "pending") body = `<div class="banner warn" style="margin-top:14px">Pendiente de confirmar: todavía no cuenta para el ranking.</div>` + body;
-  if (canConfirm(m)) body += `<div style="margin-top:16px"><button class="btn" data-act="confirmMatch" data-id="${m.id}">✓ Confirmar resultado</button></div>`;
+  if (canConfirm(m)) body += `<div style="margin-top:16px"><button class="btn" data-act="confirmMatch" data-id="${esc(m.id)}">✓ Confirmar resultado</button></div>`;
   body += `<div class="section-foot" style="margin-top:14px">Cualquiera del grupo puede corregirlo o borrarlo.</div>` + auditLine(m);
   return sheetWrap(`<button data-act="close">Cerrar</button>`, "Partido", `<span style="min-width:72px"></span>`, body);
 }
@@ -1241,25 +1241,25 @@ function shUsers() {
   let body = U.error ? `<div class="banner warn" style="margin-top:14px">${esc(U.error)}</div>` : "";
   body += `<div class="section-foot" style="margin:14px 4px 0">Cada amigo se da de alta solo la primera vez que entra con su nombre. Aquí puedes cambiar su ficha y sus dispositivos.</div>`;
   const linkedIds = new Set((U.users || []).filter(u => u.active && u.playerId).map(u => u.playerId));
-  const pOpts = (sel, list) => `<option value="">— Sin ficha de jugador —</option>` + list.map(p => `<option value="${p.id}" ${sel === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("");
+  const pOpts = (sel, list) => `<option value="">— Sin ficha de jugador —</option>` + list.map(p => `<option value="${esc(p.id)}" ${sel === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("");
   const users = (U.users || []).slice().sort((a, b) => (b.active - a.active) || a.displayName.localeCompare(b.displayName));
   body += `<div class="section-title">Usuarios (${users.length})</div><div class="card">`;
   users.forEach(u => {
     const open = U.open === u.id, me = u.id === S.me.id;
     const pl = u.playerId && S.players[u.playerId];
     const seen = u.lastSeenAt ? new Date(u.lastSeenAt).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" }) : "—";
-    body += `<button class="row tap" data-act="userOpen" data-id="${u.id}" style="${u.active ? "" : "opacity:.55"}">${pl ? avatar(pl, 34) : `<span class="avatar" style="width:34px;height:34px;background:var(--fill)">👤</span>`}
+    body += `<button class="row tap" data-act="userOpen" data-id="${esc(u.id)}" style="${u.active ? "" : "opacity:.55"}">${pl ? avatar(pl, 34) : `<span class="avatar" style="width:34px;height:34px;background:var(--fill)">👤</span>`}
       <div class="grow"><div class="name">${esc(u.displayName)}${me ? ' <span class="badge">Tú</span>' : ""}</div>
       <div class="sub">${u.devices.length} ${u.devices.length === 1 ? "dispositivo" : "dispositivos"}${u.active ? "" : " · desactivado"}</div>
       <div class="sub">Última vez: ${seen}</div></div><span class="chev">${open ? "⌄" : "›"}</span></button>`;
     if (open) {
       const opts = sortedPlayers().filter(p => p.id === u.playerId || !linkedIds.has(p.id));
       body += `<div class="uedit">
-        <div class="field"><input type="text" data-input="uname" maxlength="30" value="${esc(u.displayName)}" style="color:var(--text)"><button class="link" data-act="userRename" data-id="${u.id}">Cambiar nombre</button></div>
-        <div class="field"><span>Ficha</span><select data-input="uedit" data-uid="${u.id}" data-k="playerId">${pOpts(u.playerId, opts)}</select></div>
+        <div class="field"><input type="text" data-input="uname" maxlength="30" value="${esc(u.displayName)}" style="color:var(--text)"><button class="link" data-act="userRename" data-id="${esc(u.id)}">Cambiar nombre</button></div>
+        <div class="field"><span>Ficha</span><select data-input="uedit" data-uid="${esc(u.id)}" data-k="playerId">${pOpts(u.playerId, opts)}</select></div>
         ${u.devices.map(d => `<div class="field"><span>📱 ${esc(d.ua || "Dispositivo")}<span class="sub" style="display:block">desde ${new Date(d.createdAt).toLocaleDateString("es-ES")} · última vez ${new Date(d.lastSeenAt).toLocaleDateString("es-ES")}</span></span>
-          ${me && u.devices.length === 1 ? "" : `<button class="link" data-act="deviceRemove" data-id="${d.id}" style="color:var(--down)">Olvidar</button>`}</div>`).join("")}
-        ${me ? "" : `<div style="padding:10px 14px 14px"><button class="btn ${u.active ? "danger" : "sec"}" data-act="userActive" data-id="${u.id}" data-v="${u.active ? 0 : 1}">${u.active ? "Desactivar (pierde el acceso)" : "Reactivar"}</button></div>`}</div>`;
+          ${me && u.devices.length === 1 ? "" : `<button class="link" data-act="deviceRemove" data-id="${esc(d.id)}" style="color:var(--down)">Olvidar</button>`}</div>`).join("")}
+        ${me ? "" : `<div style="padding:10px 14px 14px"><button class="btn ${u.active ? "danger" : "sec"}" data-act="userActive" data-id="${esc(u.id)}" data-v="${u.active ? 0 : 1}">${u.active ? "Desactivar (pierde el acceso)" : "Reactivar"}</button></div>`}</div>`;
     }
   });
   body += `</div><div class="section-foot">«Olvidar» un dispositivo le obliga a identificarse otra vez. Desactivar a alguien le quita el acceso en todos sus dispositivos.</div>`;

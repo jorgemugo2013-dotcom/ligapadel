@@ -54,9 +54,14 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 String url = request.getUrl().toString();
                 if (url.startsWith(home)) return false;          // la propia app
-                try {                                             // cualquier otro enlace: en el navegador
-                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-                } catch (ActivityNotFoundException ignored) { }
+                // Cualquier otro enlace se abre fuera, pero solo si es https o de correo: nunca intent:, file:,
+                // javascript: ni otros esquemas que podrían abrir otras apps o archivos del móvil.
+                String scheme = request.getUrl().getScheme();
+                if ("https".equalsIgnoreCase(scheme) || "mailto".equalsIgnoreCase(scheme)) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                    } catch (ActivityNotFoundException ignored) { }
+                }
                 return true;
             }
 

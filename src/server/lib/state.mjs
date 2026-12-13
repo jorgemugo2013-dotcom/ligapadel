@@ -4,6 +4,10 @@ import { httpError } from "./util.mjs";
 
 export const SCHEMA = 2;
 const ID_RE = /^[A-Za-z0-9_\-.~:@+]{1,100}$/;
+// Nombres que en JavaScript tienen un significado especial en los objetos: nunca se aceptan como identificador
+// (evita que unos datos manipulados cambien el comportamiento de los objetos de la app: «prototype pollution»).
+const RESERVED = new Set(["__proto__", "constructor", "prototype"]);
+export const validId = (x) => ID_RE.test(x) && !RESERVED.has(x);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_PLAYERS = 200, MAX_MATCHES = 20000, MAX_RECENT_OPS = 1000;
 // Sin roles: todos los miembros del grupo pueden hacer lo mismo.
@@ -22,8 +26,8 @@ export function migrate(raw, now = Date.now()) {
   if (!s.schema || s.schema < 2) {
     const out = emptyState();
     out.rev = Number(s.rev) || 0;
-    for (const [id, p] of Object.entries(s.players || {})) { try { out.players[id] = cleanPlayer(p, null); } catch { out.players[id] = legacyPlayer(p); } }
-    for (const [id, m] of Object.entries(s.matches || {})) out.matches[id] = legacyMatch(m);
+    for (const [id, p] of Object.entries(s.players || {})) { if (!validId(id)) continue; try { out.players[id] = cleanPlayer(p, null); } catch { out.players[id] = legacyPlayer(p); } }
+    for (const [id, m] of Object.entries(s.matches || {})) if (validId(id)) out.matches[id] = legacyMatch(m);
     out.settings = cleanSettings({ ...DEFAULT_SETTINGS, ...(s.settings || {}) });
     out.migratedFrom = 1; out.migratedAt = now;
     s = out;
@@ -51,8 +55,8 @@ function legacyMatch(m) {
 export function fromBackup(d) {
   const s = emptyState();
   if (!d || typeof d !== "object") return s;
-  for (const p of Array.isArray(d.players) ? d.players : []) if (p && ID_RE.test(String(p.id))) s.players[String(p.id)] = legacyPlayer(p);
-  for (const m of Array.isArray(d.matches) ? d.matches : []) if (m && ID_RE.test(String(m.id))) s.matches[String(m.id)] = legacyMatch(m);
+  for (const p of Array.isArray(d.players) ? d.players : []) if (p && validId(String(p.id))) s.players[String(p.id)] = legacyPlayer(p);
+  for (const m of Array.isArray(d.matches) ? d.matches : []) if (m && validId(String(m.id))) s.matches[String(m.id)] = legacyMatch(m);
   if (d.settings && typeof d.settings === "object") s.settings = cleanSettings({ ...DEFAULT_SETTINGS, ...d.settings });
   return s;
 }
@@ -82,7 +86,7 @@ export function cleanMatchCore(d) {
   const date = String(d.date || "");
   if (!DATE_RE.test(date) || isNaN(Date.parse(date + "T00:00:00Z"))) throw httpError(400, "Fecha no válida.");
   const ids = ["a1", "a2", "b1", "b2"].map(k => String(d[k] || ""));
-  if (!ids.every(x => ID_RE.test(x))) throw httpError(400, "Faltan jugadores.");
+  if (!ids.every(x => validId(x))) throw httpError(400, "Faltan jugadores.");
   if (new Set(ids).size !== 4) throw httpError(400, "Un jugador no puede estar dos veces en el mismo partido.");
   const setsA = Number(d.setsA), setsB = Number(d.setsB);
   if (![setsA, setsB].every(x => Number.isInteger(x) && x >= 0 && x <= 7)) throw httpError(400, "Los sets deben estar entre 0 y 7.");
@@ -130,7 +134,7 @@ export function applyOps(state, ops, actor, { now = Date.now(), opId = null } = 
     }
 
     const m = /^(players|matches)\/(.+)$/.exec(o.path);
-    if (!m || !ID_RE.test(m[2])) throw httpError(400, "Ruta no válida");
+    if (!m || !validId(m[2])) throw httpError(400, "Ruta no válida");
     const [, col, id] = m;
 
     if (col === "players") {
