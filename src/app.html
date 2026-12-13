@@ -142,6 +142,13 @@ main{padding:4px max(16px,var(--sr)) 24px max(16px,var(--sl));max-width:720px;ma
 .stats span{font-size:11px;color:var(--muted)}
 .chart{padding:10px 8px 6px}
 .chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px;padding:8px 6px 6px}
+.lgd{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 10px;border-radius:999px;background:var(--fill);font-size:14px}
+.lgd i{width:12px;height:12px;border-radius:50%;flex:none}
+.lgd b{font-weight:700;color:var(--muted)}
+.lgd.off{opacity:.45}
+.lgd[aria-pressed="true"]{outline:2px solid var(--accent)}
+.hfsum{font-size:14px;font-weight:600;color:var(--on-bg);margin:10px 4px 0}
 table.ex{width:100%;border-collapse:collapse;font-size:15px}
 table.ex th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:10px 14px 6px}
 table.ex td{padding:8px 14px;border-top:.5px solid var(--line)}
@@ -443,7 +450,8 @@ const S = {
   users: {},             // directorio público de usuarios { id: { name, playerId } }
   deviceRequests: [],    // dispositivos nuevos que puedo aprobar
   auth: { step: "name", msg: "", busy: false, firstUser: false },
-  ui: { confirmDeleteAll: false, period: "all" }
+  ui: { confirmDeleteAll: false, period: "all", chartFocus: null, hfOpen: false,
+        hf: { player: "", partner: "", rival: "", from: "", to: "", state: "all" } }
 };
 let sheet = null;        // {type, ...}
 const LS_KEY = "padel-elo-v1";
@@ -630,14 +638,74 @@ function pendingRow(m, names) {
       : `<div class="sub" style="margin-top:6px">Esperando a que lo confirme otra persona del grupo.</div>`}
   </div>`;
 }
+/* Filtros del historial: solo deciden qué partidos se ven; el ELO se sigue calculando con todos. No se guarda nada. */
+const hfActive = () => { const f = S.ui.hf; return [f.player, f.from, f.to, f.state !== "all" ? f.state : ""].filter(Boolean).length + (f.player ? [f.partner, f.rival].filter(Boolean).length : 0); };
+function matchFilter(m) {
+  const f = S.ui.hf;
+  if (f.from && m.date < f.from) return false;
+  if (f.to && m.date > f.to) return false;
+  if (f.player) {
+    const inA = m.a1 === f.player || m.a2 === f.player, inB = m.b1 === f.player || m.b2 === f.player;
+    if (!inA && !inB) return false;
+    const mine = inA ? [m.a1, m.a2] : [m.b1, m.b2], other = inA ? [m.b1, m.b2] : [m.a1, m.a2];
+    if (f.partner && !mine.includes(f.partner)) return false;
+    if (f.rival && !other.includes(f.rival)) return false;
+  }
+  return true;
+}
+function filterBar(C) {
+  const f = S.ui.hf, n = hfActive(), open = S.ui.hfOpen;
+  const opts = (sel, list, none) => `<option value="">${none}</option>` + list.map(p => `<option value="${esc(p.id)}" ${sel === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("");
+  let h = `<div class="card" style="margin-top:6px"><button class="row tap" data-act="hfToggle" aria-expanded="${open}"><span class="mico" aria-hidden="true">🔎</span>
+    <div class="grow"><div>Filtrar partidos</div><div class="sub">${n ? n + (n === 1 ? " filtro activo" : " filtros activos") : "Por jugador, compañero, rival, fechas o estado"}</div></div><span class="chev" aria-hidden="true">${open ? "⌄" : "›"}</span></button>`;
+  if (open) {
+    const others = C.players.filter(p => p.id !== f.player);
+    h += `<label class="field"><span>Jugador</span><select data-input="hf" data-k="player">${opts(f.player, C.players, "Todos")}</select></label>`;
+    if (f.player) h += `<label class="field"><span>Con (compañero)</span><select data-input="hf" data-k="partner">${opts(f.partner, others, "Cualquiera")}</select></label>
+      <label class="field"><span>Contra (rival)</span><select data-input="hf" data-k="rival">${opts(f.rival, others, "Cualquiera")}</select></label>`;
+    h += `<label class="field"><span>Desde</span><input type="date" data-input="hf" data-k="from" value="${esc(f.from)}" max="${todayStr()}"></label>
+      <label class="field"><span>Hasta</span><input type="date" data-input="hf" data-k="to" value="${esc(f.to)}" max="${todayStr()}"></label>
+      <label class="field"><span>Estado</span><select data-input="hf" data-k="state">${[["all", "Todos"], ["confirmed", "Confirmados"], ["pending", "Pendientes"]].map(([k, l]) => `<option value="${k}" ${f.state === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>`;
+    if (n) h += `<div class="field"><span></span><button class="link" data-act="hfClear">Quitar filtros</button></div>`;
+  }
+  return h + `</div>`;
+}
+// Resumen de lo filtrado; con un jugador elegido, su balance en esos partidos: «8 partidos · 5V 3D · +23 ELO»
+function filterSummary(res, pend) {
+  const f = S.ui.hf;
+  let t = `${res.length} ${res.length === 1 ? "partido" : "partidos"}${pend.length ? ` y ${pend.length} pendiente${pend.length === 1 ? "" : "s"}` : ""}`;
+  if (f.player && res.length) {
+    let w = 0, l = 0, d = 0, elo = 0;
+    res.forEach(r => { const s = sideOf(r, f.player); const x = resOf(r, s); elo += s.delta; if (x === "V") w++; else if (x === "D") l++; else d++; });
+    t += ` · ${w}V ${l}D${d ? " " + d + "E" : ""} · ${deltaText(elo)} ELO`;
+  }
+  return `<div class="hfsum num" role="status">${esc(t)}</div>`;
+}
 function vPartidos(C) {
   const can = C.players.length >= 4 && canCreateMatch();
   let h = header("Partidos", can ? `<button class="iconbtn" data-act="newMatch" aria-label="Nuevo partido">+</button>` : "") + "<main>" + staleBanner();
   const names = namesOf(C);
   h += undoCard(names);
-  if (C.pending.length) {
-    h += `<div class="section-title">Pendientes de confirmar (${C.pending.length})</div><div class="card">` + C.pending.map(m => pendingRow(m, names)).join("") + `</div>
+  const filtering = hfActive() > 0;
+  const state = S.ui.hf.state;
+  const pend = state === "confirmed" ? [] : C.pending.filter(matchFilter);
+  const res = state === "pending" ? [] : C.results.filter(r => matchFilter(r.m));
+  if (C.results.length || C.pending.length) h += filterBar(C);
+  if (filtering) {
+    h += filterSummary(res, pend);
+    if (!res.length && !pend.length) return h + emptyState("🔎", "Ningún partido con estos filtros", "Prueba a quitar alguno.", `<button class="btn sec" data-act="hfClear">Quitar filtros</button>`) + "</main>";
+  }
+  if (pend.length) {
+    h += `<div class="section-title">Pendientes de confirmar (${pend.length})</div><div class="card">` + pend.map(m => pendingRow(m, names)).join("") + `</div>
       <div class="section-foot">No cuentan para el ranking hasta que se confirman.</div>`;
+  }
+  if (filtering) {
+    const groups = {};
+    res.forEach(r => (groups[r.m.date] = groups[r.m.date] || []).push(r));
+    Object.keys(groups).sort().reverse().forEach(day => {
+      h += `<div class="section-title">${fmtLong(day)}</div><div class="card">` + groups[day].slice().reverse().map(r => matchRow(r, names, S.ui.hf.player || undefined)).join("") + "</div>";
+    });
+    return h + "</main>";
   }
   if (!C.results.length) {
     const txt = C.pending.length ? "Todavía no hay partidos confirmados." : C.players.length < 4 ? "Necesitas al menos 4 jugadores para registrar un partido."
@@ -896,12 +964,53 @@ function lbCard(title, icon, list, val, foot) {
   });
   return h + (foot ? `<div class="lbf">${foot}</div>` : "") + `</div>`;
 }
+/* Gráfica con la evolución del ELO de todos los jugadores en el periodo elegido.
+   Eje horizontal: partidos de la liga en orden (con la fecha del primero y del último). Toca un nombre para resaltarlo. */
+function leagueChart(C, periodKey) {
+  const rg = periodRange(periodKey);
+  const R = C.results.filter(r => inRange(r, rg));
+  if (!R.length) return "";
+  const n0 = R[0].n - 1, n1 = R[R.length - 1].n;
+  const series = C.ranked.filter(p => C.stats[p.id].played > 0).map(p => {
+    const hist = C.stats[p.id].history;
+    let start = hist[0].elo;
+    for (const x of hist) { if (x.n <= n0) start = x.elo; else break; }
+    const pts = [{ n: n0, elo: start }, ...hist.filter(x => x.n > n0 && x.n <= n1)];
+    const last = pts[pts.length - 1];
+    if (last.n < n1) pts.push({ n: n1, elo: last.elo });        // la línea sigue plana hasta el final
+    return { p, pts, now: last.elo };
+  });
+  if (!series.length) return "";
+  const focus = series.some(s => s.p.id === S.ui.chartFocus) ? S.ui.chartFocus : null;
+  const Wd = 340, Hg = 200, L = 38, Rm = 10, T = 12, B = 26;
+  const all = series.flatMap(s => s.pts.map(x => x.elo));
+  let lo = Math.min(...all), hi = Math.max(...all);
+  if (hi - lo < 20) { lo -= 10; hi += 10; }
+  const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+  const span = Math.max(1, n1 - n0);
+  const x = n => L + (Wd - L - Rm) * ((n - n0) / span), y = v => T + (Hg - T - B) * (1 - (v - lo) / (hi - lo));
+  let s = `<svg viewBox="0 0 ${Wd} ${Hg}" role="img" aria-label="Evolución del ELO de todos los jugadores">`;
+  [lo + pad, (lo + hi) / 2, hi - pad].forEach(t => s += `<line x1="${L}" x2="${Wd - Rm}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}" stroke="var(--line)"/><text x="${L - 6}" y="${(y(t) + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--muted)">${Math.round(t)}</text>`);
+  const ordered = series.slice().sort((a, b) => (a.p.id === focus) - (b.p.id === focus));   // el resaltado, encima
+  for (const sr of ordered) {
+    const on = !focus || sr.p.id === focus;
+    const pts = sr.pts.map(q => `${x(q.n).toFixed(1)},${y(q.elo).toFixed(1)}`).join(" ");
+    s += `<polyline points="${pts}" fill="none" stroke="hsl(${playerHue(sr.p)} 65% 48%)" stroke-width="${sr.p.id === focus ? 3.5 : 2}" stroke-opacity="${on ? 1 : 0.18}" stroke-linejoin="round" stroke-linecap="round"><title>${esc(sr.p.name)}: ${eloText(sr.now)}</title></polyline>`;
+    if (sr.p.id === focus && sr.pts.length <= 60) sr.pts.forEach(q => s += `<circle cx="${x(q.n).toFixed(1)}" cy="${y(q.elo).toFixed(1)}" r="3" fill="var(--card)" stroke="hsl(${playerHue(sr.p)} 65% 48%)" stroke-width="2"/>`);
+  }
+  s += `<text x="${L}" y="${Hg - 8}" font-size="10" fill="var(--muted)">${fmtShort(R[0].m.date)}</text><text x="${Wd - Rm}" y="${Hg - 8}" font-size="10" fill="var(--muted)" text-anchor="end">${fmtShort(R[R.length - 1].m.date)}</text></svg>`;
+  const legend = series.map(sr => `<button class="lgd${focus && sr.p.id !== focus ? " off" : ""}" data-act="chartFocus" data-id="${esc(sr.p.id)}" aria-pressed="${sr.p.id === focus}">
+    <i style="background:hsl(${playerHue(sr.p)} 65% 48%)"></i>${esc(sr.p.name)} <b class="num">${eloText(sr.now)}</b></button>`).join("");
+  return `<div class="section-title">Evolución del ELO</div><div class="card chart">${s}<div class="legend">${legend}</div></div>
+    <div class="section-foot">Toca un nombre para resaltar su línea; tócalo otra vez para ver a todos.</div>`;
+}
 function vEstadisticas(C) {
   let h = header("Estadísticas") + "<main>" + staleBanner() + periodSelect();
   if (!C.results.length) return h + emptyState("📊", "Sin partidos todavía", "Las estadísticas aparecen en cuanto haya partidos confirmados.") + "</main>";
   const L = leagueStats(C, S.ui.period);
   const label = PERIODS.find(p => p[0] === S.ui.period)[1].toLowerCase();
   h += `<div class="section-foot" style="margin-top:8px">${L.matches} ${L.matches === 1 ? "partido" : "partidos"} en el periodo (${label}).</div>`;
+  h += leagueChart(C, S.ui.period);
   if (!L.matches) return h + emptyState("🗓️", "Sin partidos en este periodo", "Prueba con un periodo más largo.") + "</main>";
   h += `<div class="lbgrid">`;
   h += lbCard("Más victorias", "🏅", L.wins, o => o.s.wins);
@@ -954,10 +1063,13 @@ function shDetail(C) {
 /* ---- Fin estadísticas ---- */
 
 /* ---- Avatar (iniciales con color fijo por jugador) ---- */
+function playerHue(p) {
+  let hsh = 2166136261; for (const ch of String((p && (p.id || p.name)) || "?")) { hsh ^= ch.charCodeAt(0); hsh = Math.imul(hsh, 16777619) >>> 0; }
+  return (hsh % 24) * 15;
+}
 function avatar(p, size = 36) {
   const name = (p && p.name) || "?";
-  let hsh = 2166136261; for (const ch of String(p && p.id || name)) { hsh ^= ch.charCodeAt(0); hsh = Math.imul(hsh, 16777619) >>> 0; }
-  const hue = (hsh % 24) * 15;
+  const hue = playerHue(p);
   const ini = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
   return `<span class="avatar" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.4)}px;background:hsl(${hue} 55% 45%)">${esc(ini)}</span>`;
 }
@@ -1257,6 +1369,9 @@ const A = {
     if (await Store.delMatch(d.id)) toast("Partido deshecho");
   },
   undoAsk() { S.ui.confirmUndo = true; render(); },
+  chartFocus(d) { S.ui.chartFocus = S.ui.chartFocus === d.id ? null : d.id; render(); },
+  hfToggle() { S.ui.hfOpen = !S.ui.hfOpen; render(); },
+  hfClear() { S.ui.hf = { player: "", partner: "", rival: "", from: "", to: "", state: "all" }; render(); },
   undoCancel() { S.ui.confirmUndo = false; render(); },
   async undoLast() {
     S.ui.confirmUndo = false;
@@ -1401,6 +1516,11 @@ document.addEventListener("change", async e => {
     if (await adminPost("/api/admin/user", body, "Usuario actualizado")) { loadUsersSheet(); Sync.poll(); } else loadUsersSheet();
   }
   else if (k === "auditMonth" && sheet && sheet.type === "audit") { sheet.month = el.value; loadAudit(); }
+  else if (k === "hf") {
+    S.ui.hf[el.dataset.k] = el.value;
+    if (el.dataset.k === "player") { S.ui.hf.partner = ""; S.ui.hf.rival = ""; }
+    render();
+  }
   else if (k === "statPeriod") { S.ui.period = el.value; if (sheet && sheet.type === "detail") renderSheet(compute()); render(); }
   else if (k === "h2h") { S.ui[el.dataset.k] = el.value; render(); }
 });
