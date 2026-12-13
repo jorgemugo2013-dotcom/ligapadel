@@ -6,6 +6,9 @@ import auth from "../server/auth.mjs";
 import admin from "../server/admin.mjs";
 import { githubStore } from "./github-store.mjs";
 
+// Motor ELO y emparejamiento: la app los usa como PadelBackend.Elo (los mismos que prueban los tests).
+export * as Elo from "../shared/elo.mjs";
+
 const routes = [["/api/data", data], ["/api/auth/", auth], ["/api/admin/", admin]];
 const DEVICE_LS = "padel-liga-dispositivo";
 

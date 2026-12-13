@@ -488,74 +488,20 @@ function cleanSettings(d) {
 }
 const bodyOf = o => { const { id, ...rest } = o; return rest; };
 
-/* ============ Motor ELO (igual que el Excel) ============ */
-const expected = (own, rival) => 1 / (1 + Math.pow(10, (rival - own) / 400));
-const multiplier = (sa, sb, bonus) => 1 + bonus * (Math.max(Math.abs(sa - sb), 1) - 1);
-const scoreA = (sa, sb) => sa > sb ? 1 : sa < sb ? 0 : 0.5;
+/* ============ Motor ELO (igual que el Excel) ============
+   El cálculo está en src/shared/elo.mjs (PadelBackend.Elo), con sus tests. Aquí solo se le pasan los datos. */
+const Elo = PadelBackend.Elo;
+const { expected, multiplier, scoreA } = Elo;
 
-function sortedPlayers() {
-  return Object.values(S.players).sort((a, b) => a.sortIndex - b.sortIndex || a.createdAt - b.createdAt || a.name.localeCompare(b.name));
-}
+function sortedPlayers() { return Elo.sortPlayers(Object.values(S.players)); }
 function compute() {
-  const { k, bonus } = S.settings;
   const players = sortedPlayers();
-  const stats = {};
-  players.forEach((p, i) => stats[p.id] = { elo: p.initialElo, initial: p.initialElo, played: 0, wins: 0, losses: 0, draws: 0, history: [{ n: 0, elo: p.initialElo }], list: i });
-  const ms = Object.values(S.matches).filter(m => m.status !== "pending").sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.createdAt - b.createdAt);
-  const results = []; const byId = {};
-  let n = 0;
-  for (const m of ms) {
-    const ids = [m.a1, m.a2, m.b1, m.b2];
-    if (new Set(ids).size !== 4 || !ids.every(id => stats[id])) continue;
-    n++;
-    const pre = {}; ids.forEach(id => pre[id] = stats[id].elo);
-    const eA = (pre[m.a1] + pre[m.a2]) / 2, eB = (pre[m.b1] + pre[m.b2]) / 2;
-    const prob = expected(eA, eB), mult = multiplier(m.setsA, m.setsB, bonus);
-    const sA = scoreA(m.setsA, m.setsB);
-    const dA = k * mult * (sA - prob);
-    const outcome = sA === 1 ? "A" : sA === 0 ? "B" : "E";
-    const r = { m, n, pre, eA, eB, prob, mult, dA, outcome };
-    results.push(r); byId[m.id] = r;
-    const apply = (id, d, isA) => {
-      const s = stats[id]; s.elo += d; s.played++;
-      if (outcome === "E") s.draws++; else if ((outcome === "A") === isA) s.wins++; else s.losses++;
-      s.history.push({ n, elo: s.elo });
-    };
-    apply(m.a1, dA, true); apply(m.a2, dA, true); apply(m.b1, -dA, false); apply(m.b2, -dA, false);
-  }
-  const ranked = players.slice().sort((a, b) => (stats[b.id].elo - stats[a.id].elo) || (stats[a.id].list - stats[b.id].list));
-  const pending = Object.values(S.matches).filter(m => m.status === "pending").sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : b.createdAt - a.createdAt));
-  return { players, stats, results, byId, ranked, pending };
+  return { players, ...Elo.computeElo({ players, matches: Object.values(S.matches), settings: S.settings }) };
 }
 
 /* ============ Emparejar ============ */
 function pairing(C) {
-  const today = todayStr();
-  const todayCount = {}, last = {};
-  for (const r of C.results) {
-    for (const id of [r.m.a1, r.m.a2, r.m.b1, r.m.b2]) {
-      last[id] = r.n;
-      if (r.m.date === today) todayCount[id] = (todayCount[id] || 0) + 1;
-    }
-  }
-  const listIdx = {}; C.players.forEach((p, i) => listIdx[p.id] = i);
-  const avail = C.players.filter(p => p.playsToday);
-  if (avail.length < 4) return { todayCount, sugg: null };
-  const prio = avail.slice().sort((a, b) => ((todayCount[a.id] || 0) - (todayCount[b.id] || 0)) || ((last[a.id] || 0) - (last[b.id] || 0)) || (listIdx[a.id] - listIdx[b.id]));
-  const playing = prio.slice(0, 4);
-  const pset = new Set(playing.map(p => p.id));
-  const resting = avail.filter(p => !pset.has(p.id));
-  const elo = p => C.stats[p.id].elo;
-  let A, B;
-  if (S.settings.balanced) {
-    const s = playing.slice().sort((a, b) => (elo(b) - elo(a)) || (listIdx[a.id] - listIdx[b.id]));
-    A = [s[0], s[3]]; B = [s[1], s[2]];
-  } else {
-    const s = playing.slice().sort((a, b) => listIdx[a.id] - listIdx[b.id]);
-    A = [s[0], s[1]]; B = [s[2], s[3]];
-  }
-  const eA = (elo(A[0]) + elo(A[1])) / 2, eB = (elo(B[0]) + elo(B[1])) / 2;
-  return { todayCount, sugg: { A, B, resting, eA, eB, prob: expected(eA, eB), playing: pset } };
+  return Elo.pairing({ players: C.players, stats: C.stats, results: C.results, pending: C.pending, balanced: S.settings.balanced, today: todayStr() });
 }
 
 /* ============ Guardado: cada cambio se envía al servidor, que comprueba los permisos ============ */
@@ -1070,8 +1016,7 @@ function matchPreview(C, F) {
   const prev = F.id && C.byId[F.id] ? C.byId[F.id].pre : {};
   const e = id => prev[id] ?? (C.stats[id] ? C.stats[id].elo : 1000);
   const eA = (e(F.a1) + e(F.a2)) / 2, eB = (e(F.b1) + e(F.b2)) / 2;
-  const prob = expected(eA, eB), mult = multiplier(F.setsA, F.setsB, S.settings.bonus);
-  const dA = S.settings.k * mult * (scoreA(F.setsA, F.setsB) - prob);
+  const { prob, mult, dA } = Elo.matchDelta(eA, eB, F.setsA, F.setsB, S.settings);
   const n = id => esc(S.players[id]?.name || "?");
   const res = F.setsA > F.setsB ? `Ganan ${n(F.a1)} y ${n(F.a2)} (${F.setsA}-${F.setsB})` : F.setsB > F.setsA ? `Ganan ${n(F.b1)} y ${n(F.b2)} (${F.setsB}-${F.setsA})` : `Empate (${F.setsA}-${F.setsB})`;
   return `<div class="kv"><b>${res}</b></div>
