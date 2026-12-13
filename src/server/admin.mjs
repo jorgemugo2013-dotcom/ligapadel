@@ -86,4 +86,3 @@ export default async (req) => {
   } catch (e) { return handleError(e); }
 };
 
-export const config = { path: "/api/admin/*" };

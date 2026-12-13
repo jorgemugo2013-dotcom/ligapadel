@@ -123,4 +123,3 @@ async function linkPlayer(store, user) {
   });
 }
 
-export const config = { path: "/api/auth/*" };

@@ -44,4 +44,3 @@ function deviceRequests(users) {
     .map(([h, d]) => ({ id: shortId(h), userId: d.userId, name: users.users[d.userId] ? users.users[d.userId].displayName : "?", ua: d.ua || "", createdAt: d.createdAt }));
 }
 
-export const config = { path: "/api/data" };
