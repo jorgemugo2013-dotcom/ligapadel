@@ -315,15 +315,15 @@ function handleApiError(e, quiet) {
   if (!quiet) toast((e && e.message) || "No se ha podido guardar.");
 }
 
-/* ===== Permisos (el servidor los vuelve a comprobar siempre) ===== */
-const isAdmin = () => !!(S.me && S.me.role === "admin");
+/* ===== Permisos: no hay roles, todos los miembros del grupo pueden hacer lo mismo =====
+   La única regla: con la política «propuesta», un resultado lo confirma alguien distinto de quien lo registró. */
+const isMember = () => !!S.me;
 const myPlayer = () => (S.me && S.me.playerId) || null;
-const policy = () => S.settings.matchPolicy || "propuesta";
-const canCreateMatch = () => isAdmin() || policy() !== "admin";
-const canEditMatch = m => !!m && (isAdmin() || m.createdBy === S.me.id);
-const rivalTeam = m => [m.a1, m.a2].includes(m.createdByPlayer) ? [m.b1, m.b2] : [m.b1, m.b2].includes(m.createdByPlayer) ? [m.a1, m.a2] : [m.a1, m.a2, m.b1, m.b2];
-const canConfirm = m => !!m && m.status === "pending" && (isAdmin() || (!!myPlayer() && rivalTeam(m).includes(myPlayer())));
-const canTogglePlays = p => !!p;           // cualquiera puede organizar quién juega hoy
+const policy = () => S.settings.matchPolicy || "directo";
+const canCreateMatch = () => isMember();
+const canEditMatch = m => !!m && isMember();
+const canConfirm = m => !!m && m.status === "pending" && isMember() && m.createdBy !== S.me.id;
+const canTogglePlays = p => !!p;
 const userName = id => (S.users[id] && S.users[id].name) || "alguien";
 
 /* ===== Acceso: cada dispositivo se identifica con un nombre la primera vez ===== */
@@ -339,7 +339,7 @@ function renderAuth() {
   let inner;
   if (a.step === "pending") {
     inner = `<div class="ico" style="font-size:44px">📱</div><h1>Esperando aprobación</h1>
-      <p class="sub">Este dispositivo quiere entrar como <b>${esc(a.takenName)}</b>. Ábrelo en tu otro móvil y pulsa <b>Aprobar</b>, o pide al administrador que lo apruebe.</p>
+      <p class="sub">Este dispositivo quiere entrar como <b>${esc(a.takenName)}</b>. Ábrelo en tu otro móvil y pulsa <b>Aprobar</b>, o pide a cualquiera del grupo que lo apruebe.</p>
       <div class="spinner"></div><div class="err">${esc(a.msg)}</div>
       <div class="authlinks"><button type="button" class="link" data-act="authCancel">Cancelar y usar otro nombre</button></div>`;
   } else if (a.step === "taken") {
@@ -349,7 +349,7 @@ function renderAuth() {
       <button class="btn sec" type="button" data-act="authOther">No, usaré otro nombre</button></div>`;
   } else {
     inner = `<img src="apple-touch-icon.png" alt="" class="authlogo"><h1>${a.firstUser ? "¡Bienvenido a Pádel ELO!" : "¡Hola!"}</h1>
-      <p class="sub">${a.firstUser ? "Eres la primera persona en entrar: serás el <b>administrador</b>." : "Es la primera vez que entras desde este dispositivo."} ¿Cómo te llamas?</p>
+      <p class="sub">${a.firstUser ? "Eres la primera persona en entrar." : "Es la primera vez que entras desde este dispositivo."} ¿Cómo te llamas?</p>
       <label class="afield"><span>Tu nombre (como te conoce el grupo)</span><input name="name" type="text" maxlength="30" autocomplete="given-name" autocapitalize="words" required value="${esc(a.name || "")}"></label>
       <div class="err" role="alert">${esc(a.msg)}</div>
       <button class="btn" type="submit" ${a.busy ? "disabled" : ""}>${a.busy ? "Un momento…" : "Entrar"}</button>
@@ -409,11 +409,11 @@ function startApp() {
 /* ============ Estado ============ */
 const S = {
   players: {}, matches: {},
-  settings: { k: 32, bonus: 0.25, balanced: true },
+  settings: { k: 32, bonus: 0.25, balanced: true, matchPolicy: "directo" },
   mode: "loading",       // loading | cloud | local
   stale: false,
   tab: "ranking",
-  me: null,              // usuario de este dispositivo { id, displayName, role, playerId }
+  me: null,              // usuario de este dispositivo { id, displayName, playerId }
   users: {},             // directorio público de usuarios { id: { name, playerId } }
   deviceRequests: [],    // dispositivos nuevos que puedo aprobar
   auth: { step: "name", msg: "", busy: false, firstUser: false },
@@ -462,13 +462,13 @@ function cleanMatch(id, d) {
   const str = v => (v == null ? null : String(v));
   return { id, date, createdAt: num(d.createdAt, 0), a1: String(d.a1 ?? ""), a2: String(d.a2 ?? ""),
            b1: String(d.b1 ?? ""), b2: String(d.b2 ?? ""),
-           setsA: Math.max(0, Math.min(9, Math.round(num(d.setsA, 0)))), setsB: Math.max(0, Math.min(9, Math.round(num(d.setsB, 0)))),
+           setsA: Math.max(0, Math.min(7, Math.round(num(d.setsA, 0)))), setsB: Math.max(0, Math.min(7, Math.round(num(d.setsB, 0)))),
            status: d.status === "pending" ? "pending" : "confirmed", createdBy: str(d.createdBy), createdByPlayer: str(d.createdByPlayer),
            updatedBy: str(d.updatedBy), updatedAt: d.updatedAt || null, confirmedBy: str(d.confirmedBy), confirmedAt: d.confirmedAt || null, season: str(d.season) };
 }
 function cleanSettings(d) {
   return { k: Math.max(1, Math.min(100, num(d.k, 32))), bonus: Math.max(0, Math.min(1, num(d.bonus, 0.25))), balanced: d.balanced !== false,
-           matchPolicy: ["admin", "propuesta", "directo"].includes(d.matchPolicy) ? d.matchPolicy : "propuesta" };
+           matchPolicy: ["propuesta", "directo"].includes(d.matchPolicy) ? d.matchPolicy : "directo" };
 }
 const bodyOf = o => { const { id, ...rest } = o; return rest; };
 
@@ -639,7 +639,7 @@ function pendingRow(m, names) {
     <div class="mhead"><span class="badge warn">Pendiente</span><span>${fmtShort(m.date)} · lo registró ${esc(userName(m.createdBy))}</span></div>
     <div class="mbody">${team([m.a1, m.a2], "A")}<div class="score num">${m.setsA} – ${m.setsB}</div>${team([m.b1, m.b2], "B")}</div></button>
     ${canConfirm(m) ? `<div class="btnrow" style="margin-top:8px"><button class="btn" data-act="confirmMatch" data-id="${m.id}">✓ Confirmar resultado</button></div>`
-      : `<div class="sub" style="margin-top:6px">Esperando confirmación de la pareja rival o del administrador.</div>`}
+      : `<div class="sub" style="margin-top:6px">Esperando a que lo confirme otra persona del grupo.</div>`}
   </div>`;
 }
 function vPartidos(C) {
@@ -654,21 +654,20 @@ function vPartidos(C) {
     const txt = C.pending.length ? "Todavía no hay partidos confirmados." : C.players.length < 4 ? "Necesitas al menos 4 jugadores para registrar un partido."
       : can ? "Pulsa + para registrar el primer partido, o usa la pestaña Emparejar." : "Cuando se registre un partido aparecerá aquí.";
     return h + emptyState(C.pending.length ? "⏳" : "🎾", C.pending.length ? "Nada en el ranking todavía" : "Sin partidos", txt,
-      can && !C.pending.length ? `<button class="btn" data-act="newMatch">Registrar partido</button>` : (C.players.length < 4 && isAdmin() ? `<button class="btn" data-act="tab" data-id="jugadores">Añadir jugadores</button>` : "")) + "</main>";
+      can && !C.pending.length ? `<button class="btn" data-act="newMatch">Registrar partido</button>` : (C.players.length < 4 ? `<button class="btn" data-act="tab" data-id="jugadores">Añadir jugadores</button>` : "")) + "</main>";
   }
   const groups = {};
   C.results.forEach(r => (groups[r.m.date] = groups[r.m.date] || []).push(r));
   Object.keys(groups).sort().reverse().forEach(day => {
     h += `<div class="section-title">${fmtLong(day)}</div><div class="card">` + groups[day].slice().reverse().map(r => matchRow(r, names)).join("") + "</div>";
   });
-  const foot = isAdmin() ? "Toca un partido para corregirlo o borrarlo. El ELO se recalcula siempre desde el principio." : "Toca un partido para ver el detalle. Puedes corregir o borrar los que has registrado tú.";
-  return h + `<div class="section-foot">${foot}</div></main>`;
+  return h + `<div class="section-foot">Toca un partido para corregirlo o borrarlo. El ELO se recalcula siempre desde el principio.</div></main>`;
 }
 
 /* ---- Emparejar ---- */
 function vEmparejar(C) {
   let h = header("Emparejar") + "<main>" + staleBanner();
-  if (!C.players.length) return h + emptyState("🔀", "Sin jugadores", "Cuando haya jugadores, la app propondrá parejas.", isAdmin() ? `<button class="btn" data-act="tab" data-id="jugadores">Ir a Jugadores</button>` : "") + "</main>";
+  if (!C.players.length) return h + emptyState("🔀", "Sin jugadores", "Cuando haya jugadores, la app propondrá parejas.", `<button class="btn" data-act="tab" data-id="jugadores">Ir a Jugadores</button>`) + "</main>";
   const { todayCount, sugg } = pairing(C);
   h += `<div class="section-title">Próximo partido</div><div class="card">`;
   if (sugg) {
@@ -686,8 +685,8 @@ function vEmparejar(C) {
     h += `<div class="row sub">ℹ️ Hacen falta al menos 4 jugadores marcados en «¿Quién juega hoy?» para ver la sugerencia.</div>`;
   }
   h += `</div>`;
-  h += `<div class="card" style="margin-top:16px"><label class="row"><div class="grow">Emparejar equilibrado${isAdmin() ? "" : '<div class="sub">Lo cambia el administrador</div>'}</div>
-    <span class="sw"><input type="checkbox" data-input="balanced" ${S.settings.balanced ? "checked" : ""} ${isAdmin() ? "" : "disabled"}><span></span></span></label></div>
+  h += `<div class="card" style="margin-top:16px"><label class="row"><div class="grow">Emparejar equilibrado</div>
+    <span class="sw"><input type="checkbox" data-input="balanced" ${S.settings.balanced ? "checked" : ""}><span></span></span></label></div>
     <div class="section-foot">${S.settings.balanced ? "El que más ELO tiene juega con el que menos (1.º + 4.º contra 2.º + 3.º): la combinación más igualada posible." : "Las parejas se forman en el orden de la lista de jugadores."}</div>`;
   h += `<div class="section-title"><span>¿Quién juega hoy?</span><span><button class="link" data-act="allPlay" data-v="1">Todos</button> · <button class="link" data-act="allPlay" data-v="0">Ninguno</button></span></div><div class="card">`;
   C.players.forEach(p => {
@@ -701,10 +700,10 @@ function vEmparejar(C) {
 
 /* ---- Jugadores ---- */
 function vJugadores(C) {
-  const adm = isAdmin();
+  const adm = isMember();
   let h = header("Jugadores", adm ? `<button class="iconbtn" data-act="newPlayer" aria-label="Nuevo jugador">+</button>` : "") + "<main>" + staleBanner();
   if (!C.players.length) {
-    return h + emptyState("👥", "Sin jugadores", adm ? "Añade a la gente con la que juegas. Todos empiezan con 1000 de ELO, pero puedes cambiarlo." : "El administrador todavía no ha añadido jugadores.",
+    return h + emptyState("👥", "Sin jugadores", "Añade a la gente con la que juegas. Todos empiezan con 1000 de ELO, pero puedes cambiarlo.",
       adm ? `<button class="btn" data-act="newPlayer">Añadir jugador</button><button class="btn sec" data-act="sample">Cargar jugadores de ejemplo</button>` : "") + "</main>";
   }
   h += `<div class="section-title">${C.players.length} jugadores</div><div class="card">`;
@@ -720,26 +719,25 @@ function vJugadores(C) {
 
 /* ---- Ajustes ---- */
 const POLICY_TXT = {
-  admin: ["Solo el administrador", "Solo el administrador registra resultados."],
-  propuesta: ["Propuesta y confirmación", "Los jugadores registran sus partidos, pero no cuentan hasta que los confirma alguien de la pareja rival o el administrador."],
-  directo: ["Directo", "Los jugadores registran sus partidos y cuentan al momento."]
+  directo: ["Directo", "Los partidos cuentan en cuanto se registran."],
+  propuesta: ["Propuesta y confirmación", "Los partidos no cuentan hasta que los confirma otra persona del grupo (no quien los registró)."]
 };
 function vAjustes(C) {
-  const { k, bonus } = S.settings, adm = isAdmin();
+  const { k, bonus } = S.settings, adm = isMember();
   let h = header("Ajustes") + "<main>" + staleBanner();
   const me = S.me, pl = myPlayer() && S.players[myPlayer()];
   h += `<div class="section-title">Mi cuenta</div><div class="card">
     <div class="row">${pl ? avatar(pl, 40) : `<div class="avatar" style="width:40px;height:40px;background:var(--fill)">👤</div>`}<div class="grow"><div class="name">${esc(me.displayName)}</div>
-    <div class="sub">${me.role === "admin" ? "Administrador" : "Jugador"}${pl ? " · ficha: " + esc(pl.name) : " · sin ficha de jugador"} · este dispositivo está recordado</div></div></div></div>`;
+    <div class="sub">${pl ? "Ficha: " + esc(pl.name) : "Sin ficha de jugador"} · este dispositivo está recordado</div></div></div></div>`;
   h += S.ui.confirmLogout
-    ? `<div class="card" style="padding:14px;margin-top:10px"><b>¿Salir de este dispositivo?</b><div class="sub" style="margin-top:4px">La próxima vez tendrás que escribir tu nombre y aprobar el acceso desde otro dispositivo tuyo${isAdmin() ? "" : " o pedírselo al administrador"}.</div>
+    ? `<div class="card" style="padding:14px;margin-top:10px"><b>¿Salir de este dispositivo?</b><div class="sub" style="margin-top:4px">La próxima vez tendrás que escribir tu nombre y aprobar el acceso desde otro dispositivo tuyo o pedírselo a cualquiera del grupo.</div>
       <div class="btnrow"><button class="btn sec" data-act="logoutCancel">Cancelar</button><button class="btn danger solid" data-act="logout">Salir</button></div></div>`
     : `<div class="btnrow"><button class="btn sec" data-act="logoutAsk">Salir de este dispositivo</button></div>`;
   const step = (act, val, lo, hi) => adm ? `<div class="stepper"><button data-act="${act}" data-d="-1" ${val <= lo ? "disabled" : ""}>−</button><button data-act="${act}" data-d="1" ${val >= hi ? "disabled" : ""}>+</button></div>` : "";
   h += `<div class="section-title">Cálculo del ELO</div><div class="card">
     <div class="row"><div class="grow">Factor K<div class="sub">Cuánto se mueve el ELO por partido</div></div><b class="num" style="min-width:34px;text-align:right">${eloText(k)}</b>${step("k", k, 1, 100)}</div>
     <div class="row"><div class="grow">Bonus por set de diferencia<div class="sub">Pon 0 para ignorar los sets</div></div><b class="num" style="min-width:40px;text-align:right">${nf2.format(bonus)}</b>${step("bonus", bonus, 0, 1)}</div>
-  </div><div class="section-foot">${adm ? "Más K = el ranking cambia más rápido (32 es habitual para aficionados). Al cambiar los ajustes se recalcula todo el historial." : "Solo el administrador puede cambiar estos valores."}</div>`;
+  </div><div class="section-foot">Más K = el ranking cambia más rápido (32 es habitual para aficionados). Al cambiar los ajustes se recalcula todo el historial.</div>`;
   h += `<div class="section-title">Registro de resultados</div><div class="card">` + (adm
     ? Object.entries(POLICY_TXT).map(([key, [t, d]]) => `<label class="row"><input type="radio" name="policy" data-input="policy" value="${key}" ${policy() === key ? "checked" : ""} style="width:20px;height:20px;accent-color:var(--accent)"><div class="grow">${t}<div class="sub">${d}</div></div></label>`).join("")
     : `<div class="row"><div class="grow">${POLICY_TXT[policy()][0]}<div class="sub">${POLICY_TXT[policy()][1]}</div></div></div>`) + `</div>`;
@@ -753,7 +751,7 @@ function vAjustes(C) {
     <p><b>Multiplicador</b> = 1 + bonus × (sets de diferencia − 1).</p>
     <p>Los dos jugadores de una pareja suben o bajan lo mismo y la pareja rival lo contrario. Empate = 0,5. Los partidos pendientes no cuentan.</p></div>`;
   h += `<div class="section-title">${adm ? "Datos" : "Este dispositivo"}</div><div style="display:grid;gap:10px">`;
-  if (adm) h += `<button class="btn sec" data-act="exportCsv" ${C.results.length ? "" : "disabled"}>Exportar partidos (CSV)</button>
+  h += `<button class="btn sec" data-act="exportCsv" ${C.results.length ? "" : "disabled"}>Exportar partidos (CSV)</button>
     <button class="btn sec" data-act="backup">Copia de seguridad / Restaurar</button>`;
   h += `<button class="btn sec" data-act="forgetKey">Olvidar la contraseña del grupo en este dispositivo</button>`;
   if (adm) {
@@ -765,17 +763,17 @@ function vAjustes(C) {
       h += `<button class="btn danger" data-act="askDeleteAll" ${Object.keys(S.matches).length ? "" : "disabled"}>Borrar todos los partidos</button>`;
     }
   }
-  return h + `</div><div class="section-foot" style="margin-top:18px">iPhone: en Safari pulsa Compartir → «Añadir a pantalla de inicio». Android: instala la app desde el enlace que te pase el administrador.</div></main>`;
+  return h + `</div><div class="section-foot" style="margin-top:18px">iPhone: en Safari pulsa Compartir → «Añadir a pantalla de inicio». Android: instala la app desde el enlace que te pase alguien del grupo.</div></main>`;
 }
 
 /* ---- Más ---- */
 function vMas(C) {
   const item = (act, id, ico, t, sub) => `<button class="row tap" data-act="${act}" data-id="${id}"><span class="mico">${ico}</span><div class="grow"><div>${t}</div><div class="sub">${sub}</div></div><span class="chev">›</span></button>`;
   let h = header("Más") + "<main>" + staleBanner();
-  h += `<div class="card">` + item("tab", "jugadores", "👥", "Jugadores", `${C.players.length} en la liga`) + item("tab", "ajustes", "⚙️", "Ajustes y mi cuenta", `${esc(S.me.displayName)} · ${S.me.role === "admin" ? "administrador" : "jugador"}`) + `</div>`;
-  if (isAdmin()) {
-    h += `<div class="section-title">Administración</div><div class="card">` +
-      item("openUsers", "", "🔑", "Usuarios y dispositivos", "Roles, fichas, dispositivos y desactivar") +
+  h += `<div class="card">` + item("tab", "jugadores", "👥", "Jugadores", `${C.players.length} en la liga`) + item("tab", "ajustes", "⚙️", "Ajustes y mi cuenta", esc(S.me.displayName)) + `</div>`;
+  {
+    h += `<div class="section-title">Grupo</div><div class="card">` +
+      item("openUsers", "", "🔑", "Usuarios y dispositivos", "Fichas, dispositivos y desactivar") +
       item("openAudit", "", "📜", "Registro de cambios", "Quién cambió qué y cuándo") +
       item("openFrases", "", "💬", "Frases de la grada", S.frases ? S.frases.length + " frases del grupo" : "Frases genéricas") + `</div>`;
   }
@@ -961,7 +959,7 @@ function shDetail(C) {
     <div class="section-foot">Rivales: mínimo 2 partidos en contra.</div>`;
   const mine = P.R.slice().reverse();
   body += `<div class="section-title">Partidos del periodo</div><div class="card">` + (mine.length ? mine.map(r => matchRow(r, names, p.id)).join("") : `<div class="row sub">Sin partidos en este periodo.</div>`) + `</div>`;
-  return sheetWrap(`<button data-act="close">Cerrar</button>`, p.name, isAdmin() ? `<button class="r" data-act="editPlayer" data-id="${p.id}">Editar</button>` : `<span style="min-width:72px"></span>`, body);
+  return sheetWrap(`<button data-act="close">Cerrar</button>`, p.name, `<button class="r" data-act="editPlayer" data-id="${p.id}">Editar</button>`, body);
 }
 
 /* ---- Fin estadísticas ---- */
@@ -993,7 +991,7 @@ function renderSheet(C) {
 }
 function closeSheet() { sheet = null; renderSheet(); }
 
-/* ---- Frases de la grada (solo administrador; se guardan en el repositorio privado) ---- */
+/* ---- Frases de la grada (se guardan en el repositorio privado) ---- */
 function shFrases() {
   const body = `<div class="section-foot" style="margin:14px 4px 8px">Una frase por línea (máximo 80 caracteres cada una). Aparecen en los bocadillos de la grada. Si dejas la lista vacía se usan las genéricas.</div>
     <textarea class="io" id="frasestext" style="min-height:320px">${esc((S.frases || []).join("\n"))}</textarea>`;
@@ -1019,7 +1017,7 @@ function shMatch(C) {
   const sets = key => `<div class="field"><span>Sets</span><span style="display:flex;align-items:center;gap:12px"><b class="num" style="font-size:20px">${F[key]}</b>
     <span class="stepper"><button data-act="mset" data-k="${key}" data-d="-1" ${F[key] <= 0 ? "disabled" : ""}>−</button><button data-act="mset" data-k="${key}" data-d="1" ${F[key] >= 7 ? "disabled" : ""}>+</button></span></span></div>`;
   let body = "";
-  if (!isAdmin() && policy() === "propuesta" && !existing) body += `<div class="banner" style="margin-top:14px">ℹ️ El resultado quedará <b>pendiente</b> hasta que lo confirme alguien de la pareja rival o el administrador.</div>`;
+  if (policy() === "propuesta" && !existing) body += `<div class="banner" style="margin-top:14px">ℹ️ El resultado quedará <b>pendiente</b> hasta que lo confirme otra persona del grupo.</div>`;
   if (existing && existing.status === "pending") body += `<div class="banner warn" style="margin-top:14px">Partido pendiente de confirmar.</div>`;
   body += `<div class="section-title">Fecha</div><div class="card"><div class="field"><span>Fecha</span><input type="date" data-input="mf" data-k="date" value="${F.date}" max="${todayStr()}"></div></div>`;
   body += `<div class="section-title"><span><span class="dot" style="background:var(--a)"></span>Pareja A</span></div><div class="card">${pick("Jugador 1", "a1")}${pick("Jugador 2", "a2")}${sets("setsA")}</div>`;
@@ -1064,7 +1062,7 @@ function shMatchView(C, m) {
   let body = `<div class="section-title">${fmtLong(m.date)}</div><div class="card">${matchPreview(C, m)}</div>`;
   if (m.status === "pending") body = `<div class="banner warn" style="margin-top:14px">Pendiente de confirmar: todavía no cuenta para el ranking.</div>` + body;
   if (canConfirm(m)) body += `<div style="margin-top:16px"><button class="btn" data-act="confirmMatch" data-id="${m.id}">✓ Confirmar resultado</button></div>`;
-  body += `<div class="section-foot" style="margin-top:14px">Solo quien lo registró o el administrador pueden corregirlo o borrarlo.</div>` + auditLine(m);
+  body += `<div class="section-foot" style="margin-top:14px">Cualquiera del grupo puede corregirlo o borrarlo.</div>` + auditLine(m);
   return sheetWrap(`<button data-act="close">Cerrar</button>`, "Partido", `<span style="min-width:72px"></span>`, body);
 }
 
@@ -1119,21 +1117,21 @@ function shBackup() {
   let body = `<div class="section-title">Copia de seguridad</div><div class="section-foot" style="margin-bottom:8px">Copia este texto y guárdalo (por ejemplo en Notas). Incluye jugadores, partidos (también los pendientes) y ajustes.</div>
     <textarea class="io" readonly id="iotext" style="min-height:120px">${esc(data)}</textarea>
     <div style="margin-top:10px"><button class="btn sec" data-act="copyText">Copiar copia de seguridad</button></div>`;
-  if (isAdmin()) body += `<div class="section-title">Restaurar</div><div class="section-foot" style="margin-bottom:8px">Pega una copia de seguridad (sirven también las de la versión anterior). Se añaden o actualizan jugadores, partidos y ajustes; no se borra nada.</div>
+  body += `<div class="section-title">Restaurar</div><div class="section-foot" style="margin-bottom:8px">Pega una copia de seguridad (sirven también las de la versión anterior). <b>Ojo: no sustituye los datos actuales, los mezcla.</b> Se añaden o actualizan los jugadores, partidos y ajustes de la copia; lo que no esté en la copia se queda como está. Para volver exactamente a una versión anterior, usa el historial del repositorio de datos o una copia semanal.</div>
     <textarea class="io" id="importtext" style="min-height:120px" placeholder='{"app":"padel-elo",...}'></textarea>
     <div style="margin-top:10px"><button class="btn" data-act="doImport">Restaurar</button></div>`;
   return sheetWrap(`<button data-act="close">Cerrar</button>`, "Copia de seguridad", `<span style="min-width:72px"></span>`, body);
 }
 
-/* ---- Usuarios y dispositivos (administrador) ---- */
+/* ---- Usuarios y dispositivos ---- */
 function shUsers() {
   const U = sheet;
   if (U.loading && !U.users) return sheetWrap(`<button data-act="close">Cerrar</button>`, "Usuarios", `<span style="min-width:72px"></span>`, `<div class="loading">Cargando…</div>`);
   let body = U.error ? `<div class="banner warn" style="margin-top:14px">${esc(U.error)}</div>` : "";
-  body += `<div class="section-foot" style="margin:14px 4px 0">Cada amigo se da de alta solo la primera vez que entra con su nombre. Aquí puedes cambiar su rol, su ficha y sus dispositivos.</div>`;
+  body += `<div class="section-foot" style="margin:14px 4px 0">Cada amigo se da de alta solo la primera vez que entra con su nombre. Aquí puedes cambiar su ficha y sus dispositivos.</div>`;
   const linkedIds = new Set((U.users || []).filter(u => u.active && u.playerId).map(u => u.playerId));
   const pOpts = (sel, list) => `<option value="">— Sin ficha de jugador —</option>` + list.map(p => `<option value="${p.id}" ${sel === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("");
-  const users = (U.users || []).slice().sort((a, b) => (b.active - a.active) || (a.role === "admin" ? -1 : b.role === "admin" ? 1 : 0) || a.displayName.localeCompare(b.displayName));
+  const users = (U.users || []).slice().sort((a, b) => (b.active - a.active) || a.displayName.localeCompare(b.displayName));
   body += `<div class="section-title">Usuarios (${users.length})</div><div class="card">`;
   users.forEach(u => {
     const open = U.open === u.id, me = u.id === S.me.id;
@@ -1141,13 +1139,12 @@ function shUsers() {
     const seen = u.lastSeenAt ? new Date(u.lastSeenAt).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" }) : "—";
     body += `<button class="row tap" data-act="userOpen" data-id="${u.id}" style="${u.active ? "" : "opacity:.55"}">${pl ? avatar(pl, 34) : `<span class="avatar" style="width:34px;height:34px;background:var(--fill)">👤</span>`}
       <div class="grow"><div class="name">${esc(u.displayName)}${me ? ' <span class="badge">Tú</span>' : ""}</div>
-      <div class="sub">${u.role === "admin" ? "Administrador" : "Jugador"} · ${u.devices.length} ${u.devices.length === 1 ? "dispositivo" : "dispositivos"}${u.active ? "" : " · desactivado"}</div>
+      <div class="sub">${u.devices.length} ${u.devices.length === 1 ? "dispositivo" : "dispositivos"}${u.active ? "" : " · desactivado"}</div>
       <div class="sub">Última vez: ${seen}</div></div><span class="chev">${open ? "⌄" : "›"}</span></button>`;
     if (open) {
       const opts = sortedPlayers().filter(p => p.id === u.playerId || !linkedIds.has(p.id));
       body += `<div class="uedit">
         <div class="field"><input type="text" data-input="uname" maxlength="30" value="${esc(u.displayName)}" style="color:var(--text)"><button class="link" data-act="userRename" data-id="${u.id}">Cambiar nombre</button></div>
-        <div class="field"><span>Rol</span><select data-input="uedit" data-uid="${u.id}" data-k="role" ${me ? "disabled" : ""}><option value="jugador" ${u.role === "jugador" ? "selected" : ""}>Jugador</option><option value="admin" ${u.role === "admin" ? "selected" : ""}>Administrador</option></select></div>
         <div class="field"><span>Ficha</span><select data-input="uedit" data-uid="${u.id}" data-k="playerId">${pOpts(u.playerId, opts)}</select></div>
         ${u.devices.map(d => `<div class="field"><span>📱 ${esc(d.ua || "Dispositivo")}<span class="sub" style="display:block">desde ${new Date(d.createdAt).toLocaleDateString("es-ES")} · última vez ${new Date(d.lastSeenAt).toLocaleDateString("es-ES")}</span></span>
           ${me && u.devices.length === 1 ? "" : `<button class="link" data-act="deviceRemove" data-id="${d.id}" style="color:var(--down)">Olvidar</button>`}</div>`).join("")}
@@ -1158,14 +1155,14 @@ function shUsers() {
   return sheetWrap(`<button data-act="close">Cerrar</button>`, "Usuarios", `<span style="min-width:72px"></span>`, body);
 }
 
-/* ---- Registro de cambios (administrador) ---- */
+/* ---- Registro de cambios ---- */
 const ACTION_TXT = {
   "player.create": "añadió al jugador", "player.update": "modificó al jugador", "player.delete": "borró al jugador",
   "match.create": "registró un partido", "match.update": "corrigió un partido", "match.delete": "borró un partido", "match.confirm": "confirmó un partido",
   "settings.update": "cambió los ajustes", "import": "restauró una copia de seguridad", "backup.export": "descargó una copia de seguridad",
-  "user.first-admin": "entró el primero y es el administrador", "user.register": "entró por primera vez", "user.update": "modificó un usuario",
+  "user.first-admin": "entró el primero", "user.register": "entró por primera vez", "user.update": "modificó un usuario",
   "device.request": "pidió entrar desde un dispositivo nuevo", "device.approve": "aprobó un dispositivo nuevo", "device.reject": "rechazó un dispositivo nuevo",
-  "device.auto-approve": "recuperó el acceso de administrador", "device.logout": "salió de un dispositivo", "device.remove": "olvidó un dispositivo"
+  "device.auto-approve": "recuperó el acceso", "device.logout": "salió de un dispositivo", "device.remove": "olvidó un dispositivo"
 };
 function auditTarget(e) {
   const v = e.after || e.before;
@@ -1198,7 +1195,7 @@ function openMatch(prefill, match) {
   const f = match ? { ...match, confirmDelete: false }
     : { id: null, date: todayStr(), a1: "", a2: "", b1: "", b2: "", setsA: 0, setsB: 0, confirmDelete: false };
   if (prefill) [f.a1, f.a2, f.b1, f.b2] = prefill;
-  else if (!match && !isAdmin() && myPlayer()) f.a1 = myPlayer();
+  else if (!match && myPlayer()) f.a1 = myPlayer();
   sheet = { type: "match", f }; renderSheet(compute());
 }
 function openPlayer(p) {
@@ -1245,7 +1242,7 @@ const A = {
   async msave() {
     const f = sheet.f; if (!matchCheck(f).ok) return;
     const prev = f.id ? S.matches[f.id] : null;
-    const pending = prev ? prev.status === "pending" : !isAdmin() && policy() === "propuesta";
+    const pending = prev ? prev.status === "pending" : policy() === "propuesta";
     const m = cleanMatch(f.id || uid(), { ...(prev || {}), ...f, createdAt: prev ? prev.createdAt : Date.now(),
       status: pending ? "pending" : "confirmed", createdBy: prev ? prev.createdBy : S.me.id, createdByPlayer: prev ? prev.createdByPlayer : myPlayer() });
     closeSheet();
@@ -1260,8 +1257,8 @@ const A = {
     const changed = Object.values(S.players).filter(p => p.playsToday !== v);
     for (const p of changed) await Store.putPlayer({ ...p, playsToday: v });
   },
-  newPlayer() { if (isAdmin()) openPlayer(null); },
-  editPlayer(d) { const p = S.players[d.id]; if (p && isAdmin()) openPlayer(p); },
+  newPlayer() { openPlayer(null); },
+  editPlayer(d) { const p = S.players[d.id]; if (p) openPlayer(p); },
   async psave() {
     const P = sheet.f; if (!playerCheck(P).ok) return;
     const existing = P.id ? S.players[P.id] : null;
@@ -1378,8 +1375,8 @@ document.addEventListener("submit", async e => {
 });
 document.addEventListener("change", async e => {
   const el = e.target; const k = el.dataset && el.dataset.input; if (!k) return;
-  if (k === "balanced") { if (!isAdmin()) return; S.settings.balanced = el.checked; Store.putSettings(); }
-  else if (k === "policy") { if (!isAdmin()) return; S.settings.matchPolicy = el.value; Store.putSettings(); }
+  if (k === "balanced") { S.settings.balanced = el.checked; Store.putSettings(); }
+  else if (k === "policy") { S.settings.matchPolicy = el.value; Store.putSettings(); }
   else if (k === "plays") { const p = S.players[el.dataset.id]; if (p && canTogglePlays(p)) Store.putPlayer({ ...p, playsToday: el.checked }); }
   else if (k === "mf" && sheet && sheet.type === "match") { if (el.dataset.k === "date") { if (el.value) sheet.f.date = el.value; } else sheet.f[el.dataset.k] = el.value; renderSheet(compute()); }
   else if (k === "uedit" && sheet && sheet.type === "users") {

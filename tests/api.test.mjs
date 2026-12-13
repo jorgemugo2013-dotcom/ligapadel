@@ -52,10 +52,10 @@ test("sin identificar no se puede leer ni escribir", async () => {
   assert.equal(me.status, 401); assert.equal(me.body.firstUser, true);
 });
 
-test("el primero que entra es el administrador; el identificador secreto reconoce al dispositivo", async () => {
+test("alta con nombre; el identificador secreto reconoce al dispositivo (sin roles)", async () => {
   assert.equal((await register("J")).status, 400, "nombre demasiado corto");
   const r = await register("Jorge");
-  assert.equal(r.status, 200); assert.equal(r.body.user.role, "admin"); assert.equal(r.body.user.displayName, "Jorge");
+  assert.equal(r.status, 200); assert.equal(r.body.user.role, undefined, "no hay roles"); assert.equal(r.body.user.displayName, "Jorge");
   assert.match(r.setCookie, /^[A-Za-z0-9_-]{43}$/, "identificador aleatorio de 256 bits");
   jorge = r.cookie; jorgeId = r.body.user.id;
   const me = await call(auth, "GET", "/api/auth/me", { cookie: jorge });
@@ -77,9 +77,9 @@ test("migración v1 → v2 sin perder datos y con copia del estado original", as
   assert.equal(r.body.recentOps, undefined, "no se envían datos internos");
 });
 
-test("los siguientes son jugadores y se vinculan a su ficha por el nombre", async () => {
+test("los siguientes se vinculan a su ficha por el nombre", async () => {
   let r = await register("luis");                       // ya existe la ficha «Luis»
-  assert.equal(r.status, 200); assert.equal(r.body.user.role, "jugador"); assert.equal(r.body.user.playerId, "p2");
+  assert.equal(r.status, 200); assert.equal(r.body.user.playerId, "p2");
   luis = r.cookie; luisId = r.body.user.id;
   r = await register("Pablo"); pablo = r.cookie; assert.equal(r.body.user.playerId, "p3");
   r = await register("Rocío");                          // no hay ficha: se crea
@@ -99,15 +99,10 @@ test("el mismo nombre desde otro móvil necesita aprobación", async () => {
   assert.equal((await call(data, "GET", "/api/data", { cookie: nuevo })).status, 401, "pendiente: aún sin acceso");
   const me = await call(auth, "GET", "/api/auth/me", { cookie: nuevo });
   assert.equal(me.body.pending.name, "Luis");
-  // Pablo no puede aprobarlo; Luis (desde su móvil) sí lo ve y lo aprueba
+  // cualquiera del grupo lo ve y lo puede aprobar (no hay administrador)
+  for (const c of [pablo, luis, jorge]) assert.equal((await call(data, "GET", "/api/data", { cookie: c })).body.deviceRequests.length, 1);
   const reqP = (await call(data, "GET", "/api/data", { cookie: pablo })).body.deviceRequests;
-  assert.equal(reqP.length, 0);
-  const reqL = (await call(data, "GET", "/api/data", { cookie: luis })).body.deviceRequests;
-  assert.equal(reqL.length, 1);
-  const reqA = (await call(data, "GET", "/api/data", { cookie: jorge })).body.deviceRequests;
-  assert.equal(reqA.length, 1, "el administrador también lo ve");
-  assert.equal((await call(auth, "POST", "/api/auth/approve", { cookie: pablo, body: { deviceId: reqL[0].id, approve: true } })).status, 403);
-  assert.equal((await call(auth, "POST", "/api/auth/approve", { cookie: luis, body: { deviceId: reqL[0].id, approve: true } })).status, 200);
+  assert.equal((await call(auth, "POST", "/api/auth/approve", { cookie: pablo, body: { deviceId: reqP[0].id, approve: true } })).status, 200);
   const ok = await call(auth, "GET", "/api/auth/me", { cookie: nuevo });
   assert.equal(ok.status, 200); assert.equal(ok.body.user.id, luisId);
   // una petición rechazada
@@ -118,20 +113,17 @@ test("el mismo nombre desde otro móvil necesita aprobación", async () => {
   assert.equal(me2.status, 401); assert.equal(me2.body.pending, null);
 });
 
-test("un jugador no puede tocar la configuración ni exportar datos", async () => {
-  assert.equal((await post(luis, [{ op: "set", path: "players/p9", data: { name: "Nuevo", initialElo: 1000 } }])).status, 403);
-  assert.equal((await post(luis, [{ op: "set", path: "players/p2", data: { ...V1.players.p2, name: "Luisito" } }])).status, 403);
-  assert.equal((await post(luis, [{ op: "set", path: "players/p1", data: { ...V1.players.p1, initialElo: 2000 } }])).status, 403);
-  assert.equal((await post(luis, [{ op: "set", path: "config/settings", data: { k: 99, bonus: 0 } }])).status, 403);
-  assert.equal((await post(luis, [{ op: "delete", path: "matches/m1" }])).status, 403, "no borra partidos de otros");
-  assert.equal((await post(luis, [{ op: "import", path: "backup", data: { players: [] } }])).status, 403);
-  assert.equal((await call(admin, "GET", "/api/admin/backup", { cookie: luis })).status, 403);
-  assert.equal((await call(admin, "GET", "/api/admin/users", { cookie: luis })).status, 403);
-  // sí puede organizar: marcar quién juega hoy
+test("todos pueden hacer lo mismo: jugadores, ajustes, copias y usuarios", async () => {
+  assert.equal((await post(luis, [{ op: "set", path: "players/p9", data: { name: "Nuevo", initialElo: 1000 } }])).status, 200);
+  assert.equal((await post(pablo, [{ op: "set", path: "players/p9", data: { name: "Nuevo", initialElo: 1100 } }])).status, 200);
+  assert.equal((await post(pablo, [{ op: "delete", path: "players/p9" }])).status, 200);
+  assert.equal((await post(luis, [{ op: "set", path: "config/settings", data: { k: 32, bonus: 0.25 } }])).status, 200);
   assert.equal((await post(luis, [{ op: "set", path: "players/p1", data: { ...V1.players.p1, playsToday: false } }])).status, 200);
+  assert.equal((await call(admin, "GET", "/api/admin/backup", { cookie: luis })).status, 200);
+  assert.equal((await call(admin, "GET", "/api/admin/users", { cookie: pablo })).status, 200);
 });
 
-test("los jugadores registran partidos y pueden corregir o borrar los suyos", async () => {
+test("cualquiera registra, corrige o borra partidos", async () => {
   const m = { date: "2026-11-14", a1: "p1", a2: "p4", b1: "p3", b2: "p5", setsA: 2, setsB: 1, status: "pending", createdBy: "trampa" };
   let r = await post(luis, [{ op: "set", path: "matches/m3", data: m }]);
   assert.equal(r.status, 200, "puede registrar aunque no juegue (lo apunta por el grupo)");
@@ -139,13 +131,14 @@ test("los jugadores registran partidos y pueden corregir o borrar los suyos", as
   assert.equal(r.body.matches.m3.createdBy, luisId, "el autor lo pone el servidor");
   r = await post(luis, [{ op: "set", path: "matches/m3", data: { ...m, setsA: 0, setsB: 2 } }]);
   assert.equal(r.status, 200); assert.equal(r.body.matches.m3.setsB, 2);
-  assert.equal((await post(pablo, [{ op: "set", path: "matches/m3", data: { ...m, setsA: 2, setsB: 0 } }])).status, 403, "no corrige los de otro");
-  assert.equal((await post(pablo, [{ op: "delete", path: "matches/m3" }])).status, 403);
-  assert.equal((await post(luis, [{ op: "delete", path: "matches/m3" }])).status, 200);
+  r = await post(pablo, [{ op: "set", path: "matches/m3", data: { ...m, setsA: 2, setsB: 0 } }]);
+  assert.equal(r.status, 200, "corrige el de otro"); assert.equal(r.body.matches.m3.createdBy, luisId, "el autor no cambia");
+  assert.equal(r.body.matches.m3.updatedBy, (await call(auth, "GET", "/api/auth/me", { cookie: pablo })).body.user.id);
+  assert.equal((await post(pablo, [{ op: "delete", path: "matches/m3" }])).status, 200);
   assert.equal((await post(jorge, [{ op: "set", path: "matches/m4", data: m }])).body.matches.m4.status, "confirmed");
 });
 
-test("política «propuesta y confirmación» elegida por el administrador", async () => {
+test("política «propuesta y confirmación»: confirma otra persona", async () => {
   assert.equal((await post(jorge, [{ op: "set", path: "config/settings", data: { k: 32, bonus: 0.25, matchPolicy: "propuesta" } }])).status, 200);
   const m = { date: "2026-11-14", a1: "p2", a2: "p1", b1: "p3", b2: "p5", setsA: 2, setsB: 1 };
   let r = await post(luis, [{ op: "set", path: "matches/m5", data: m }]);
@@ -153,9 +146,10 @@ test("política «propuesta y confirmación» elegida por el administrador", asy
   assert.equal((await post(luis, [{ op: "confirm", path: "matches/m5" }])).status, 403, "no se confirma su propio resultado");
   r = await post(pablo, [{ op: "confirm", path: "matches/m5" }]);
   assert.equal(r.status, 200); assert.equal(r.body.matches.m5.status, "confirmed");
-  assert.equal((await post(jorge, [{ op: "set", path: "config/settings", data: { k: 32, bonus: 0.25, matchPolicy: "admin" } }])).status, 200);
-  assert.equal((await post(luis, [{ op: "set", path: "matches/m6", data: m }])).status, 403);
-  await post(jorge, [{ op: "set", path: "config/settings", data: { k: 32, bonus: 0.25, matchPolicy: "directo" } }]);
+  // la antigua política «solo el administrador» ya no existe: se convierte en «directo»
+  r = await post(jorge, [{ op: "set", path: "config/settings", data: { k: 32, bonus: 0.25, matchPolicy: "admin" } }]);
+  assert.equal(r.status, 200); assert.equal(r.body.settings.matchPolicy, "directo");
+  assert.equal((await post(luis, [{ op: "set", path: "matches/m6", data: m }])).body.matches.m6.status, "confirmed");
 });
 
 test("validación de datos", async () => {
@@ -194,7 +188,7 @@ test("escrituras simultáneas: no se pierde ninguna", async () => {
   for (let i = 0; i < 8; i++) assert.ok(r.body.matches["c" + i]);
 });
 
-test("copias de seguridad: importa una antigua (v1) y exporta la nueva (v2), solo el administrador", async () => {
+test("copias de seguridad: importa una antigua (v1) y exporta la nueva (v2)", async () => {
   const oldBackup = { app: "padel-elo", version: 1, players: [{ id: "q1", name: "Rosa", initialElo: 1000, playsToday: true, sortIndex: 9, createdAt: 5 }],
     matches: [{ id: "qm1", date: "2026-10-01", createdAt: 3, a1: "q1", a2: "p1", b1: "p2", b2: "p3", setsA: 2, setsB: 1 }], settings: { k: 32, bonus: 0.25, balanced: true } };
   let r = await post(jorge, [{ op: "import", path: "backup", data: oldBackup }]);
@@ -211,25 +205,21 @@ test("administración de usuarios y dispositivos", async () => {
   // quitar uno de sus dispositivos
   r = await call(admin, "POST", "/api/admin/device-remove", { cookie: jorge, body: { deviceId: L.devices[1].id } });
   assert.equal(r.status, 200);
-  // hacerle administrador y volver a jugador
-  assert.equal((await call(admin, "POST", "/api/admin/user", { cookie: jorge, body: { userId: luisId, role: "admin" } })).status, 200);
-  assert.equal((await call(admin, "GET", "/api/admin/users", { cookie: luis })).status, 200);
-  assert.equal((await call(admin, "POST", "/api/admin/user", { cookie: jorge, body: { userId: luisId, role: "jugador" } })).status, 200);
   // desactivar: pierde el acceso al momento
   assert.equal((await call(admin, "POST", "/api/admin/user", { cookie: jorge, body: { userId: luisId, active: false } })).status, 200);
   assert.equal((await call(data, "GET", "/api/data", { cookie: luis })).status, 401);
   assert.equal((await register("Luis", null, true)).status, 403, "desactivado: tampoco desde otro móvil");
   await call(admin, "POST", "/api/admin/user", { cookie: jorge, body: { userId: luisId, active: true } });
   assert.equal((await call(data, "GET", "/api/data", { cookie: luis })).status, 200);
-  // siempre queda un administrador
-  assert.equal((await call(admin, "POST", "/api/admin/user", { cookie: jorge, body: { userId: jorgeId, role: "jugador" } })).status, 400);
+  // nadie se desactiva a sí mismo
+  assert.equal((await call(admin, "POST", "/api/admin/user", { cookie: jorge, body: { userId: jorgeId, active: false } })).status, 400);
   assert.equal((await call(admin, "POST", "/api/admin/user", { cookie: jorge, body: { userId: luisId, displayName: "jorge" } })).status, 409, "nombres únicos");
 });
 
 test("registro de cambios", async () => {
   const r = await call(admin, "GET", "/api/admin/audit", { cookie: jorge });
   const acts = r.body.entries.map(e => e.action);
-  for (const a of ["user.first-admin", "user.register", "device.request", "device.approve", "device.reject", "match.create", "match.confirm", "import", "user.update", "device.remove"]) assert.ok(acts.includes(a), a);
+  for (const a of ["user.register", "device.request", "device.approve", "device.reject", "match.create", "match.confirm", "import", "user.update", "device.remove"]) assert.ok(acts.includes(a), a);
 });
 
 test("identificador inventado: sin acceso; salir de este dispositivo", async () => {
@@ -239,12 +229,25 @@ test("identificador inventado: sin acceso; salir de este dispositivo", async () 
   assert.equal((await call(data, "GET", "/api/data", { cookie: pablo })).status, 401);
 });
 
-test("si el único administrador pierde su dispositivo, puede volver a entrar con su nombre", async () => {
-  const r = await call(auth, "POST", "/api/auth/logout", { cookie: jorge });
-  assert.equal(r.status, 200);
+test("quien sale de su único dispositivo vuelve a entrar con su nombre, con la aprobación de otro", async () => {
+  assert.equal((await call(auth, "POST", "/api/auth/logout", { cookie: jorge })).status, 200);
   const back = await register("Jorge", null, true);
-  assert.equal(back.status, 200); assert.equal(back.body.user.role, "admin");
+  assert.equal(back.status, 202, "no entra solo: lo aprueba otra persona del grupo");
+  const rq = (await call(data, "GET", "/api/data", { cookie: luis })).body.deviceRequests[0];
+  assert.equal((await call(auth, "POST", "/api/auth/approve", { cookie: luis, body: { deviceId: rq.id, approve: true } })).status, 200);
   jorge = back.cookie;
+  assert.equal((await call(auth, "GET", "/api/auth/me", { cookie: jorge })).body.user.id, jorgeId);
+});
+
+test("si no queda ningún dispositivo activo en todo el grupo, recuperar un nombre se aprueba solo", async () => {
+  const saved = globalThis.__PADEL_STORE__;
+  globalThis.__PADEL_STORE__ = memoryStore();
+  try {
+    const a = await register("Ana");
+    assert.equal((await call(auth, "POST", "/api/auth/logout", { cookie: a.cookie })).status, 200);
+    const back = await register("Ana", null, true);
+    assert.equal(back.status, 200); assert.equal(back.body.user.id, a.body.user.id);
+  } finally { globalThis.__PADEL_STORE__ = saved; }
 });
 
 test("límite de altas seguidas desde la misma conexión", async () => {
@@ -253,14 +256,19 @@ test("límite de altas seguidas desde la misma conexión", async () => {
   assert.equal(last.status, 429);
 });
 
-test("frases de la grada: solo el administrador las cambia y se limpian", async () => {
+test("frases de la grada: cualquiera las cambia y se limpian", async () => {
   const adm = jorge;
   assert.equal((await call(data, "GET", "/api/data", { cookie: adm })).body.frases, null, "sin configurar: la app usa las genéricas");
-  assert.equal((await call(admin, "POST", "/api/admin/frases", { cookie: luis, body: { frases: ["x"] } })).status, 403);
   const r = await call(admin, "POST", "/api/admin/frases", { cookie: adm, body: { frases: ["  Vamos  ", "Vamos", "", "Otra   más"] } });
   assert.equal(r.status, 200); assert.deepEqual(r.body.frases, ["Vamos", "Otra más"]);
   assert.deepEqual((await call(data, "GET", "/api/data", { cookie: luis })).body.frases, ["Vamos", "Otra más"]);
   assert.equal((await call(admin, "POST", "/api/admin/frases", { cookie: adm, body: { frases: ["x".repeat(81)] } })).status, 400);
+});
+
+test("choque persistente al guardar: error 409 marcado como reintentable (la app no pierde el cambio)", async () => {
+  const { mutate } = await import("../src/server/lib/kv.mjs");
+  const busy = { async getWithMetadata() { return { data: { n: 1 }, etag: "x" }; }, async setJSON() { return { modified: false }; } };
+  await assert.rejects(mutate(busy, "k", (c) => ({ value: { n: c.n + 1 } }), { tries: 3 }), (e) => e.status === 409 && e.extra && e.extra.retry === true);
 });
 
 test("SHA-256 propio coincide con el de Node", async () => {

@@ -25,7 +25,7 @@ export default async (req) => {
     const bigOps = body.ops.some(o => o && o.op === "import");
     if (!bigOps && JSON.stringify(body).length > 256 * 1024) throw httpError(413, "Petición demasiado grande");
 
-    const actor = { id: user.id, role: user.role, playerId: user.playerId || null };
+    const actor = { id: user.id, playerId: user.playerId || null };
     let changes = [], duplicate = false;
     const state = await mutateLeague(store, (cur) => {
       if ((cur.recentOps || []).some(([id]) => id === opId)) { duplicate = true; return { result: cur }; }   // petición repetida: no se aplica dos veces
@@ -38,9 +38,9 @@ export default async (req) => {
   } catch (e) { return handleError(e); }
 };
 
-// Dispositivos nuevos esperando aprobación que puede aprobar este usuario (los suyos; el administrador, todos).
-function deviceRequests(users, me) {
-  return Object.entries(users.devices).filter(([, d]) => d.status === "pending" && (me.role === "admin" || d.userId === me.id))
+// Dispositivos nuevos esperando aprobación: cualquiera del grupo puede aprobarlos o rechazarlos.
+function deviceRequests(users) {
+  return Object.entries(users.devices).filter(([, d]) => d.status === "pending")
     .map(([h, d]) => ({ id: shortId(h), userId: d.userId, name: users.users[d.userId] ? users.users[d.userId].displayName : "?", ua: d.ua || "", createdAt: d.createdAt }));
 }
 

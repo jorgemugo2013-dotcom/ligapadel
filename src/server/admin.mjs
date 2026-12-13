@@ -1,7 +1,7 @@
-// /api/admin/*: usuarios y dispositivos, registro de cambios y copia de seguridad. Solo administradores.
+// /api/admin/*: usuarios y dispositivos, registro de cambios, frases y copia de seguridad. Cualquier miembro del grupo.
 import { db } from "./lib/kv.mjs";
 import { json, readBody, checkWriteOrigin, handleError, httpError } from "./lib/util.mjs";
-import { requireUser, mutateUsers, publicUser, activeAdmins, cleanRole, cleanName, findUserByName, shortId } from "./lib/auth.mjs";
+import { requireUser, mutateUsers, publicUser, activeUsers, cleanName, findUserByName, shortId } from "./lib/auth.mjs";
 import { audit, readAudit } from "./lib/audit.mjs";
 import { loadLeague } from "./lib/league.mjs";
 import { toBackup } from "./lib/state.mjs";
@@ -12,7 +12,7 @@ export default async (req) => {
   const url = new URL(req.url);
   const action = url.pathname.replace(/^\/api\/admin\/?/, "");
   try {
-    const { user: me, users } = await requireUser(store, req, { role: "admin" });
+    const { user: me, users } = await requireUser(store, req);
     const actor = { id: me.id, username: me.displayName };
 
     if (req.method === "GET") {
@@ -33,14 +33,13 @@ export default async (req) => {
     checkWriteOrigin(req);
     const body = await readBody(req);
 
-    if (action === "user") {                          // rol, activar/desactivar, ficha de jugador, nombre
+    if (action === "user") {                          // activar/desactivar, ficha de jugador, nombre
       const userId = String(body.userId || "");
       const league = body.playerId ? await loadLeague(store) : null;
       const r = await mutateUsers(store, (doc) => {
         const u = doc.users[userId];
         if (!u) throw httpError(404, "Ese usuario no existe.");
         const next = { ...u };
-        if (body.role !== undefined) next.role = cleanRole(body.role);
         if (body.active !== undefined) next.active = !!body.active;
         if (body.displayName !== undefined) {
           next.displayName = cleanName(body.displayName);
@@ -53,9 +52,9 @@ export default async (req) => {
           if (pid && Object.values(doc.users).some(x => x.id !== userId && x.playerId === pid && x.active !== false)) throw httpError(409, "Esa ficha ya es de otro usuario.");
           next.playerId = pid;
         }
-        if (userId === me.id && (next.active === false || next.role !== "admin")) throw httpError(400, "No puedes quitarte a ti mismo el rol de administrador ni desactivarte.");
+        if (userId === me.id && next.active === false) throw httpError(400, "No puedes desactivarte a ti mismo.");
         const docNext = { ...doc, users: { ...doc.users, [userId]: next } };
-        if (activeAdmins(docNext).length === 0) throw httpError(400, "Debe quedar al menos un administrador activo.");
+        if (activeUsers(docNext).length === 0) throw httpError(400, "Debe quedar al menos un usuario activo.");
         return { value: docNext, result: { before: u, after: next, doc: docNext } };
       });
       await audit(store, actor, [{ action: "user.update", target: userId, before: publicUser(r.before), after: publicUser(r.after) }]);

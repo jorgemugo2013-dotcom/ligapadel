@@ -42,7 +42,7 @@ test("dos móviles guardan a la vez: no se pierde ningún partido", async () => 
   const st = emptyState();
   for (const id of ["a", "b", "c", "d"]) st.players[id] = { name: id, initialElo: 1000, playsToday: true, sortIndex: 0, createdAt: 1 };
   await phones[0].setJSON("liga", st, { onlyIfNew: true });
-  const actor = { id: "u1", role: "admin", playerId: null };
+  const actor = { id: "u1", playerId: null };
   await Promise.all(phones.flatMap((s, i) => [0, 1].map(j => mutate(s, "liga", (cur) => {
     const out = applyOps(cur, [{ op: "set", path: `matches/m${i}${j}`, data: { date: "2026-12-10", a1: "a", a2: "b", b1: "c", b2: "d", setsA: 2, setsB: 1 } }], actor);
     return { value: out.state, result: true };
@@ -68,7 +68,7 @@ test("la API completa funciona sobre GitHub (registro, partido, frases)", async 
   install({ owner: "yo", repo: "datos2", token: "local", api });
   assert.equal((await request("GET", "/api/auth/me")).body.firstUser, true);
   const r = await request("POST", "/api/auth/register", { name: "Jorge" });
-  assert.equal(r.status, 200); assert.equal(r.body.user.role, "admin");
+  assert.equal(r.status, 200); assert.ok(r.body.user.id);
   assert.match(ls.get("padel-liga-dispositivo"), /^[A-Za-z0-9_-]{43}$/);
   const d = await request("GET", "/api/data");
   assert.equal(d.status, 200); assert.equal(Object.keys(d.body.players).length, 1);

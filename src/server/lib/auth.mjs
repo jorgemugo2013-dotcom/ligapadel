@@ -8,7 +8,6 @@ export const USERS_KEY = "usuarios";
 // Aquí solo se guarda su SHA-256: quien lea los datos no puede hacerse pasar por nadie.
 export const DEVICE_HEADER = "x-padel-device";
 const SEEN_EVERY_MS = 12 * 60 * 60e3;         // «última vez» se actualiza como mucho cada 12 h (cada cambio es un commit)
-const ROLES = ["admin", "jugador"];
 
 export const emptyUsers = () => ({ schema: 2, users: {}, devices: {} });
 
@@ -20,7 +19,6 @@ export function cleanName(n) {
   return s;
 }
 export const nameKey = (s) => String(s).trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-export function cleanRole(r) { if (!ROLES.includes(r)) throw httpError(400, "Rol no válido."); return r; }
 
 /* ---------- Usuarios ---------- */
 export async function loadUsers(store) {
@@ -30,14 +28,16 @@ export async function loadUsers(store) {
 export const mutateUsers = (store, fn) => mutate(store, USERS_KEY, (cur) => fn(cur && cur.schema === 2 ? cur : emptyUsers()), { init: emptyUsers });
 
 export const findUserByName = (doc, name) => Object.values(doc.users).find(u => nameKey(u.displayName) === nameKey(name)) || null;
-export const activeAdmins = (doc) => Object.values(doc.users).filter(u => u.role === "admin" && u.active !== false);
+export const activeUsers = (doc) => Object.values(doc.users).filter(u => u.active !== false);
+/** ¿Hay al menos un dispositivo activo de un usuario activo? Si no, nadie podría aprobar a nadie. */
+export const anyActiveDevice = (doc) => Object.values(doc.devices).some(d => d.status === "active" && doc.users[d.userId] && doc.users[d.userId].active !== false);
 export const shortId = (hash) => hash.slice(0, 12);
 
 export function publicUser(u, doc) {
   if (!u) return null;
   const devices = doc ? Object.entries(doc.devices).filter(([, d]) => d.userId === u.id && d.status === "active")
     .map(([h, d]) => ({ id: shortId(h), createdAt: d.createdAt, lastSeenAt: d.lastSeenAt || d.createdAt, ua: d.ua || "" })) : undefined;
-  return { id: u.id, displayName: u.displayName, role: u.role, playerId: u.playerId || null, active: u.active !== false,
+  return { id: u.id, displayName: u.displayName, playerId: u.playerId || null, active: u.active !== false,
            createdAt: u.createdAt, lastSeenAt: u.lastSeenAt || null, ...(devices ? { devices } : {}) };
 }
 
@@ -56,14 +56,13 @@ export const uaShort = (req) => {
 };
 
 /** Usuario del dispositivo o error 401. Los usuarios desactivados pierden el acceso al momento. */
-export async function requireUser(store, req, { role } = {}) {
+export async function requireUser(store, req) {
   const dh = deviceHash(req);
   const users = await loadUsers(store);
   const dev = dh && users.devices[dh.hash];
   if (!dev || dev.status !== "active") throw httpError(401, "Este dispositivo todavía no está identificado.");
   const user = users.users[dev.userId];
-  if (!user || user.active === false) throw httpError(401, "Tu acceso está desactivado. Habla con el administrador.");
-  if (role === "admin" && user.role !== "admin") throw httpError(403, "Solo el administrador puede hacer esto.");
+  if (!user || user.active === false) throw httpError(401, "Tu acceso está desactivado. Habla con alguien del grupo.");
   if (!dev.lastSeenAt || Date.now() - dev.lastSeenAt > SEEN_EVERY_MS) {
     await mutateUsers(store, (doc) => {
       const d = doc.devices[dh.hash]; if (!d) return { result: null };
