@@ -12,9 +12,9 @@ Code, comments, commit messages and all user-facing strings are in **Spanish**; 
 
 ```bash
 npm install
-npm test                                        # node --test tests/*.test.mjs (rules, permissions, GitHub store)
-node --test tests/api.test.mjs                  # a single test file
-node --test --test-name-pattern="administrador" tests/api.test.mjs   # a single test by name
+npm test                                        # node --test tests/*.test.mjs (API rules, ELO/pairing, GitHub store)
+node --test tests/elo.test.mjs                  # a single test file
+node --test --test-name-pattern="equilibrado" tests/elo.test.mjs   # a single test by name
 
 # Local build against the fake GitHub (no real secrets needed)
 GROUP_PASSWORD=prueba-local-1234 DATA_TOKEN=local DATA_REPO=yo/datos \
@@ -22,10 +22,12 @@ GROUP_PASSWORD=prueba-local-1234 DATA_TOKEN=local DATA_REPO=yo/datos \
 npm run dev          # :8888 serves dist/ (unencrypted app at /sin-cifrar.html), :8899 fake GitHub API, :8897 fake-GitHub stats
 FAKE_LATENCY_MS=300 FAKE_STALE_MS=2500 npm run dev   # simulate slow / stale-cached GitHub
 
-node tests/ui-sync.cjs     # Playwright E2E: two phones (iPhone + Android) syncing; needs build + dev running
+npm run test:ui           # Playwright E2E (ui-sync.cjs + ui-fase1.cjs); needs the build above and a FRESH `npm run dev`
+                          # (the fake GitHub keeps data in memory: restart it between runs). First time: npx playwright install chromium
 ```
 
-- Node >= 20, ESM (`"type": "module"`). Only dev dependency is esbuild. Playwright (and `python3` for `tests/ui-fase1.cjs`, which regenerates `tests/fixtures-stats.json` via `fixtures-stats-gen.py`) are not in package.json; install separately if running UI tests. `ui-fase1.cjs` mentions `DEV_DATA=memoria`, which the current `dev-server.mjs` no longer supports.
+- Node >= 20, ESM (`"type": "module"`). Dev dependencies: esbuild and Playwright. `tests/ui-fase1.cjs` regenerates `tests/fixtures-stats.json` with `fixtures-stats-gen.mjs` (an independent reference ELO implementation; keep it independent of `src/shared/elo.mjs`).
+- On Windows, `npm run dev` leaves the Node child running if only npm is killed; run `node tools/dev-server.mjs` directly when backgrounding it.
 - `npm run build` hard-fails if `GROUP_PASSWORD` < 12 chars, `DATA_TOKEN` is missing, or `DATA_REPO` is not `owner/repo`.
 
 ## Architecture
@@ -37,15 +39,19 @@ node tests/ui-sync.cjs     # Playwright E2E: two phones (iPhone + Android) synci
 4. `public/` is copied to `dist/`; `__VERSION__` in `sw.js` is replaced so caches roll over.
 
 **"Server in the browser"** — `src/server/` is the former Netlify Functions backend, now run on the phone:
-- `src/app.html` (single-file UI: views, ELO engine, stats, animations) calls `PadelBackend.request(method, "/api/...", body)` exactly as it used to call HTTP endpoints. `entry.mjs` routes to `data.mjs` (`/api/data`), `auth.mjs` (`/api/auth/`), `admin.mjs` (`/api/admin/`), building real `Request` objects and serializing all calls through a promise chain.
+- `src/app.html` (single-file UI: views, stats, animations) calls `PadelBackend.request(method, "/api/...", body)` exactly as it used to call HTTP endpoints. `entry.mjs` routes to `data.mjs` (`/api/data`), `auth.mjs` (`/api/auth/`), `admin.mjs` (`/api/admin/`), building real `Request` objects and serializing all calls through a promise chain.
 - Handlers get their store from `globalThis.__PADEL_STORE__` (`lib/kv.mjs` `db()`). In the app it's `githubStore` (`src/browser/github-store.mjs`); in tests it's `memoryStore` (`tools/memory-store.mjs`). Both implement the Netlify-Blobs-like subset: `getWithMetadata`, `get`, `setJSON(key, value, {onlyIfMatch|onlyIfNew}) → {modified}`, `delete`, `list`.
 - All writes go through `mutate()` in `lib/kv.mjs`: read → `fn(current)` returns `{value, result}` → conditional write → retry (up to 8) on `modified: false`. In GitHub, etag = file SHA; a 409/422 on PUT becomes `modified: false`. Never write without a condition.
 - Store keys map to files in the data repo: `estado-v2` → `estado-v2.json`, `usuarios`, `frases`, `auditoria/YYYY-MM`, `copias/…`, `intentos/…`. Every write is a commit there.
-- `lib/state.mjs` is pure logic (no I/O): schema (`SCHEMA = 2`), migrations from v1, backup import/export, validation, and `applyOps(state, ops, actor)` which enforces role permissions (`admin` / `jugador`) and the match policy (`admin` | `propuesta` | `directo`). `POST /api/data` takes `{opId, ops}`; `opId` dedupes retries via `state.recentOps`.
-- `lib/league.mjs`: loads `estado-v2`, migrating non-destructively from legacy `estado` (backed up to `copias/`). `lib/auth.mjs`: device-based identity — each phone holds a random 256-bit secret sent as `x-padel-device`; only its SHA-256 is stored in `usuarios.json`. First user to register becomes admin; new devices need approval.
+- `lib/state.mjs` is pure logic (no I/O): schema (`SCHEMA = 2`), migrations from v1, backup import/export, validation (`validId` rejects `__proto__`/`constructor`/`prototype`), and `applyOps(state, ops, actor)`. **There are no roles**: every active user can do everything (stored legacy `role` fields are ignored). The only rule is the match policy `propuesta` (a match is confirmed by someone other than its creator) vs `directo` (default); a legacy `admin` policy becomes `directo`. `POST /api/data` takes `{opId, ops}`; `opId` dedupes retries via `state.recentOps`.
+- `lib/league.mjs`: loads `estado-v2`, migrating non-destructively from legacy `estado` (backed up to `copias/`). `lib/auth.mjs`: device-based identity — each phone holds a random 256-bit secret sent as `x-padel-device`; only its SHA-256 is stored in `usuarios.json`. Claiming an existing name from a new device needs approval from any active device of the group (auto-approved only if no active device exists at all). `/api/admin/*` is open to every user despite its name.
 - `lib/audit.mjs` appends changes to `auditoria/YYYY-MM`.
+- `src/shared/elo.mjs`: ELO formulas, `computeElo` and `pairing` (pure). Exported in the bundle as `PadelBackend.Elo` and used by `app.html`; tested in `tests/elo.test.mjs`. Change ELO/pairing logic there, not in the HTML.
+- `lib/kv.mjs` `mutate()` retries with exponential backoff and, when exhausted, throws 409 with `{ retry: true }`; the client keeps that op queued (as with offline/5xx) instead of dropping it. Only other 4xx errors discard a queued op.
 
-**Client sync** (`src/app.html`): polls every 5 s (GitHub reads use ETag/304 to save rate limit); unsent changes are queued in `localStorage` (`padel-liga-pendientes`) and retried when back online. `github-store.mjs` also tracks "superseded" SHAs to ignore stale reads GitHub may serve right after a write.
+**Client sync** (`src/app.html`): polls every 15 s, slowing to 60 s / 2 min when `PadelBackend.rateInfo()` (from `x-ratelimit-remaining`) is low; all phones share ONE token's rate limit (GitHub reads use ETag/304 to save it); unsent changes are queued in `localStorage` (`padel-liga-pendientes`) and retried when back online. `github-store.mjs` also tracks "superseded" SHAs to ignore stale reads GitHub may serve right after a write.
+
+**Sheets and the back button**: opening a sheet pushes a history entry (`sheetHist`) so Android's back button / browser back closes it; always close sheets via `sheet = null; renderSheet()` so that entry is popped.
 
 **Security constraints to preserve**: no secrets or group phrases in this public repo; CSP `connect-src` only allows self + the API origin; `sw.js` must never cache GitHub/API requests (it only caches same-origin GETs).
 
