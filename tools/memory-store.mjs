@@ -1,4 +1,4 @@
-// Almacén en memoria compatible con la parte de Netlify Blobs que usa el proyecto (pruebas y servidor local).
+// Almacén en memoria con la misma interfaz que el de GitHub (pruebas y servidor local).
 // Si se indica un archivo, se guarda en disco para no perder los datos al reiniciar.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 

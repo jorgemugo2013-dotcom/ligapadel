@@ -6,6 +6,9 @@ import auth from "../server/auth.mjs";
 import admin from "../server/admin.mjs";
 import { githubStore } from "./github-store.mjs";
 
+// Motor ELO y emparejamiento: la app los usa como PadelBackend.Elo (los mismos que prueban los tests).
+export * as Elo from "../shared/elo.mjs";
+
 const routes = [["/api/data", data], ["/api/auth/", auth], ["/api/admin/", admin]];
 const DEVICE_LS = "padel-liga-dispositivo";
 
@@ -41,3 +44,9 @@ export function request(method, path, body) {
 }
 
 export function forgetDevice() { setDevice(""); }
+
+/** Cupo de peticiones a GitHub que le queda al token ({ remaining, reset }), si se conoce. */
+export function rateInfo() {
+  const s = globalThis.__PADEL_STORE__;
+  return s && typeof s.rate === "function" ? s.rate() : { remaining: null, reset: null };
+}

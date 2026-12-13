@@ -1,0 +1,12 @@
+# Dependabot avisa (con una «pull request») cuando hay versiones nuevas de las acciones de GitHub o de las
+# dependencias de npm, sobre todo si corrigen fallos de seguridad. Revisa y acepta solo lo que entiendas.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly

@@ -3,7 +3,8 @@
     <style name="Tema" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:statusBarColor">#000000</item>
         <item name="android:navigationBarColor">#000000</item>
-        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">@color/fondo_pista</item>
         <item name="android:colorAccent">#4DD184</item>
     </style>
 </resources>

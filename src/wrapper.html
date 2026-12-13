@@ -7,7 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pádel ELO">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#1E9E5A">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Content-Security-Policy" content="__CSP__">
 <meta name="referrer" content="no-referrer">
@@ -16,15 +17,15 @@
 <link rel="icon" href="icon-192.png">
 <title>Pádel ELO</title>
 <style>
-:root{--accent:#1E9E5A;--bg:#F2F2F7;--card:#fff;--text:#111;--muted:#6E6E73;--line:rgba(60,60,67,.18)}
-@media (prefers-color-scheme:dark){:root{--accent:#4DD184;--bg:#000;--card:#1C1C1E;--text:#F2F2F7;--muted:#98989F;--line:rgba(84,84,88,.6)}}
+:root{--accent:#157A45;--on-accent:#fff;--bg:#F2F2F7;--card:#fff;--text:#111;--muted:#636366;--line:rgba(60,60,67,.18);--err:#C62828}
+@media (prefers-color-scheme:dark){:root{--accent:#4DD184;--on-accent:#05210F;--bg:#000;--card:#1C1C1E;--text:#F2F2F7;--muted:#A1A1A8;--line:rgba(84,84,88,.6);--err:#FF6B6B}}
 *{box-sizing:border-box}
-:root{--veil:rgba(242,242,247,.55)}
+:root{--veil:rgba(242,242,247,.72)}
 @media (prefers-color-scheme:dark){:root{--veil:rgba(0,0,0,.6)}}
 body{background:transparent}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--veil),var(--veil)),url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20600%201100%22%20preserveAspectRatio=%22xMidYMid%20slice%22%3E%3Cdefs%3E%3Cpattern%20id=%22turf%22%20width=%228%22%20height=%228%22%20patternUnits=%22userSpaceOnUse%22%3E%3Crect%20width=%228%22%20height=%228%22%20fill=%22none%22/%3E%3Ccircle%20cx=%222%22%20cy=%222%22%20r=%221%22%20fill=%22%23fff%22%20fill-opacity=%22.07%22/%3E%3Ccircle%20cx=%226%22%20cy=%226%22%20r=%221%22%20fill=%22%23000%22%20fill-opacity=%22.06%22/%3E%3C/pattern%3E%3CradialGradient%20id=%22light%22%20cx=%2250%25%22%20cy=%2250%25%22%20r=%2275%25%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%23fff%22%20stop-opacity=%22.14%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23000%22%20stop-opacity=%22.28%22/%3E%3C/radialGradient%3E%3C/defs%3E%3C%21--%20suelo%20exterior%20--%3E%3Crect%20width=%22600%22%20height=%221100%22%20fill=%22%232f7a58%22/%3E%3Crect%20width=%22600%22%20height=%221100%22%20fill=%22url(%23turf)%22/%3E%3C%21--%20pista%20--%3E%3Crect%20x=%2250%22%20y=%2250%22%20width=%22500%22%20height=%221000%22%20fill=%22%232765b3%22/%3E%3Crect%20x=%2250%22%20y=%2250%22%20width=%22500%22%20height=%221000%22%20fill=%22url(%23turf)%22/%3E%3C%21--%20l%C3%ADneas%20--%3E%3Cg%20stroke=%22%23fff%22%20stroke-width=%224%22%20fill=%22none%22%20stroke-linecap=%22square%22%3E%3Crect%20x=%2250%22%20y=%2250%22%20width=%22500%22%20height=%221000%22/%3E%3Cline%20x1=%2250%22%20y1=%22202.5%22%20x2=%22550%22%20y2=%22202.5%22/%3E%3Cline%20x1=%2250%22%20y1=%22897.5%22%20x2=%22550%22%20y2=%22897.5%22/%3E%3Cline%20x1=%22300%22%20y1=%22202.5%22%20x2=%22300%22%20y2=%22897.5%22/%3E%3C/g%3E%3C%21--%20cristales%20y%20estructura%20--%3E%3Crect%20x=%2240%22%20y=%2240%22%20width=%22520%22%20height=%221020%22%20rx=%2210%22%20fill=%22none%22%20stroke=%22%23d6ecff%22%20stroke-opacity=%22.55%22%20stroke-width=%2212%22/%3E%3Crect%20x=%2234%22%20y=%2234%22%20width=%22532%22%20height=%221032%22%20rx=%2212%22%20fill=%22none%22%20stroke=%22%2356626b%22%20stroke-width=%223%22/%3E%3C%21--%20red%20--%3E%3Cline%20x1=%2230%22%20y1=%22560%22%20x2=%22570%22%20y2=%22560%22%20stroke=%22%23000%22%20stroke-opacity=%22.28%22%20stroke-width=%2212%22/%3E%3Cline%20x1=%2230%22%20y1=%22550%22%20x2=%22570%22%20y2=%22550%22%20stroke=%22%23fff%22%20stroke-opacity=%22.55%22%20stroke-width=%2210%22%20stroke-dasharray=%222%203%22/%3E%3Cline%20x1=%2230%22%20y1=%22545%22%20x2=%22570%22%20y2=%22545%22%20stroke=%22%23f4f4f4%22%20stroke-width=%225%22/%3E%3Ccircle%20cx=%2230%22%20cy=%22550%22%20r=%2210%22%20fill=%22%233b444b%22/%3E%3Ccircle%20cx=%22570%22%20cy=%22550%22%20r=%2210%22%20fill=%22%233b444b%22/%3E%3C%21--%20iluminaci%C3%B3n%20--%3E%3Crect%20width=%22600%22%20height=%221100%22%20fill=%22url(%23light)%22/%3E%3C/svg%3E") center/contain no-repeat #2f7a58}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--veil),var(--veil)),#2f7a58}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-.wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
+.wrap{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
 form{width:100%;max-width:360px;text-align:center;background:var(--card);border-radius:22px;padding:28px 22px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
 img{width:96px;height:96px;border-radius:22px;box-shadow:0 6px 20px rgba(0,0,0,.15)}
 h1{font-size:28px;margin:18px 0 4px}
@@ -33,10 +34,11 @@ input[type=password]{width:100%;font:inherit;font-size:17px;padding:14px 16px;bo
 input[type=password]:focus{border-color:var(--accent)}
 label{display:flex;align-items:center;gap:8px;justify-content:center;margin:14px 0;color:var(--muted);font-size:15px}
 label input{width:20px;height:20px;accent-color:var(--accent)}
-button{width:100%;font:inherit;font-weight:600;font-size:17px;padding:14px;border:0;border-radius:12px;background:var(--accent);color:#fff}
+button{width:100%;font:inherit;font-weight:600;font-size:17px;padding:14px;border:0;border-radius:12px;background:var(--accent);color:var(--on-accent)}
+:focus-visible{outline:3px solid #4DA3FF;outline-offset:2px}
 button:disabled{opacity:.6}
 body{background:transparent}
-.err{color:#E5484D;font-size:15px;min-height:22px;margin-top:12px}
+.err{color:var(--err);font-size:15px;min-height:22px;margin-top:12px}
 </style>
 </head>
 <body>
@@ -111,7 +113,6 @@ body{background:transparent}
 })();
 </script>
 <style id="gradas-css">
-body::before{background:linear-gradient(var(--veil),var(--veil)),#2f7a58 !important}
 .pista-c{position:fixed;top:14px;bottom:14px;z-index:-1;pointer-events:none;border:7px solid rgba(214,236,255,.55);outline:2px solid #56626b;border-radius:10px;background:#2765b3;overflow:hidden}
 .pista-c svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pista-c:after{content:"";position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at center,rgba(255,255,255,.12),rgba(0,0,0,.25)),linear-gradient(var(--veil),var(--veil))}
@@ -284,11 +285,24 @@ body::before{background:linear-gradient(var(--veil),var(--veil)),#2f7a58 !import
       }
       var z = { el: el, fans: fans, w: zw, H: H, f: cfg[1], bocadillo: null, fan: null };
       zonas.push(z);
-      // un bocadillo por grada; cambia cada 15 s (la derecha va desfasada 7,5 s)
+    });
+    arrancar();
+  }
+
+  // Un bocadillo por grada; cambia cada 15 s (la derecha va desfasada 7,5 s).
+  // Con la app en segundo plano se paran los temporizadores (no gastan batería) y con «Reducir movimiento» no hay bocadillos.
+  var menosMovimiento = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function parar() { timers.forEach(function (t) { clearTimeout(t); clearInterval(t); }); timers = []; }
+  function arrancar() {
+    parar();
+    if (menosMovimiento || document.hidden) return;
+    zonas.forEach(function (z, zi) {
       var desfase = zi === 0 ? 300 : CAMBIO_MS / 2;
       timers.push(setTimeout(function () { hablar(z); timers.push(setInterval(function () { hablar(z); }, CAMBIO_MS)); }, desfase));
     });
   }
+  function onVisible() { if (document.hidden) parar(); else arrancar(); }
+  document.addEventListener("visibilitychange", onVisible);
 
   function hablar(z) {
     if (z.bocadillo) { var viejo = z.bocadillo; viejo.classList.add("fuera"); setTimeout(function () { viejo.remove(); }, 220); }
@@ -315,7 +329,7 @@ body::before{background:linear-gradient(var(--veil),var(--veil)),#2f7a58 !import
   var rt;
   function onResize() { clearTimeout(rt); rt = setTimeout(build, 200); }
   window.addEventListener("resize", onResize);
-  window.__gradasStop = function () { clearTimeout(rt); window.removeEventListener("resize", onResize); limpiar(); };
+  window.__gradasStop = function () { clearTimeout(rt); window.removeEventListener("resize", onResize); document.removeEventListener("visibilitychange", onVisible); limpiar(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();
 })();
 </script>

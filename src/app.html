@@ -6,7 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pádel ELO">
-<meta name="theme-color" content="#1E9E5A">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta http-equiv="Content-Security-Policy" content="__CSP__">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
@@ -17,14 +18,17 @@
 <title>Pádel ELO</title>
 <style>
 :root{
-  --accent:#1E9E5A; --accent-soft:rgba(30,158,90,.12);
-  --a:#0A84FF; --b:#FF9500; --up:#1E9E5A; --down:#E5484D;
-  --bg:#F2F2F7; --card:#FFFFFF; --text:#111; --muted:#6E6E73; --line:rgba(60,60,67,.14); --fill:rgba(120,120,128,.12);
+  /* Colores revisados para que el texto se lea bien (contraste AA): verde y rojo más oscuros en modo claro */
+  --accent:#157A45; --accent-soft:rgba(21,122,69,.12); --on-accent:#fff; --on-danger:#fff;
+  --a:#0064D1; --b:#B35900; --up:#157A45; --down:#C62828;
+  --bg:#F2F2F7; --card:#FFFFFF; --text:#111; --muted:#636366; --line:rgba(60,60,67,.14); --fill:rgba(120,120,128,.12);
+  --on-bg:#2C2C2E;  /* texto que va directamente sobre el fondo de la pista */
   --gold:#F2BF1A; --silver:#B3B8BF; --bronze:#CC8040;
-  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px); --sl:env(safe-area-inset-left,0px); --sr:env(safe-area-inset-right,0px);
 }
 @media (prefers-color-scheme:dark){
-  :root{--bg:#000;--card:#1C1C1E;--text:#F2F2F7;--muted:#98989F;--line:rgba(84,84,88,.6);--fill:rgba(120,120,128,.24);--accent:#4DD184;--accent-soft:rgba(77,209,132,.16);--up:#4DD184}
+  :root{--bg:#000;--card:#1C1C1E;--text:#F2F2F7;--muted:#A1A1A8;--line:rgba(84,84,88,.6);--fill:rgba(120,120,128,.24);--accent:#4DD184;--accent-soft:rgba(77,209,132,.16);--up:#4DD184;
+    --on-accent:#05210F;--down:#FF6B6B;--on-danger:#2A0606;--a:#4DA3FF;--b:#FFB04D;--on-bg:#C7C7CC}
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
@@ -32,15 +36,15 @@ body{padding-bottom:calc(72px + var(--sb))}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input,select,textarea{font:inherit;color:inherit}
 .num{font-variant-numeric:tabular-nums}
-header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);padding:calc(10px + var(--st)) 16px 8px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);padding:calc(10px + var(--st)) max(16px,var(--sr)) 8px max(16px,var(--sl));display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
 header.top h1{margin:0;font-size:32px;font-weight:800;letter-spacing:-.5px}
-.iconbtn{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;background:var(--fill);color:var(--accent);font-size:22px;font-weight:600}
+.iconbtn{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:var(--fill);color:var(--accent);font-size:22px;font-weight:600}
 .iconbtn[disabled]{opacity:.35}
-main{padding:4px 16px 24px;max-width:720px;margin:0 auto}
+main{padding:4px max(16px,var(--sr)) 24px max(16px,var(--sl));max-width:720px;margin:0 auto}
 .banner{font-size:13px;color:var(--muted);background:var(--card);border-radius:12px;padding:10px 12px;margin:6px 0 12px;display:flex;gap:8px;align-items:flex-start}
 .banner.warn{color:#9a6700;background:rgba(255,193,7,.15)}
-.section-title{font-size:13px;text-transform:uppercase;color:var(--muted);margin:22px 4px 6px;display:flex;justify-content:space-between;align-items:center;letter-spacing:.2px}
-.section-foot{font-size:13px;color:var(--muted);margin:6px 4px 0}
+.section-title{font-size:13px;text-transform:uppercase;color:var(--on-bg);font-weight:600;margin:22px 4px 6px;display:flex;justify-content:space-between;align-items:center;letter-spacing:.2px}
+.section-foot{font-size:13px;color:var(--on-bg);margin:6px 4px 0}
 .card{background:var(--card);border-radius:14px;overflow:hidden}
 .row{display:flex;align-items:center;gap:12px;padding:11px 14px;min-height:48px;position:relative;width:100%;text-align:left}
 .row+.row{border-top:.5px solid var(--line)}
@@ -54,7 +58,7 @@ main{padding:4px 16px 24px;max-width:720px;margin:0 auto}
 .tile .t{font-size:12px;color:var(--muted)}
 .tile .v{font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
 .pos{width:34px;height:34px;border-radius:17px;display:grid;place-items:center;font-weight:700;background:var(--fill);flex:none}
-.pos.m1{background:var(--gold);color:#fff}.pos.m2{background:var(--silver);color:#fff}.pos.m3{background:var(--bronze);color:#fff}
+.pos.m1{background:var(--gold);color:#111}.pos.m2{background:var(--silver);color:#111}.pos.m3{background:var(--bronze);color:#111}
 .elo{text-align:right}
 .elo .e{font-size:20px;font-weight:800}
 .up{color:var(--up)}.down{color:var(--down)}.zero{color:var(--muted)}
@@ -72,17 +76,17 @@ main{padding:4px 16px 24px;max-width:720px;margin:0 auto}
 .team.win{font-weight:700}
 .team.win.A{color:var(--a)}.team.win.B{color:var(--b)}
 .score{font-size:20px;font-weight:800}
-.empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty{text-align:center;padding:60px 20px;color:var(--on-bg)}
 .empty .ico{font-size:46px;margin-bottom:10px}
 .empty h2{color:var(--text);margin:0 0 6px;font-size:21px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 18px;border-radius:12px;font-weight:600;background:var(--accent);color:#fff;width:100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 18px;border-radius:12px;font-weight:600;background:var(--accent);color:var(--on-accent);width:100%;min-height:44px}
 .btn:active{opacity:.8}
 .btn.sec{background:var(--fill);color:var(--accent)}
 .btn.danger{background:rgba(229,72,77,.12);color:var(--down)}
-.btn.danger.solid{background:var(--down);color:#fff}
+.btn.danger.solid{background:var(--down);color:var(--on-danger)}
 .btn[disabled]{opacity:.4}
 .btnrow{display:flex;gap:10px;margin-top:10px}
-.link{color:var(--accent);font-weight:500;text-transform:none;font-size:14px}
+.link{color:var(--accent);font-weight:600;text-transform:none;font-size:14px;display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
 /* toggle */
 .sw{position:relative;width:51px;height:31px;flex:none}
 .sw input{opacity:0;width:0;height:0;position:absolute}
@@ -92,7 +96,7 @@ main{padding:4px 16px 24px;max-width:720px;margin:0 auto}
 .sw input:checked+span:before{transform:translateX(20px)}
 /* stepper */
 .stepper{display:flex;background:var(--fill);border-radius:9px;overflow:hidden;flex:none}
-.stepper button{width:44px;height:32px;font-size:20px;font-weight:500}
+.stepper button{width:44px;height:44px;font-size:22px;font-weight:500}
 .stepper button+button{border-left:.5px solid var(--line)}
 .stepper button[disabled]{opacity:.3}
 /* suggestion */
@@ -112,7 +116,7 @@ main{padding:4px 16px 24px;max-width:720px;margin:0 auto}
 .overlay.anim .sheet{animation:up .25s cubic-bezier(.2,.8,.2,1)}
 .sheet-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:.5px solid var(--line);gap:8px}
 .sheet-h b{font-size:17px;text-align:center;flex:1}
-.sheet-h button{color:var(--accent);min-width:72px;text-align:left}
+.sheet-h button{color:var(--accent);min-width:72px;min-height:44px;text-align:left}
 .sheet-h button.r{text-align:right;font-weight:700}
 .sheet-h button[disabled]{opacity:.35}
 .sheet-b{overflow-y:auto;padding:4px 16px calc(24px + var(--sb));-webkit-overflow-scrolling:touch}
@@ -138,6 +142,13 @@ main{padding:4px 16px 24px;max-width:720px;margin:0 auto}
 .stats span{font-size:11px;color:var(--muted)}
 .chart{padding:10px 8px 6px}
 .chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px;padding:8px 6px 6px}
+.lgd{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 10px;border-radius:999px;background:var(--fill);font-size:14px}
+.lgd i{width:12px;height:12px;border-radius:50%;flex:none}
+.lgd b{font-weight:700;color:var(--muted)}
+.lgd.off{opacity:.45}
+.lgd[aria-pressed="true"]{outline:2px solid var(--accent)}
+.hfsum{font-size:14px;font-weight:600;color:var(--on-bg);margin:10px 4px 0}
 table.ex{width:100%;border-collapse:collapse;font-size:15px}
 table.ex th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:10px 14px 6px}
 table.ex td{padding:8px 14px;border-top:.5px solid var(--line)}
@@ -145,17 +156,19 @@ table.ex th:not(:first-child),table.ex td:not(:first-child){text-align:right}
 .explain{padding:12px 14px;font-size:14px;line-height:1.5}
 .explain p{margin:0 0 8px}.explain p:last-child{margin:0;color:var(--muted)}
 textarea.io{width:100%;min-height:200px;border:0;border-radius:12px;padding:12px;background:var(--card);font:12px/1.4 ui-monospace,Menlo,monospace;resize:vertical}
+textarea.io:not([readonly]){font-size:16px}  /* 16 px o más: el iPhone no hace zoom al escribir */
 .order{display:flex;gap:4px}
-.order button{width:30px;height:30px;border-radius:8px;background:var(--fill);color:var(--accent);font-weight:700}
+.order button{width:40px;height:44px;border-radius:8px;background:var(--fill);color:var(--accent);font-weight:700}
 .order button[disabled]{opacity:.25}
 /* tab bar */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:space-around;padding:6px 4px calc(6px + var(--sb));background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line)}
 nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:500;color:var(--muted);padding:4px 0}
 nav.tabs button svg{width:26px;height:26px}
 nav.tabs button.on{color:var(--accent)}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--sb));background:rgba(30,30,30,.92);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:40;max-width:90%;text-align:center;animation:fade .2s}
-.loading{padding:80px 20px;text-align:center;color:var(--muted)}
-.authwrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:calc(24px + var(--st)) 16px calc(24px + var(--sb))}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--sb));background:rgba(30,30,30,.92);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:40;max-width:90%;text-align:center;animation:fade .2s;display:flex;align-items:center;gap:12px}
+.toast .tbtn{color:#7EE2A8;font-weight:700;min-height:44px;padding:0 6px;font-size:15px}
+.loading{padding:80px 20px;text-align:center;color:var(--on-bg)}
+.authwrap{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:calc(24px + var(--st)) 16px calc(24px + var(--sb))}
 .authcard{width:100%;max-width:380px;background:var(--card);border-radius:22px;padding:26px 20px;box-shadow:0 10px 40px rgba(0,0,0,.25);text-align:center}
 .authcard h1{margin:12px 0 4px;font-size:24px}.authcard .sub{margin-bottom:16px}
 .authlogo{width:72px;height:72px;border-radius:16px}
@@ -184,23 +197,30 @@ nav.tabs button.on{color:var(--accent)}
 .lb .lbf{font-size:12px;color:var(--muted);padding:0 14px 10px}
 .lb .row{min-height:44px;padding:8px 14px}
 .medal{width:22px;height:22px;border-radius:11px;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--fill);flex:none}
-.medal.m1{background:var(--gold);color:#fff}.medal.m2{background:var(--silver);color:#fff}.medal.m3{background:var(--bronze);color:#fff}
+.medal.m1{background:var(--gold);color:#111}.medal.m2{background:var(--silver);color:#111}.medal.m3{background:var(--bronze);color:#111}
 .pairav{display:flex}.pairav .avatar+.avatar{margin-left:-8px;box-shadow:0 0 0 2px var(--card)}
 .last5{display:flex;gap:4px}
 .res{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff}
-.res.V{background:var(--up)}.res.D{background:var(--down)}.res.E{background:var(--silver)}
+.res.V{background:var(--up);color:var(--on-accent)}.res.D{background:var(--down);color:var(--on-danger)}.res.E{background:var(--silver);color:#111}
+/* Foco visible para quien navega con teclado o lector de pantalla */
+:focus-visible{outline:3px solid var(--a);outline-offset:2px;border-radius:6px}
+.field select:focus-visible,.field input:focus-visible,.afield input:focus-visible{outline:3px solid var(--a);outline-offset:1px}
+.sw input:focus-visible+span{box-shadow:0 0 0 3px var(--a)}
+.sheet:focus{outline:none}
+/* Menos movimiento si el móvil lo pide (Accesibilidad → Reducir movimiento) */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 
-:root{--veil:rgba(242,242,247,.55)}
+:root{--veil:rgba(242,242,247,.72)}   /* velo sobre la pista: suficiente para leer los títulos */
 @media (prefers-color-scheme:dark){:root{--veil:rgba(0,0,0,.6)}}
 body{background:transparent}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--veil),var(--veil)),url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20600%201100%22%20preserveAspectRatio=%22xMidYMid%20slice%22%3E%3Cdefs%3E%3Cpattern%20id=%22turf%22%20width=%228%22%20height=%228%22%20patternUnits=%22userSpaceOnUse%22%3E%3Crect%20width=%228%22%20height=%228%22%20fill=%22none%22/%3E%3Ccircle%20cx=%222%22%20cy=%222%22%20r=%221%22%20fill=%22%23fff%22%20fill-opacity=%22.07%22/%3E%3Ccircle%20cx=%226%22%20cy=%226%22%20r=%221%22%20fill=%22%23000%22%20fill-opacity=%22.06%22/%3E%3C/pattern%3E%3CradialGradient%20id=%22light%22%20cx=%2250%25%22%20cy=%2250%25%22%20r=%2275%25%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%23fff%22%20stop-opacity=%22.14%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23000%22%20stop-opacity=%22.28%22/%3E%3C/radialGradient%3E%3C/defs%3E%3C%21--%20suelo%20exterior%20--%3E%3Crect%20width=%22600%22%20height=%221100%22%20fill=%22%232f7a58%22/%3E%3Crect%20width=%22600%22%20height=%221100%22%20fill=%22url(%23turf)%22/%3E%3C%21--%20pista%20--%3E%3Crect%20x=%2250%22%20y=%2250%22%20width=%22500%22%20height=%221000%22%20fill=%22%232765b3%22/%3E%3Crect%20x=%2250%22%20y=%2250%22%20width=%22500%22%20height=%221000%22%20fill=%22url(%23turf)%22/%3E%3C%21--%20l%C3%ADneas%20--%3E%3Cg%20stroke=%22%23fff%22%20stroke-width=%224%22%20fill=%22none%22%20stroke-linecap=%22square%22%3E%3Crect%20x=%2250%22%20y=%2250%22%20width=%22500%22%20height=%221000%22/%3E%3Cline%20x1=%2250%22%20y1=%22202.5%22%20x2=%22550%22%20y2=%22202.5%22/%3E%3Cline%20x1=%2250%22%20y1=%22897.5%22%20x2=%22550%22%20y2=%22897.5%22/%3E%3Cline%20x1=%22300%22%20y1=%22202.5%22%20x2=%22300%22%20y2=%22897.5%22/%3E%3C/g%3E%3C%21--%20cristales%20y%20estructura%20--%3E%3Crect%20x=%2240%22%20y=%2240%22%20width=%22520%22%20height=%221020%22%20rx=%2210%22%20fill=%22none%22%20stroke=%22%23d6ecff%22%20stroke-opacity=%22.55%22%20stroke-width=%2212%22/%3E%3Crect%20x=%2234%22%20y=%2234%22%20width=%22532%22%20height=%221032%22%20rx=%2212%22%20fill=%22none%22%20stroke=%22%2356626b%22%20stroke-width=%223%22/%3E%3C%21--%20red%20--%3E%3Cline%20x1=%2230%22%20y1=%22560%22%20x2=%22570%22%20y2=%22560%22%20stroke=%22%23000%22%20stroke-opacity=%22.28%22%20stroke-width=%2212%22/%3E%3Cline%20x1=%2230%22%20y1=%22550%22%20x2=%22570%22%20y2=%22550%22%20stroke=%22%23fff%22%20stroke-opacity=%22.55%22%20stroke-width=%2210%22%20stroke-dasharray=%222%203%22/%3E%3Cline%20x1=%2230%22%20y1=%22545%22%20x2=%22570%22%20y2=%22545%22%20stroke=%22%23f4f4f4%22%20stroke-width=%225%22/%3E%3Ccircle%20cx=%2230%22%20cy=%22550%22%20r=%2210%22%20fill=%22%233b444b%22/%3E%3Ccircle%20cx=%22570%22%20cy=%22550%22%20r=%2210%22%20fill=%22%233b444b%22/%3E%3C%21--%20iluminaci%C3%B3n%20--%3E%3Crect%20width=%22600%22%20height=%221100%22%20fill=%22url(%23light)%22/%3E%3C/svg%3E") center/contain no-repeat #2f7a58}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--veil),var(--veil)),#2f7a58}
 .section-title,.section-foot{text-shadow:0 0 6px var(--bg)}
 </style>
 </head>
 <body>
 <div id="app"><div class="loading">Cargando…</div></div>
-<nav class="tabs" id="tabs"></nav>
+<nav class="tabs" id="tabs" aria-label="Secciones"></nav>
 <div id="sheet"></div>
 <div id="toast"></div>
 <!--BACKEND-->
@@ -227,13 +247,26 @@ const API = {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const newOpId = () => (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).slice(0, 40);
 
-/* Sincronización: lee cada 5 s y envía los cambios de uno en uno.
+/* Sincronización: lee cada 15 s (más despacio si a GitHub le queda poco cupo) y envía los cambios de uno en uno.
    Cada envío lleva un identificador único: si se repite por un corte de red, el servidor no lo aplica dos veces. */
 // Los cambios pendientes se guardan también en el móvil: si se cierra la app antes de que lleguen a GitHub,
 // se envían al volver a abrirla (el identificador de operación evita aplicarlos dos veces).
 const PENDING_LS = "padel-liga-pendientes";
 const Sync = {
-  queue: [], flushing: false, pollTimer: null, started: false,
+  queue: [], flushing: false, pollTimer: null, started: false, fails: 0,
+  // Cada cuánto se leen los datos. Si al token le quedan pocas peticiones a GitHub, se espera más.
+  pollEvery() {
+    let left = null;
+    try { left = PadelBackend.rateInfo().remaining; } catch (e) {}
+    if (left !== null && left < 200) return 120000;
+    if (left !== null && left < 800) return 60000;
+    return 15000;
+  },
+  schedulePoll() {
+    clearTimeout(this.pollTimer);
+    if (!this.started) return;
+    this.pollTimer = setTimeout(() => { if (!document.hidden) this.poll(); this.schedulePoll(); }, this.pollEvery());
+  },
   persist() {
     try {
       const items = this.queue.concat(this.current ? [this.current] : []).map(i => ({ ops: i.ops, opId: i.opId, user: S.me && S.me.id }));
@@ -249,9 +282,9 @@ const Sync = {
       if (mine.length) { this.queue.push(...mine.map(i => ({ ops: i.ops, opId: i.opId, resolve() {}, reject() {} }))); this.flush(); }
     } catch (e) {}
     this.poll();
-    this.pollTimer = setInterval(() => { if (!document.hidden) this.poll(); }, 5000);
+    this.schedulePoll();
   },
-  stop() { clearInterval(this.pollTimer); this.started = false; this.queue = []; },
+  stop() { clearTimeout(this.pollTimer); clearTimeout(this.retryT); this.started = false; this.queue = []; },
   async poll() {
     if (!this.started || this.flushing || this.queue.length) return;
     try { const d = await API.req("GET", "/api/data"); if (!this.flushing && !this.queue.length) applyServer(d); }
@@ -267,19 +300,19 @@ const Sync = {
       const item = this.queue.shift();
       this.current = item; this.persist(); render();
       try {
-        let res;
-        try { res = await API.req("POST", "/api/data", { opId: item.opId, ops: item.ops }); }
-        catch (e) {
-          if (e.status === 0 || e.status === 409 || e.status >= 500) { await sleep(800); res = await API.req("POST", "/api/data", { opId: item.opId, ops: item.ops }); }
-          else throw e;
-        }
-        this.current = null; this.persist();
+        const res = await API.req("POST", "/api/data", { opId: item.opId, ops: item.ops });
+        this.current = null; this.fails = 0; this.persist();
         applyServer(res); item.resolve(res);
       } catch (e) {
-        if (e.status === 0) {                       // sin conexión: se queda pendiente y se reintenta más tarde
+        // Sin conexión, GitHub caído o choque con otro móvil que guardaba a la vez: el cambio NO se pierde.
+        // Se queda el primero de la cola y se reintenta con esperas cada vez más largas (2 s, 4 s, 8 s… hasta 1 min).
+        // Es seguro repetirlo: el identificador de operación evita que se aplique dos veces.
+        const transient = e.status === 0 || e.status >= 500 || (e.status === 409 && e.body && e.body.retry);
+        if (transient) {
           this.queue.unshift(item); this.current = null; this.persist(); this.flushing = false;
+          this.fails++;
           handleApiError(e, true); render();
-          clearTimeout(this.retryT); this.retryT = setTimeout(() => this.flush(), 15000);
+          clearTimeout(this.retryT); this.retryT = setTimeout(() => this.flush(), Math.min(60000, 1000 * 2 ** this.fails));
           return;
         }
         this.current = null; this.persist();
@@ -293,7 +326,7 @@ const Sync = {
 };
 window.addEventListener("beforeunload", (e) => { if (Sync.queue.length || Sync.current) { e.preventDefault(); e.returnValue = ""; } });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) Sync.poll(); });
-window.addEventListener("online", () => { Sync.flush(); Sync.poll(); });
+window.addEventListener("online", () => { Sync.fails = 0; Sync.flush(); Sync.poll(); });
 
 function applyServer(d) {
   if (!d) return;
@@ -311,19 +344,19 @@ function applyServer(d) {
 }
 function handleApiError(e, quiet) {
   if (e && e.status === 401) { Sync.stop(); S.me = null; sheet = null; renderSheet(); S.auth.firstUser = false; showAuth("name", e.message); return; }
-  if (e && e.status === 0) { if (!S.stale) { S.stale = true; render(); } if (!quiet) toast(e.message); return; }
+  if (e && (e.status === 0 || (e.status === 409 && e.body && e.body.retry))) { if (e.status === 0 && !S.stale) { S.stale = true; render(); } if (!quiet) toast(e.message); return; }
   if (!quiet) toast((e && e.message) || "No se ha podido guardar.");
 }
 
-/* ===== Permisos (el servidor los vuelve a comprobar siempre) ===== */
-const isAdmin = () => !!(S.me && S.me.role === "admin");
+/* ===== Permisos: no hay roles, todos los miembros del grupo pueden hacer lo mismo =====
+   La única regla: con la política «propuesta», un resultado lo confirma alguien distinto de quien lo registró. */
+const isMember = () => !!S.me;
 const myPlayer = () => (S.me && S.me.playerId) || null;
-const policy = () => S.settings.matchPolicy || "propuesta";
-const canCreateMatch = () => isAdmin() || policy() !== "admin";
-const canEditMatch = m => !!m && (isAdmin() || m.createdBy === S.me.id);
-const rivalTeam = m => [m.a1, m.a2].includes(m.createdByPlayer) ? [m.b1, m.b2] : [m.b1, m.b2].includes(m.createdByPlayer) ? [m.a1, m.a2] : [m.a1, m.a2, m.b1, m.b2];
-const canConfirm = m => !!m && m.status === "pending" && (isAdmin() || (!!myPlayer() && rivalTeam(m).includes(myPlayer())));
-const canTogglePlays = p => !!p;           // cualquiera puede organizar quién juega hoy
+const policy = () => S.settings.matchPolicy || "directo";
+const canCreateMatch = () => isMember();
+const canEditMatch = m => !!m && isMember();
+const canConfirm = m => !!m && m.status === "pending" && isMember() && m.createdBy !== S.me.id;
+const canTogglePlays = p => !!p;
 const userName = id => (S.users[id] && S.users[id].name) || "alguien";
 
 /* ===== Acceso: cada dispositivo se identifica con un nombre la primera vez ===== */
@@ -339,7 +372,7 @@ function renderAuth() {
   let inner;
   if (a.step === "pending") {
     inner = `<div class="ico" style="font-size:44px">📱</div><h1>Esperando aprobación</h1>
-      <p class="sub">Este dispositivo quiere entrar como <b>${esc(a.takenName)}</b>. Ábrelo en tu otro móvil y pulsa <b>Aprobar</b>, o pide al administrador que lo apruebe.</p>
+      <p class="sub">Este dispositivo quiere entrar como <b>${esc(a.takenName)}</b>. Ábrelo en tu otro móvil y pulsa <b>Aprobar</b>, o pide a cualquiera del grupo que lo apruebe.</p>
       <div class="spinner"></div><div class="err">${esc(a.msg)}</div>
       <div class="authlinks"><button type="button" class="link" data-act="authCancel">Cancelar y usar otro nombre</button></div>`;
   } else if (a.step === "taken") {
@@ -349,7 +382,7 @@ function renderAuth() {
       <button class="btn sec" type="button" data-act="authOther">No, usaré otro nombre</button></div>`;
   } else {
     inner = `<img src="apple-touch-icon.png" alt="" class="authlogo"><h1>${a.firstUser ? "¡Bienvenido a Pádel ELO!" : "¡Hola!"}</h1>
-      <p class="sub">${a.firstUser ? "Eres la primera persona en entrar: serás el <b>administrador</b>." : "Es la primera vez que entras desde este dispositivo."} ¿Cómo te llamas?</p>
+      <p class="sub">${a.firstUser ? "Eres la primera persona en entrar." : "Es la primera vez que entras desde este dispositivo."} ¿Cómo te llamas?</p>
       <label class="afield"><span>Tu nombre (como te conoce el grupo)</span><input name="name" type="text" maxlength="30" autocomplete="given-name" autocapitalize="words" required value="${esc(a.name || "")}"></label>
       <div class="err" role="alert">${esc(a.msg)}</div>
       <button class="btn" type="submit" ${a.busy ? "disabled" : ""}>${a.busy ? "Un momento…" : "Entrar"}</button>
@@ -409,18 +442,18 @@ function startApp() {
 /* ============ Estado ============ */
 const S = {
   players: {}, matches: {},
-  settings: { k: 32, bonus: 0.25, balanced: true },
-  mode: "loading",       // loading | cloud | local
+  settings: { k: 32, bonus: 0.25, balanced: true, matchPolicy: "directo" },
+  mode: "loading",       // loading | cloud
   stale: false,
   tab: "ranking",
-  me: null,              // usuario de este dispositivo { id, displayName, role, playerId }
+  me: null,              // usuario de este dispositivo { id, displayName, playerId }
   users: {},             // directorio público de usuarios { id: { name, playerId } }
   deviceRequests: [],    // dispositivos nuevos que puedo aprobar
   auth: { step: "name", msg: "", busy: false, firstUser: false },
-  ui: { confirmDeleteAll: false, period: "all" }
+  ui: { confirmDeleteAll: false, period: "all", chartFocus: null, hfOpen: false,
+        hf: { player: "", partner: "", rival: "", from: "", to: "", state: "all" } }
 };
 let sheet = null;        // {type, ...}
-const LS_KEY = "padel-elo-v1";
 const TABS = [
   ["ranking","Ranking",'<path d="M7 4h10v3a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v1a3 3 0 0 1-3 3M7 5H4v1a3 3 0 0 0 3 3M12 12v4M8 20h8M9 16h6v4H9z"/>'],
   ["partidos","Partidos",'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>'],
@@ -446,10 +479,12 @@ const fmtShort = s => parseDay(s).toLocaleDateString("es-ES", { day: "numeric", 
 const fmtLong = s => { const t = parseDay(s).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); return t.charAt(0).toUpperCase() + t.slice(1); };
 const num = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
 
-function toast(msg) {
+// action (opcional): { label, act, id } → botón dentro del aviso (p. ej. «Deshacer»); entonces dura 10 s.
+function toast(msg, action) {
   const el = document.getElementById("toast");
-  el.innerHTML = '<div class="toast">' + esc(msg) + "</div>";
-  clearTimeout(toast.t); toast.t = setTimeout(() => el.innerHTML = "", 2600);
+  el.innerHTML = '<div class="toast" role="status">' + esc(msg) +
+    (action ? ` <button class="tbtn" data-act="${esc(action.act)}" data-id="${esc(action.id || "")}">${esc(action.label)}</button>` : "") + "</div>";
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.innerHTML = "", action ? 10000 : 2600);
 }
 
 /* Datos saneados (los datos compartidos no son de confianza) */
@@ -462,84 +497,30 @@ function cleanMatch(id, d) {
   const str = v => (v == null ? null : String(v));
   return { id, date, createdAt: num(d.createdAt, 0), a1: String(d.a1 ?? ""), a2: String(d.a2 ?? ""),
            b1: String(d.b1 ?? ""), b2: String(d.b2 ?? ""),
-           setsA: Math.max(0, Math.min(9, Math.round(num(d.setsA, 0)))), setsB: Math.max(0, Math.min(9, Math.round(num(d.setsB, 0)))),
+           setsA: Math.max(0, Math.min(7, Math.round(num(d.setsA, 0)))), setsB: Math.max(0, Math.min(7, Math.round(num(d.setsB, 0)))),
            status: d.status === "pending" ? "pending" : "confirmed", createdBy: str(d.createdBy), createdByPlayer: str(d.createdByPlayer),
            updatedBy: str(d.updatedBy), updatedAt: d.updatedAt || null, confirmedBy: str(d.confirmedBy), confirmedAt: d.confirmedAt || null, season: str(d.season) };
 }
 function cleanSettings(d) {
   return { k: Math.max(1, Math.min(100, num(d.k, 32))), bonus: Math.max(0, Math.min(1, num(d.bonus, 0.25))), balanced: d.balanced !== false,
-           matchPolicy: ["admin", "propuesta", "directo"].includes(d.matchPolicy) ? d.matchPolicy : "propuesta" };
+           matchPolicy: ["propuesta", "directo"].includes(d.matchPolicy) ? d.matchPolicy : "directo" };
 }
 const bodyOf = o => { const { id, ...rest } = o; return rest; };
 
-/* ============ Motor ELO (igual que el Excel) ============ */
-const expected = (own, rival) => 1 / (1 + Math.pow(10, (rival - own) / 400));
-const multiplier = (sa, sb, bonus) => 1 + bonus * (Math.max(Math.abs(sa - sb), 1) - 1);
-const scoreA = (sa, sb) => sa > sb ? 1 : sa < sb ? 0 : 0.5;
+/* ============ Motor ELO (igual que el Excel) ============
+   El cálculo está en src/shared/elo.mjs (PadelBackend.Elo), con sus tests. Aquí solo se le pasan los datos. */
+const Elo = PadelBackend.Elo;
+const { expected, multiplier, scoreA } = Elo;
 
-function sortedPlayers() {
-  return Object.values(S.players).sort((a, b) => a.sortIndex - b.sortIndex || a.createdAt - b.createdAt || a.name.localeCompare(b.name));
-}
+function sortedPlayers() { return Elo.sortPlayers(Object.values(S.players)); }
 function compute() {
-  const { k, bonus } = S.settings;
   const players = sortedPlayers();
-  const stats = {};
-  players.forEach((p, i) => stats[p.id] = { elo: p.initialElo, initial: p.initialElo, played: 0, wins: 0, losses: 0, draws: 0, history: [{ n: 0, elo: p.initialElo }], list: i });
-  const ms = Object.values(S.matches).filter(m => m.status !== "pending").sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.createdAt - b.createdAt);
-  const results = []; const byId = {};
-  let n = 0;
-  for (const m of ms) {
-    const ids = [m.a1, m.a2, m.b1, m.b2];
-    if (new Set(ids).size !== 4 || !ids.every(id => stats[id])) continue;
-    n++;
-    const pre = {}; ids.forEach(id => pre[id] = stats[id].elo);
-    const eA = (pre[m.a1] + pre[m.a2]) / 2, eB = (pre[m.b1] + pre[m.b2]) / 2;
-    const prob = expected(eA, eB), mult = multiplier(m.setsA, m.setsB, bonus);
-    const sA = scoreA(m.setsA, m.setsB);
-    const dA = k * mult * (sA - prob);
-    const outcome = sA === 1 ? "A" : sA === 0 ? "B" : "E";
-    const r = { m, n, pre, eA, eB, prob, mult, dA, outcome };
-    results.push(r); byId[m.id] = r;
-    const apply = (id, d, isA) => {
-      const s = stats[id]; s.elo += d; s.played++;
-      if (outcome === "E") s.draws++; else if ((outcome === "A") === isA) s.wins++; else s.losses++;
-      s.history.push({ n, elo: s.elo });
-    };
-    apply(m.a1, dA, true); apply(m.a2, dA, true); apply(m.b1, -dA, false); apply(m.b2, -dA, false);
-  }
-  const ranked = players.slice().sort((a, b) => (stats[b.id].elo - stats[a.id].elo) || (stats[a.id].list - stats[b.id].list));
-  const pending = Object.values(S.matches).filter(m => m.status === "pending").sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : b.createdAt - a.createdAt));
-  return { players, stats, results, byId, ranked, pending };
+  return { players, ...Elo.computeElo({ players, matches: Object.values(S.matches), settings: S.settings }) };
 }
 
 /* ============ Emparejar ============ */
 function pairing(C) {
-  const today = todayStr();
-  const todayCount = {}, last = {};
-  for (const r of C.results) {
-    for (const id of [r.m.a1, r.m.a2, r.m.b1, r.m.b2]) {
-      last[id] = r.n;
-      if (r.m.date === today) todayCount[id] = (todayCount[id] || 0) + 1;
-    }
-  }
-  const listIdx = {}; C.players.forEach((p, i) => listIdx[p.id] = i);
-  const avail = C.players.filter(p => p.playsToday);
-  if (avail.length < 4) return { todayCount, sugg: null };
-  const prio = avail.slice().sort((a, b) => ((todayCount[a.id] || 0) - (todayCount[b.id] || 0)) || ((last[a.id] || 0) - (last[b.id] || 0)) || (listIdx[a.id] - listIdx[b.id]));
-  const playing = prio.slice(0, 4);
-  const pset = new Set(playing.map(p => p.id));
-  const resting = avail.filter(p => !pset.has(p.id));
-  const elo = p => C.stats[p.id].elo;
-  let A, B;
-  if (S.settings.balanced) {
-    const s = playing.slice().sort((a, b) => (elo(b) - elo(a)) || (listIdx[a.id] - listIdx[b.id]));
-    A = [s[0], s[3]]; B = [s[1], s[2]];
-  } else {
-    const s = playing.slice().sort((a, b) => listIdx[a.id] - listIdx[b.id]);
-    A = [s[0], s[1]]; B = [s[2], s[3]];
-  }
-  const eA = (elo(A[0]) + elo(A[1])) / 2, eB = (elo(B[0]) + elo(B[1])) / 2;
-  return { todayCount, sugg: { A, B, resting, eA, eB, prob: expected(eA, eB), playing: pset } };
+  return Elo.pairing({ players: C.players, stats: C.stats, results: C.results, pending: C.pending, balanced: S.settings.balanced, today: todayStr() });
 }
 
 /* ============ Guardado: cada cambio se envía al servidor, que comprueba los permisos ============ */
@@ -572,7 +553,7 @@ function render() {
   if (!S.me) { renderAuth(); return; }
   const on = TAB_OF[S.tab] || S.tab;
   document.getElementById("tabs").innerHTML = TABS.map(([id, label, icon]) =>
-    `<button data-act="tab" data-id="${id}" class="${on === id ? "on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>${label}</button>`).join("");
+    `<button data-act="tab" data-id="${id}" class="${on === id ? "on" : ""}"${on === id ? ' aria-current="page"' : ""}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>${label}</button>`).join("");
   const C = compute();
   const app = document.getElementById("app");
   app.innerHTML = (VIEWS[S.tab] || vRanking)(C);
@@ -588,7 +569,7 @@ function staleBanner() {
   (S.deviceRequests || []).forEach(r => {
     const mine = S.me && r.userId === S.me.id;
     h += `<div class="banner devreq"><div class="grow">📱 <b>${mine ? "Un dispositivo nuevo quiere entrar como tú" : esc(r.name) + " quiere entrar desde un dispositivo nuevo"}</b><div class="sub">${esc(r.ua)} · ${new Date(r.createdAt).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}${mine ? " · Si no eres tú, recházalo." : ""}</div></div>
-      <div class="btnrow" style="margin:0;flex:none"><button class="btn sec" data-act="devReject" data-id="${r.id}">Rechazar</button><button class="btn" data-act="devApprove" data-id="${r.id}">Aprobar</button></div></div>`;
+      <div class="btnrow" style="margin:0;flex:none"><button class="btn sec" data-act="devReject" data-id="${esc(r.id)}">Rechazar</button><button class="btn" data-act="devApprove" data-id="${esc(r.id)}">Aprobar</button></div></div>`;
   });
   return h;
 }
@@ -609,7 +590,7 @@ function vRanking(C) {
   C.ranked.forEach((p, i) => {
     const s = C.stats[p.id];
     let sub = `${s.played} PJ · ${s.wins}V ${s.losses}D` + (s.draws ? ` ${s.draws}E` : "") + (s.played ? ` · ${pct(s.wins / s.played)}` : "");
-    h += `<button class="row tap" data-act="detail" data-id="${p.id}">
+    h += `<button class="row tap" data-act="detail" data-id="${esc(p.id)}">
       <div class="pos num ${i < 3 ? "m" + (i + 1) : ""}">${i + 1}</div>
       <div class="grow"><div class="name">${esc(p.name)}</div><div class="sub num">${sub}</div></div>
       <div class="elo num"><div class="e">${eloText(s.elo)}</div><div class="sub ${deltaCls(s.elo - s.initial)}" style="font-weight:600">${deltaText(s.elo - s.initial)}</div></div>
@@ -619,6 +600,20 @@ function vRanking(C) {
 }
 
 /* ---- Partidos ---- */
+// Último partido que registré yo en las últimas 24 h (lo que se puede deshacer con un toque)
+function myLastMatch() {
+  if (!S.me) return null;
+  const since = Date.now() - 24 * 3600e3;
+  return Object.values(S.matches).filter(m => m.createdBy === S.me.id && m.createdAt >= since).sort((a, b) => b.createdAt - a.createdAt)[0] || null;
+}
+function undoCard(names) {
+  const m = myLastMatch();
+  if (!m) return "";
+  const t = `${esc(names[m.a1] || "?")} y ${esc(names[m.a2] || "?")} ${m.setsA}-${m.setsB} ${esc(names[m.b1] || "?")} y ${esc(names[m.b2] || "?")}`;
+  if (S.ui.confirmUndo) return `<div class="card" style="padding:14px;margin-top:6px"><b>¿Deshacer tu último partido?</b><div class="sub" style="margin-top:4px">${t} (${fmtShort(m.date)}). Se borrará y el ELO de todos se recalculará.</div>
+    <div class="btnrow"><button class="btn sec" data-act="undoCancel">Cancelar</button><button class="btn danger solid" data-act="undoLast">Deshacer</button></div></div>`;
+  return `<div class="btnrow" style="margin-top:6px"><button class="btn sec" data-act="undoAsk">↶ Deshacer mi último partido</button></div><div class="section-foot">${t}</div>`;
+}
 function matchRow(r, names, highlight) {
   const m = r.m;
   let badge;
@@ -627,7 +622,7 @@ function matchRow(r, names, highlight) {
     badge = `<span class="badge num ${deltaCls(d)}">${deltaText(d)}</span>`;
   } else badge = `<span class="badge num">±${nf1.format(Math.abs(r.dA))}</span>`;
   const team = (ids, side) => `<div class="team ${side === "B" ? "r" : ""} ${r.outcome === side ? "win " + side : ""}">${ids.map(id => `<div${id === highlight ? ` style="color:var(--${side.toLowerCase()});font-weight:700"` : ""}>${esc(names[id] || "?")}</div>`).join("")}</div>`;
-  return `<button class="match" data-act="editMatch" data-id="${m.id}">
+  return `<button class="match" data-act="editMatch" data-id="${esc(m.id)}">
     <div class="mhead"><span class="num" style="font-weight:600">#${r.n}</span><span>${fmtShort(m.date)}</span><span class="grow"></span>${badge}</div>
     <div class="mbody">${team([m.a1, m.a2], "A")}<div class="score num">${m.setsA} – ${m.setsB}</div>${team([m.b1, m.b2], "B")}</div>
   </button>`;
@@ -635,40 +630,100 @@ function matchRow(r, names, highlight) {
 function pendingRow(m, names) {
   const w = m.setsA > m.setsB ? "A" : m.setsB > m.setsA ? "B" : "E";
   const team = (ids, side) => `<div class="team ${side === "B" ? "r" : ""} ${w === side ? "win " + side : ""}">${ids.map(id => `<div>${esc(names[id] || "?")}</div>`).join("")}</div>`;
-  return `<div class="match pend"><button class="pendbody" data-act="editMatch" data-id="${m.id}">
+  return `<div class="match pend"><button class="pendbody" data-act="editMatch" data-id="${esc(m.id)}">
     <div class="mhead"><span class="badge warn">Pendiente</span><span>${fmtShort(m.date)} · lo registró ${esc(userName(m.createdBy))}</span></div>
     <div class="mbody">${team([m.a1, m.a2], "A")}<div class="score num">${m.setsA} – ${m.setsB}</div>${team([m.b1, m.b2], "B")}</div></button>
-    ${canConfirm(m) ? `<div class="btnrow" style="margin-top:8px"><button class="btn" data-act="confirmMatch" data-id="${m.id}">✓ Confirmar resultado</button></div>`
-      : `<div class="sub" style="margin-top:6px">Esperando confirmación de la pareja rival o del administrador.</div>`}
+    ${canConfirm(m) ? `<div class="btnrow" style="margin-top:8px"><button class="btn" data-act="confirmMatch" data-id="${esc(m.id)}">✓ Confirmar resultado</button></div>`
+      : `<div class="sub" style="margin-top:6px">Esperando a que lo confirme otra persona del grupo.</div>`}
   </div>`;
+}
+/* Filtros del historial: solo deciden qué partidos se ven; el ELO se sigue calculando con todos. No se guarda nada. */
+const hfActive = () => { const f = S.ui.hf; return [f.player, f.from, f.to, f.state !== "all" ? f.state : ""].filter(Boolean).length + (f.player ? [f.partner, f.rival].filter(Boolean).length : 0); };
+function matchFilter(m) {
+  const f = S.ui.hf;
+  if (f.from && m.date < f.from) return false;
+  if (f.to && m.date > f.to) return false;
+  if (f.player) {
+    const inA = m.a1 === f.player || m.a2 === f.player, inB = m.b1 === f.player || m.b2 === f.player;
+    if (!inA && !inB) return false;
+    const mine = inA ? [m.a1, m.a2] : [m.b1, m.b2], other = inA ? [m.b1, m.b2] : [m.a1, m.a2];
+    if (f.partner && !mine.includes(f.partner)) return false;
+    if (f.rival && !other.includes(f.rival)) return false;
+  }
+  return true;
+}
+function filterBar(C) {
+  const f = S.ui.hf, n = hfActive(), open = S.ui.hfOpen;
+  const opts = (sel, list, none) => `<option value="">${none}</option>` + list.map(p => `<option value="${esc(p.id)}" ${sel === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("");
+  let h = `<div class="card" style="margin-top:6px"><button class="row tap" data-act="hfToggle" aria-expanded="${open}"><span class="mico" aria-hidden="true">🔎</span>
+    <div class="grow"><div>Filtrar partidos</div><div class="sub">${n ? n + (n === 1 ? " filtro activo" : " filtros activos") : "Por jugador, compañero, rival, fechas o estado"}</div></div><span class="chev" aria-hidden="true">${open ? "⌄" : "›"}</span></button>`;
+  if (open) {
+    const others = C.players.filter(p => p.id !== f.player);
+    h += `<label class="field"><span>Jugador</span><select data-input="hf" data-k="player">${opts(f.player, C.players, "Todos")}</select></label>`;
+    if (f.player) h += `<label class="field"><span>Con (compañero)</span><select data-input="hf" data-k="partner">${opts(f.partner, others, "Cualquiera")}</select></label>
+      <label class="field"><span>Contra (rival)</span><select data-input="hf" data-k="rival">${opts(f.rival, others, "Cualquiera")}</select></label>`;
+    h += `<label class="field"><span>Desde</span><input type="date" data-input="hf" data-k="from" value="${esc(f.from)}" max="${todayStr()}"></label>
+      <label class="field"><span>Hasta</span><input type="date" data-input="hf" data-k="to" value="${esc(f.to)}" max="${todayStr()}"></label>
+      <label class="field"><span>Estado</span><select data-input="hf" data-k="state">${[["all", "Todos"], ["confirmed", "Confirmados"], ["pending", "Pendientes"]].map(([k, l]) => `<option value="${k}" ${f.state === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>`;
+    if (n) h += `<div class="field"><span></span><button class="link" data-act="hfClear">Quitar filtros</button></div>`;
+  }
+  return h + `</div>`;
+}
+// Resumen de lo filtrado; con un jugador elegido, su balance en esos partidos: «8 partidos · 5V 3D · +23 ELO»
+function filterSummary(res, pend) {
+  const f = S.ui.hf;
+  let t = `${res.length} ${res.length === 1 ? "partido" : "partidos"}${pend.length ? ` y ${pend.length} pendiente${pend.length === 1 ? "" : "s"}` : ""}`;
+  if (f.player && res.length) {
+    let w = 0, l = 0, d = 0, elo = 0;
+    res.forEach(r => { const s = sideOf(r, f.player); const x = resOf(r, s); elo += s.delta; if (x === "V") w++; else if (x === "D") l++; else d++; });
+    t += ` · ${w}V ${l}D${d ? " " + d + "E" : ""} · ${deltaText(elo)} ELO`;
+  }
+  return `<div class="hfsum num" role="status">${esc(t)}</div>`;
 }
 function vPartidos(C) {
   const can = C.players.length >= 4 && canCreateMatch();
   let h = header("Partidos", can ? `<button class="iconbtn" data-act="newMatch" aria-label="Nuevo partido">+</button>` : "") + "<main>" + staleBanner();
   const names = namesOf(C);
-  if (C.pending.length) {
-    h += `<div class="section-title">Pendientes de confirmar (${C.pending.length})</div><div class="card">` + C.pending.map(m => pendingRow(m, names)).join("") + `</div>
+  h += undoCard(names);
+  const filtering = hfActive() > 0;
+  const state = S.ui.hf.state;
+  const pend = state === "confirmed" ? [] : C.pending.filter(matchFilter);
+  const res = state === "pending" ? [] : C.results.filter(r => matchFilter(r.m));
+  if (C.results.length || C.pending.length) h += filterBar(C);
+  if (filtering) {
+    h += filterSummary(res, pend);
+    if (!res.length && !pend.length) return h + emptyState("🔎", "Ningún partido con estos filtros", "Prueba a quitar alguno.", `<button class="btn sec" data-act="hfClear">Quitar filtros</button>`) + "</main>";
+  }
+  if (pend.length) {
+    h += `<div class="section-title">Pendientes de confirmar (${pend.length})</div><div class="card">` + pend.map(m => pendingRow(m, names)).join("") + `</div>
       <div class="section-foot">No cuentan para el ranking hasta que se confirman.</div>`;
+  }
+  if (filtering) {
+    const groups = {};
+    res.forEach(r => (groups[r.m.date] = groups[r.m.date] || []).push(r));
+    Object.keys(groups).sort().reverse().forEach(day => {
+      h += `<div class="section-title">${fmtLong(day)}</div><div class="card">` + groups[day].slice().reverse().map(r => matchRow(r, names, S.ui.hf.player || undefined)).join("") + "</div>";
+    });
+    return h + "</main>";
   }
   if (!C.results.length) {
     const txt = C.pending.length ? "Todavía no hay partidos confirmados." : C.players.length < 4 ? "Necesitas al menos 4 jugadores para registrar un partido."
       : can ? "Pulsa + para registrar el primer partido, o usa la pestaña Emparejar." : "Cuando se registre un partido aparecerá aquí.";
     return h + emptyState(C.pending.length ? "⏳" : "🎾", C.pending.length ? "Nada en el ranking todavía" : "Sin partidos", txt,
-      can && !C.pending.length ? `<button class="btn" data-act="newMatch">Registrar partido</button>` : (C.players.length < 4 && isAdmin() ? `<button class="btn" data-act="tab" data-id="jugadores">Añadir jugadores</button>` : "")) + "</main>";
+      can && !C.pending.length ? `<button class="btn" data-act="newMatch">Registrar partido</button>` : (C.players.length < 4 ? `<button class="btn" data-act="tab" data-id="jugadores">Añadir jugadores</button>` : "")) + "</main>";
   }
   const groups = {};
   C.results.forEach(r => (groups[r.m.date] = groups[r.m.date] || []).push(r));
   Object.keys(groups).sort().reverse().forEach(day => {
     h += `<div class="section-title">${fmtLong(day)}</div><div class="card">` + groups[day].slice().reverse().map(r => matchRow(r, names)).join("") + "</div>";
   });
-  const foot = isAdmin() ? "Toca un partido para corregirlo o borrarlo. El ELO se recalcula siempre desde el principio." : "Toca un partido para ver el detalle. Puedes corregir o borrar los que has registrado tú.";
-  return h + `<div class="section-foot">${foot}</div></main>`;
+  return h + `<div class="section-foot">Toca un partido para corregirlo o borrarlo. El ELO se recalcula siempre desde el principio.</div></main>`;
 }
 
 /* ---- Emparejar ---- */
 function vEmparejar(C) {
   let h = header("Emparejar") + "<main>" + staleBanner();
-  if (!C.players.length) return h + emptyState("🔀", "Sin jugadores", "Cuando haya jugadores, la app propondrá parejas.", isAdmin() ? `<button class="btn" data-act="tab" data-id="jugadores">Ir a Jugadores</button>` : "") + "</main>";
+  if (!C.players.length) return h + emptyState("🔀", "Sin jugadores", "Cuando haya jugadores, la app propondrá parejas.", `<button class="btn" data-act="tab" data-id="jugadores">Ir a Jugadores</button>`) + "</main>";
   const { todayCount, sugg } = pairing(C);
   h += `<div class="section-title">Próximo partido</div><div class="card">`;
   if (sugg) {
@@ -681,38 +736,38 @@ function vEmparejar(C) {
       <div class="bar"><i style="width:${(sugg.prob * 100).toFixed(1)}%"></i></div>
       <div class="barlab num"><span style="color:var(--a)">${pct(sugg.prob)}</span><span class="sub">Diferencia ELO: ${eloText(Math.abs(sugg.eA - sugg.eB))}</span><span style="color:var(--b)">${pct(1 - sugg.prob)}</span></div>
       ${sugg.resting.length ? `<div class="rest">☕ Descansan: ${sugg.resting.map(p => esc(p.name)).join(", ")}</div>` : ""}
-      ${canReg ? `<div style="margin-top:14px"><button class="btn" data-act="registerSugg" data-ids="${ids.join(",")}">✎ Registrar este partido</button></div>` : ""}</div>`;
+      ${canReg ? `<div style="margin-top:14px"><button class="btn" data-act="registerSugg" data-ids="${esc(ids.join(","))}">✎ Registrar este partido</button></div>` : ""}</div>`;
   } else {
     h += `<div class="row sub">ℹ️ Hacen falta al menos 4 jugadores marcados en «¿Quién juega hoy?» para ver la sugerencia.</div>`;
   }
   h += `</div>`;
-  h += `<div class="card" style="margin-top:16px"><label class="row"><div class="grow">Emparejar equilibrado${isAdmin() ? "" : '<div class="sub">Lo cambia el administrador</div>'}</div>
-    <span class="sw"><input type="checkbox" data-input="balanced" ${S.settings.balanced ? "checked" : ""} ${isAdmin() ? "" : "disabled"}><span></span></span></label></div>
+  h += `<div class="card" style="margin-top:16px"><label class="row"><div class="grow">Emparejar equilibrado</div>
+    <span class="sw"><input type="checkbox" data-input="balanced" ${S.settings.balanced ? "checked" : ""}><span></span></span></label></div>
     <div class="section-foot">${S.settings.balanced ? "El que más ELO tiene juega con el que menos (1.º + 4.º contra 2.º + 3.º): la combinación más igualada posible." : "Las parejas se forman en el orden de la lista de jugadores."}</div>`;
   h += `<div class="section-title"><span>¿Quién juega hoy?</span><span><button class="link" data-act="allPlay" data-v="1">Todos</button> · <button class="link" data-act="allPlay" data-v="0">Ninguno</button></span></div><div class="card">`;
   C.players.forEach(p => {
     const tc = todayCount[p.id] || 0;
     const st = !p.playsToday ? "" : (sugg && sugg.playing.has(p.id) ? `<span class="badge play">Juega</span>` : (sugg ? `<span class="badge">Descansa</span>` : ""));
     h += `<label class="row"><div class="grow"><div>${esc(p.name)}${p.id === myPlayer() ? ' <span class="badge">Tú</span>' : ""}</div><div class="sub num">ELO ${eloText(C.stats[p.id].elo)} · ${tc} ${tc === 1 ? "partido" : "partidos"} hoy</div></div>${st}
-      <span class="sw"><input type="checkbox" data-input="plays" data-id="${p.id}" ${p.playsToday ? "checked" : ""} ${canTogglePlays(p) ? "" : "disabled"}><span></span></span></label>`;
+      <span class="sw"><input type="checkbox" data-input="plays" data-id="${esc(p.id)}" ${p.playsToday ? "checked" : ""} ${canTogglePlays(p) ? "" : "disabled"}><span></span></span></label>`;
   });
   return h + `</div><div class="section-foot">Juegan los 4 marcados que menos partidos llevan hoy; si empatan, los que más tiempo llevan sin jugar.</div></main>`;
 }
 
 /* ---- Jugadores ---- */
 function vJugadores(C) {
-  const adm = isAdmin();
+  const adm = isMember();
   let h = header("Jugadores", adm ? `<button class="iconbtn" data-act="newPlayer" aria-label="Nuevo jugador">+</button>` : "") + "<main>" + staleBanner();
   if (!C.players.length) {
-    return h + emptyState("👥", "Sin jugadores", adm ? "Añade a la gente con la que juegas. Todos empiezan con 1000 de ELO, pero puedes cambiarlo." : "El administrador todavía no ha añadido jugadores.",
+    return h + emptyState("👥", "Sin jugadores", "Añade a la gente con la que juegas. Todos empiezan con 1000 de ELO, pero puedes cambiarlo.",
       adm ? `<button class="btn" data-act="newPlayer">Añadir jugador</button><button class="btn sec" data-act="sample">Cargar jugadores de ejemplo</button>` : "") + "</main>";
   }
   h += `<div class="section-title">${C.players.length} jugadores</div><div class="card">`;
   C.players.forEach((p, i) => {
     const linked = Object.values(S.users).some(u => u.playerId === p.id);
-    const order = adm ? `<div class="order"><button data-act="move" data-id="${p.id}" data-d="-1" ${i === 0 ? "disabled" : ""} aria-label="Subir">↑</button><button data-act="move" data-id="${p.id}" data-d="1" ${i === C.players.length - 1 ? "disabled" : ""} aria-label="Bajar">↓</button></div>` : "";
+    const order = adm ? `<div class="order"><button data-act="move" data-id="${esc(p.id)}" data-d="-1" ${i === 0 ? "disabled" : ""} aria-label="Subir">↑</button><button data-act="move" data-id="${esc(p.id)}" data-d="1" ${i === C.players.length - 1 ? "disabled" : ""} aria-label="Bajar">↓</button></div>` : "";
     h += `<div class="row">${order}${avatar(p, 34)}
-      <button class="grow" style="text-align:left;display:flex;align-items:center;gap:8px" data-act="${adm ? "editPlayer" : "detail"}" data-id="${p.id}">
+      <button class="grow" style="text-align:left;display:flex;align-items:center;gap:8px" data-act="${adm ? "editPlayer" : "detail"}" data-id="${esc(p.id)}">
         <span class="grow"><span class="name" style="display:block">${esc(p.name)}${p.id === myPlayer() ? ' <span class="badge">Tú</span>' : ""}</span><span class="sub num">ELO inicial ${eloText(p.initialElo)}${adm && !linked ? " · sin usuario" : ""}</span></span><span class="chev">›</span></button></div>`;
   });
   return h + `</div><div class="section-foot">${adm ? "El orden de la lista se usa para desempates y para el emparejamiento no equilibrado. Cada amigo aparece aquí solo la primera vez que entra con su nombre." : "Toca un jugador para ver su ficha."}</div></main>`;
@@ -720,26 +775,25 @@ function vJugadores(C) {
 
 /* ---- Ajustes ---- */
 const POLICY_TXT = {
-  admin: ["Solo el administrador", "Solo el administrador registra resultados."],
-  propuesta: ["Propuesta y confirmación", "Los jugadores registran sus partidos, pero no cuentan hasta que los confirma alguien de la pareja rival o el administrador."],
-  directo: ["Directo", "Los jugadores registran sus partidos y cuentan al momento."]
+  directo: ["Directo", "Los partidos cuentan en cuanto se registran."],
+  propuesta: ["Propuesta y confirmación", "Los partidos no cuentan hasta que los confirma otra persona del grupo (no quien los registró)."]
 };
 function vAjustes(C) {
-  const { k, bonus } = S.settings, adm = isAdmin();
+  const { k, bonus } = S.settings, adm = isMember();
   let h = header("Ajustes") + "<main>" + staleBanner();
   const me = S.me, pl = myPlayer() && S.players[myPlayer()];
   h += `<div class="section-title">Mi cuenta</div><div class="card">
     <div class="row">${pl ? avatar(pl, 40) : `<div class="avatar" style="width:40px;height:40px;background:var(--fill)">👤</div>`}<div class="grow"><div class="name">${esc(me.displayName)}</div>
-    <div class="sub">${me.role === "admin" ? "Administrador" : "Jugador"}${pl ? " · ficha: " + esc(pl.name) : " · sin ficha de jugador"} · este dispositivo está recordado</div></div></div></div>`;
+    <div class="sub">${pl ? "Ficha: " + esc(pl.name) : "Sin ficha de jugador"} · este dispositivo está recordado</div></div></div></div>`;
   h += S.ui.confirmLogout
-    ? `<div class="card" style="padding:14px;margin-top:10px"><b>¿Salir de este dispositivo?</b><div class="sub" style="margin-top:4px">La próxima vez tendrás que escribir tu nombre y aprobar el acceso desde otro dispositivo tuyo${isAdmin() ? "" : " o pedírselo al administrador"}.</div>
+    ? `<div class="card" style="padding:14px;margin-top:10px"><b>¿Salir de este dispositivo?</b><div class="sub" style="margin-top:4px">La próxima vez tendrás que escribir tu nombre y aprobar el acceso desde otro dispositivo tuyo o pedírselo a cualquiera del grupo.</div>
       <div class="btnrow"><button class="btn sec" data-act="logoutCancel">Cancelar</button><button class="btn danger solid" data-act="logout">Salir</button></div></div>`
     : `<div class="btnrow"><button class="btn sec" data-act="logoutAsk">Salir de este dispositivo</button></div>`;
-  const step = (act, val, lo, hi) => adm ? `<div class="stepper"><button data-act="${act}" data-d="-1" ${val <= lo ? "disabled" : ""}>−</button><button data-act="${act}" data-d="1" ${val >= hi ? "disabled" : ""}>+</button></div>` : "";
+  const step = (act, val, lo, hi) => adm ? `<div class="stepper"><button data-act="${act}" data-d="-1" aria-label="Bajar" ${val <= lo ? "disabled" : ""}>−</button><button data-act="${act}" data-d="1" aria-label="Subir" ${val >= hi ? "disabled" : ""}>+</button></div>` : "";
   h += `<div class="section-title">Cálculo del ELO</div><div class="card">
     <div class="row"><div class="grow">Factor K<div class="sub">Cuánto se mueve el ELO por partido</div></div><b class="num" style="min-width:34px;text-align:right">${eloText(k)}</b>${step("k", k, 1, 100)}</div>
     <div class="row"><div class="grow">Bonus por set de diferencia<div class="sub">Pon 0 para ignorar los sets</div></div><b class="num" style="min-width:40px;text-align:right">${nf2.format(bonus)}</b>${step("bonus", bonus, 0, 1)}</div>
-  </div><div class="section-foot">${adm ? "Más K = el ranking cambia más rápido (32 es habitual para aficionados). Al cambiar los ajustes se recalcula todo el historial." : "Solo el administrador puede cambiar estos valores."}</div>`;
+  </div><div class="section-foot">Más K = el ranking cambia más rápido (32 es habitual para aficionados). Al cambiar los ajustes se recalcula todo el historial.</div>`;
   h += `<div class="section-title">Registro de resultados</div><div class="card">` + (adm
     ? Object.entries(POLICY_TXT).map(([key, [t, d]]) => `<label class="row"><input type="radio" name="policy" data-input="policy" value="${key}" ${policy() === key ? "checked" : ""} style="width:20px;height:20px;accent-color:var(--accent)"><div class="grow">${t}<div class="sub">${d}</div></div></label>`).join("")
     : `<div class="row"><div class="grow">${POLICY_TXT[policy()][0]}<div class="sub">${POLICY_TXT[policy()][1]}</div></div></div>`) + `</div>`;
@@ -753,7 +807,7 @@ function vAjustes(C) {
     <p><b>Multiplicador</b> = 1 + bonus × (sets de diferencia − 1).</p>
     <p>Los dos jugadores de una pareja suben o bajan lo mismo y la pareja rival lo contrario. Empate = 0,5. Los partidos pendientes no cuentan.</p></div>`;
   h += `<div class="section-title">${adm ? "Datos" : "Este dispositivo"}</div><div style="display:grid;gap:10px">`;
-  if (adm) h += `<button class="btn sec" data-act="exportCsv" ${C.results.length ? "" : "disabled"}>Exportar partidos (CSV)</button>
+  h += `<button class="btn sec" data-act="exportCsv" ${C.results.length ? "" : "disabled"}>Exportar partidos (CSV)</button>
     <button class="btn sec" data-act="backup">Copia de seguridad / Restaurar</button>`;
   h += `<button class="btn sec" data-act="forgetKey">Olvidar la contraseña del grupo en este dispositivo</button>`;
   if (adm) {
@@ -765,17 +819,17 @@ function vAjustes(C) {
       h += `<button class="btn danger" data-act="askDeleteAll" ${Object.keys(S.matches).length ? "" : "disabled"}>Borrar todos los partidos</button>`;
     }
   }
-  return h + `</div><div class="section-foot" style="margin-top:18px">iPhone: en Safari pulsa Compartir → «Añadir a pantalla de inicio». Android: instala la app desde el enlace que te pase el administrador.</div></main>`;
+  return h + `</div><div class="section-foot" style="margin-top:18px">iPhone: en Safari pulsa Compartir → «Añadir a pantalla de inicio». Android: instala la app desde el enlace que te pase alguien del grupo.</div></main>`;
 }
 
 /* ---- Más ---- */
 function vMas(C) {
   const item = (act, id, ico, t, sub) => `<button class="row tap" data-act="${act}" data-id="${id}"><span class="mico">${ico}</span><div class="grow"><div>${t}</div><div class="sub">${sub}</div></div><span class="chev">›</span></button>`;
   let h = header("Más") + "<main>" + staleBanner();
-  h += `<div class="card">` + item("tab", "jugadores", "👥", "Jugadores", `${C.players.length} en la liga`) + item("tab", "ajustes", "⚙️", "Ajustes y mi cuenta", `${esc(S.me.displayName)} · ${S.me.role === "admin" ? "administrador" : "jugador"}`) + `</div>`;
-  if (isAdmin()) {
-    h += `<div class="section-title">Administración</div><div class="card">` +
-      item("openUsers", "", "🔑", "Usuarios y dispositivos", "Roles, fichas, dispositivos y desactivar") +
+  h += `<div class="card">` + item("tab", "jugadores", "👥", "Jugadores", `${C.players.length} en la liga`) + item("tab", "ajustes", "⚙️", "Ajustes y mi cuenta", esc(S.me.displayName)) + `</div>`;
+  {
+    h += `<div class="section-title">Grupo</div><div class="card">` +
+      item("openUsers", "", "🔑", "Usuarios y dispositivos", "Fichas, dispositivos y desactivar") +
       item("openAudit", "", "📜", "Registro de cambios", "Quién cambió qué y cuándo") +
       item("openFrases", "", "💬", "Frases de la grada", S.frases ? S.frases.length + " frases del grupo" : "Frases genéricas") + `</div>`;
   }
@@ -905,9 +959,49 @@ function lbCard(title, icon, list, val, foot) {
   if (!list.length) h += `<div class="row sub">Todavía no hay datos suficientes.</div>`;
   list.slice(0, 3).forEach((o, i) => {
     const p = o.p || S.players[o.pid];
-    h += `<button class="row tap" data-act="detail" data-id="${p.id}"><span class="medal m${i + 1}">${i + 1}</span>${avatar(p, 30)}<div class="grow name">${esc(p.name)}</div><b class="num">${val(o)}</b></button>`;
+    h += `<button class="row tap" data-act="detail" data-id="${esc(p.id)}"><span class="medal m${i + 1}">${i + 1}</span>${avatar(p, 30)}<div class="grow name">${esc(p.name)}</div><b class="num">${val(o)}</b></button>`;
   });
   return h + (foot ? `<div class="lbf">${foot}</div>` : "") + `</div>`;
+}
+/* Gráfica con la evolución del ELO de todos los jugadores en el periodo elegido.
+   Eje horizontal: partidos de la liga en orden (con la fecha del primero y del último). Toca un nombre para resaltarlo. */
+function leagueChart(C, periodKey) {
+  const rg = periodRange(periodKey);
+  const R = C.results.filter(r => inRange(r, rg));
+  if (!R.length) return "";
+  const n0 = R[0].n - 1, n1 = R[R.length - 1].n;
+  const series = C.ranked.filter(p => C.stats[p.id].played > 0).map(p => {
+    const hist = C.stats[p.id].history;
+    let start = hist[0].elo;
+    for (const x of hist) { if (x.n <= n0) start = x.elo; else break; }
+    const pts = [{ n: n0, elo: start }, ...hist.filter(x => x.n > n0 && x.n <= n1)];
+    const last = pts[pts.length - 1];
+    if (last.n < n1) pts.push({ n: n1, elo: last.elo });        // la línea sigue plana hasta el final
+    return { p, pts, now: last.elo };
+  });
+  if (!series.length) return "";
+  const focus = series.some(s => s.p.id === S.ui.chartFocus) ? S.ui.chartFocus : null;
+  const Wd = 340, Hg = 200, L = 38, Rm = 10, T = 12, B = 26;
+  const all = series.flatMap(s => s.pts.map(x => x.elo));
+  let lo = Math.min(...all), hi = Math.max(...all);
+  if (hi - lo < 20) { lo -= 10; hi += 10; }
+  const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+  const span = Math.max(1, n1 - n0);
+  const x = n => L + (Wd - L - Rm) * ((n - n0) / span), y = v => T + (Hg - T - B) * (1 - (v - lo) / (hi - lo));
+  let s = `<svg viewBox="0 0 ${Wd} ${Hg}" role="img" aria-label="Evolución del ELO de todos los jugadores">`;
+  [lo + pad, (lo + hi) / 2, hi - pad].forEach(t => s += `<line x1="${L}" x2="${Wd - Rm}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}" stroke="var(--line)"/><text x="${L - 6}" y="${(y(t) + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--muted)">${Math.round(t)}</text>`);
+  const ordered = series.slice().sort((a, b) => (a.p.id === focus) - (b.p.id === focus));   // el resaltado, encima
+  for (const sr of ordered) {
+    const on = !focus || sr.p.id === focus;
+    const pts = sr.pts.map(q => `${x(q.n).toFixed(1)},${y(q.elo).toFixed(1)}`).join(" ");
+    s += `<polyline points="${pts}" fill="none" stroke="hsl(${playerHue(sr.p)} 65% 48%)" stroke-width="${sr.p.id === focus ? 3.5 : 2}" stroke-opacity="${on ? 1 : 0.18}" stroke-linejoin="round" stroke-linecap="round"><title>${esc(sr.p.name)}: ${eloText(sr.now)}</title></polyline>`;
+    if (sr.p.id === focus && sr.pts.length <= 60) sr.pts.forEach(q => s += `<circle cx="${x(q.n).toFixed(1)}" cy="${y(q.elo).toFixed(1)}" r="3" fill="var(--card)" stroke="hsl(${playerHue(sr.p)} 65% 48%)" stroke-width="2"/>`);
+  }
+  s += `<text x="${L}" y="${Hg - 8}" font-size="10" fill="var(--muted)">${fmtShort(R[0].m.date)}</text><text x="${Wd - Rm}" y="${Hg - 8}" font-size="10" fill="var(--muted)" text-anchor="end">${fmtShort(R[R.length - 1].m.date)}</text></svg>`;
+  const legend = series.map(sr => `<button class="lgd${focus && sr.p.id !== focus ? " off" : ""}" data-act="chartFocus" data-id="${esc(sr.p.id)}" aria-pressed="${sr.p.id === focus}">
+    <i style="background:hsl(${playerHue(sr.p)} 65% 48%)"></i>${esc(sr.p.name)} <b class="num">${eloText(sr.now)}</b></button>`).join("");
+  return `<div class="section-title">Evolución del ELO</div><div class="card chart">${s}<div class="legend">${legend}</div></div>
+    <div class="section-foot">Toca un nombre para resaltar su línea; tócalo otra vez para ver a todos.</div>`;
 }
 function vEstadisticas(C) {
   let h = header("Estadísticas") + "<main>" + staleBanner() + periodSelect();
@@ -915,6 +1009,7 @@ function vEstadisticas(C) {
   const L = leagueStats(C, S.ui.period);
   const label = PERIODS.find(p => p[0] === S.ui.period)[1].toLowerCase();
   h += `<div class="section-foot" style="margin-top:8px">${L.matches} ${L.matches === 1 ? "partido" : "partidos"} en el periodo (${label}).</div>`;
+  h += leagueChart(C, S.ui.period);
   if (!L.matches) return h + emptyState("🗓️", "Sin partidos en este periodo", "Prueba con un periodo más largo.") + "</main>";
   h += `<div class="lbgrid">`;
   h += lbCard("Más victorias", "🏅", L.wins, o => o.s.wins);
@@ -961,16 +1056,19 @@ function shDetail(C) {
     <div class="section-foot">Rivales: mínimo 2 partidos en contra.</div>`;
   const mine = P.R.slice().reverse();
   body += `<div class="section-title">Partidos del periodo</div><div class="card">` + (mine.length ? mine.map(r => matchRow(r, names, p.id)).join("") : `<div class="row sub">Sin partidos en este periodo.</div>`) + `</div>`;
-  return sheetWrap(`<button data-act="close">Cerrar</button>`, p.name, isAdmin() ? `<button class="r" data-act="editPlayer" data-id="${p.id}">Editar</button>` : `<span style="min-width:72px"></span>`, body);
+  return sheetWrap(`<button data-act="close">Cerrar</button>`, p.name, `<button class="r" data-act="editPlayer" data-id="${esc(p.id)}">Editar</button>`, body);
 }
 
 /* ---- Fin estadísticas ---- */
 
 /* ---- Avatar (iniciales con color fijo por jugador) ---- */
+function playerHue(p) {
+  let hsh = 2166136261; for (const ch of String((p && (p.id || p.name)) || "?")) { hsh ^= ch.charCodeAt(0); hsh = Math.imul(hsh, 16777619) >>> 0; }
+  return (hsh % 24) * 15;
+}
 function avatar(p, size = 36) {
   const name = (p && p.name) || "?";
-  let hsh = 2166136261; for (const ch of String(p && p.id || name)) { hsh ^= ch.charCodeAt(0); hsh = Math.imul(hsh, 16777619) >>> 0; }
-  const hue = (hsh % 24) * 15;
+  const hue = playerHue(p);
   const ini = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
   return `<span class="avatar" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.4)}px;background:hsl(${hue} 55% 45%)">${esc(ini)}</span>`;
 }
@@ -978,22 +1076,33 @@ function avatar(p, size = 36) {
 /* ============ Hojas (sheets) ============ */
 function sheetWrap(left, title, right, body) {
   const anim = !sheet.shown; sheet.shown = true;
-  return `<div class="overlay${anim ? " anim" : ""}" data-act="overlay"><div class="sheet" role="dialog" aria-label="${esc(title)}">
+  return `<div class="overlay${anim ? " anim" : ""}" data-act="overlay"><div class="sheet" role="dialog" aria-modal="true" tabindex="-1" aria-label="${esc(title)}">
     <div class="sheet-h">${left}<b>${esc(title)}</b>${right}</div><div class="sheet-b">${body}</div></div></div>`;
 }
+// Al abrir una hoja se añade un paso al historial: el botón Atrás de Android (o del navegador) la cierra
+// en vez de salir de la app. sheetHist = ese paso está puesto.
+let sheetHist = false;
+window.addEventListener("popstate", () => { if (sheetHist) { sheetHist = false; sheet = null; renderSheet(); } });
 function renderSheet(C) {
   const el = document.getElementById("sheet");
-  if (!sheet) { el.innerHTML = ""; document.body.style.overflow = ""; return; }
+  if (!sheet) {
+    el.innerHTML = ""; document.body.style.overflow = "";
+    if (sheetHist) { sheetHist = false; try { history.back(); } catch (e) {} }
+    return;
+  }
+  if (!sheetHist) { try { history.pushState({ sheet: 1 }, "", location.href); sheetHist = true; } catch (e) {} }
+  const opening = !sheet.shown;
   document.body.style.overflow = "hidden";
   const prevScroll = el.querySelector(".sheet-b")?.scrollTop || 0;
   const builders = { match: shMatch, player: shPlayer, detail: shDetail, text: shText, backup: shBackup, users: shUsers, audit: shAudit, frases: shFrases };
   el.innerHTML = builders[sheet.type](C);
-  if (!sheet) { el.innerHTML = ""; document.body.style.overflow = ""; return; }
+  if (!sheet) return renderSheet();          // la hoja se cerró sola (p. ej. el jugador ya no existe)
   const b = el.querySelector(".sheet-b"); if (b) b.scrollTop = prevScroll;
+  if (opening) { const s = el.querySelector(".sheet"); if (s) s.focus({ preventScroll: true }); }
 }
 function closeSheet() { sheet = null; renderSheet(); }
 
-/* ---- Frases de la grada (solo administrador; se guardan en el repositorio privado) ---- */
+/* ---- Frases de la grada (se guardan en el repositorio privado) ---- */
 function shFrases() {
   const body = `<div class="section-foot" style="margin:14px 4px 8px">Una frase por línea (máximo 80 caracteres cada una). Aparecen en los bocadillos de la grada. Si dejas la lista vacía se usan las genéricas.</div>
     <textarea class="io" id="frasestext" style="min-height:320px">${esc((S.frases || []).join("\n"))}</textarea>`;
@@ -1014,12 +1123,12 @@ function shMatch(C) {
   const existing = F.id ? S.matches[F.id] : null;
   if (existing && !canEditMatch(existing)) return shMatchView(C, existing);
   const chk = matchCheck(F);
-  const opts = sel => `<option value="" ${!sel ? "selected" : ""}>Elegir…</option>` + C.players.map(p => `<option value="${p.id}" ${sel === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("");
+  const opts = sel => `<option value="" ${!sel ? "selected" : ""}>Elegir…</option>` + C.players.map(p => `<option value="${esc(p.id)}" ${sel === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("");
   const pick = (label, key) => `<div class="field"><span>${label}</span><select data-input="mf" data-k="${key}">${opts(F[key])}</select></div>`;
   const sets = key => `<div class="field"><span>Sets</span><span style="display:flex;align-items:center;gap:12px"><b class="num" style="font-size:20px">${F[key]}</b>
-    <span class="stepper"><button data-act="mset" data-k="${key}" data-d="-1" ${F[key] <= 0 ? "disabled" : ""}>−</button><button data-act="mset" data-k="${key}" data-d="1" ${F[key] >= 7 ? "disabled" : ""}>+</button></span></span></div>`;
+    <span class="stepper"><button data-act="mset" data-k="${key}" data-d="-1" aria-label="Un set menos" ${F[key] <= 0 ? "disabled" : ""}>−</button><button data-act="mset" data-k="${key}" data-d="1" aria-label="Un set más" ${F[key] >= 7 ? "disabled" : ""}>+</button></span></span></div>`;
   let body = "";
-  if (!isAdmin() && policy() === "propuesta" && !existing) body += `<div class="banner" style="margin-top:14px">ℹ️ El resultado quedará <b>pendiente</b> hasta que lo confirme alguien de la pareja rival o el administrador.</div>`;
+  if (policy() === "propuesta" && !existing) body += `<div class="banner" style="margin-top:14px">ℹ️ El resultado quedará <b>pendiente</b> hasta que lo confirme otra persona del grupo.</div>`;
   if (existing && existing.status === "pending") body += `<div class="banner warn" style="margin-top:14px">Partido pendiente de confirmar.</div>`;
   body += `<div class="section-title">Fecha</div><div class="card"><div class="field"><span>Fecha</span><input type="date" data-input="mf" data-k="date" value="${F.date}" max="${todayStr()}"></div></div>`;
   body += `<div class="section-title"><span><span class="dot" style="background:var(--a)"></span>Pareja A</span></div><div class="card">${pick("Jugador 1", "a1")}${pick("Jugador 2", "a2")}${sets("setsA")}</div>`;
@@ -1029,7 +1138,7 @@ function shMatch(C) {
   else body += `<div class="kv" style="${chk.err ? "color:var(--down)" : "color:var(--muted)"}">${chk.msg}</div>`;
   body += `</div>`;
   if (existing) {
-    if (canConfirm(existing)) body += `<div style="margin-top:16px"><button class="btn" data-act="confirmMatch" data-id="${existing.id}">✓ Confirmar resultado</button></div>`;
+    if (canConfirm(existing)) body += `<div style="margin-top:16px"><button class="btn" data-act="confirmMatch" data-id="${esc(existing.id)}">✓ Confirmar resultado</button></div>`;
     body += F.confirmDelete
       ? `<div class="card" style="padding:14px;margin-top:22px"><b>¿Borrar este partido?</b><div class="sub">El ELO de todos se recalculará.</div><div class="btnrow"><button class="btn sec" data-act="mdelCancel">Cancelar</button><button class="btn danger solid" data-act="mdelDo">Borrar</button></div></div>`
       : `<div style="margin-top:22px"><button class="btn danger" data-act="mdelAsk">Borrar partido</button></div>`;
@@ -1041,8 +1150,7 @@ function matchPreview(C, F) {
   const prev = F.id && C.byId[F.id] ? C.byId[F.id].pre : {};
   const e = id => prev[id] ?? (C.stats[id] ? C.stats[id].elo : 1000);
   const eA = (e(F.a1) + e(F.a2)) / 2, eB = (e(F.b1) + e(F.b2)) / 2;
-  const prob = expected(eA, eB), mult = multiplier(F.setsA, F.setsB, S.settings.bonus);
-  const dA = S.settings.k * mult * (scoreA(F.setsA, F.setsB) - prob);
+  const { prob, mult, dA } = Elo.matchDelta(eA, eB, F.setsA, F.setsB, S.settings);
   const n = id => esc(S.players[id]?.name || "?");
   const res = F.setsA > F.setsB ? `Ganan ${n(F.a1)} y ${n(F.a2)} (${F.setsA}-${F.setsB})` : F.setsB > F.setsA ? `Ganan ${n(F.b1)} y ${n(F.b2)} (${F.setsB}-${F.setsA})` : `Empate (${F.setsA}-${F.setsB})`;
   return `<div class="kv"><b>${res}</b></div>
@@ -1063,8 +1171,8 @@ function auditLine(m) {
 function shMatchView(C, m) {
   let body = `<div class="section-title">${fmtLong(m.date)}</div><div class="card">${matchPreview(C, m)}</div>`;
   if (m.status === "pending") body = `<div class="banner warn" style="margin-top:14px">Pendiente de confirmar: todavía no cuenta para el ranking.</div>` + body;
-  if (canConfirm(m)) body += `<div style="margin-top:16px"><button class="btn" data-act="confirmMatch" data-id="${m.id}">✓ Confirmar resultado</button></div>`;
-  body += `<div class="section-foot" style="margin-top:14px">Solo quien lo registró o el administrador pueden corregirlo o borrarlo.</div>` + auditLine(m);
+  if (canConfirm(m)) body += `<div style="margin-top:16px"><button class="btn" data-act="confirmMatch" data-id="${esc(m.id)}">✓ Confirmar resultado</button></div>`;
+  body += `<div class="section-foot" style="margin-top:14px">Cualquiera del grupo puede corregirlo o borrarlo.</div>` + auditLine(m);
   return sheetWrap(`<button data-act="close">Cerrar</button>`, "Partido", `<span style="min-width:72px"></span>`, body);
 }
 
@@ -1119,53 +1227,52 @@ function shBackup() {
   let body = `<div class="section-title">Copia de seguridad</div><div class="section-foot" style="margin-bottom:8px">Copia este texto y guárdalo (por ejemplo en Notas). Incluye jugadores, partidos (también los pendientes) y ajustes.</div>
     <textarea class="io" readonly id="iotext" style="min-height:120px">${esc(data)}</textarea>
     <div style="margin-top:10px"><button class="btn sec" data-act="copyText">Copiar copia de seguridad</button></div>`;
-  if (isAdmin()) body += `<div class="section-title">Restaurar</div><div class="section-foot" style="margin-bottom:8px">Pega una copia de seguridad (sirven también las de la versión anterior). Se añaden o actualizan jugadores, partidos y ajustes; no se borra nada.</div>
+  body += `<div class="section-title">Restaurar</div><div class="section-foot" style="margin-bottom:8px">Pega una copia de seguridad (sirven también las de la versión anterior). <b>Ojo: no sustituye los datos actuales, los mezcla.</b> Se añaden o actualizan los jugadores, partidos y ajustes de la copia; lo que no esté en la copia se queda como está. Para volver exactamente a una versión anterior, usa el historial del repositorio de datos o una copia semanal.</div>
     <textarea class="io" id="importtext" style="min-height:120px" placeholder='{"app":"padel-elo",...}'></textarea>
     <div style="margin-top:10px"><button class="btn" data-act="doImport">Restaurar</button></div>`;
   return sheetWrap(`<button data-act="close">Cerrar</button>`, "Copia de seguridad", `<span style="min-width:72px"></span>`, body);
 }
 
-/* ---- Usuarios y dispositivos (administrador) ---- */
+/* ---- Usuarios y dispositivos ---- */
 function shUsers() {
   const U = sheet;
   if (U.loading && !U.users) return sheetWrap(`<button data-act="close">Cerrar</button>`, "Usuarios", `<span style="min-width:72px"></span>`, `<div class="loading">Cargando…</div>`);
   let body = U.error ? `<div class="banner warn" style="margin-top:14px">${esc(U.error)}</div>` : "";
-  body += `<div class="section-foot" style="margin:14px 4px 0">Cada amigo se da de alta solo la primera vez que entra con su nombre. Aquí puedes cambiar su rol, su ficha y sus dispositivos.</div>`;
+  body += `<div class="section-foot" style="margin:14px 4px 0">Cada amigo se da de alta solo la primera vez que entra con su nombre. Aquí puedes cambiar su ficha y sus dispositivos.</div>`;
   const linkedIds = new Set((U.users || []).filter(u => u.active && u.playerId).map(u => u.playerId));
-  const pOpts = (sel, list) => `<option value="">— Sin ficha de jugador —</option>` + list.map(p => `<option value="${p.id}" ${sel === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("");
-  const users = (U.users || []).slice().sort((a, b) => (b.active - a.active) || (a.role === "admin" ? -1 : b.role === "admin" ? 1 : 0) || a.displayName.localeCompare(b.displayName));
+  const pOpts = (sel, list) => `<option value="">— Sin ficha de jugador —</option>` + list.map(p => `<option value="${esc(p.id)}" ${sel === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("");
+  const users = (U.users || []).slice().sort((a, b) => (b.active - a.active) || a.displayName.localeCompare(b.displayName));
   body += `<div class="section-title">Usuarios (${users.length})</div><div class="card">`;
   users.forEach(u => {
     const open = U.open === u.id, me = u.id === S.me.id;
     const pl = u.playerId && S.players[u.playerId];
     const seen = u.lastSeenAt ? new Date(u.lastSeenAt).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" }) : "—";
-    body += `<button class="row tap" data-act="userOpen" data-id="${u.id}" style="${u.active ? "" : "opacity:.55"}">${pl ? avatar(pl, 34) : `<span class="avatar" style="width:34px;height:34px;background:var(--fill)">👤</span>`}
+    body += `<button class="row tap" data-act="userOpen" data-id="${esc(u.id)}" style="${u.active ? "" : "opacity:.55"}">${pl ? avatar(pl, 34) : `<span class="avatar" style="width:34px;height:34px;background:var(--fill)">👤</span>`}
       <div class="grow"><div class="name">${esc(u.displayName)}${me ? ' <span class="badge">Tú</span>' : ""}</div>
-      <div class="sub">${u.role === "admin" ? "Administrador" : "Jugador"} · ${u.devices.length} ${u.devices.length === 1 ? "dispositivo" : "dispositivos"}${u.active ? "" : " · desactivado"}</div>
+      <div class="sub">${u.devices.length} ${u.devices.length === 1 ? "dispositivo" : "dispositivos"}${u.active ? "" : " · desactivado"}</div>
       <div class="sub">Última vez: ${seen}</div></div><span class="chev">${open ? "⌄" : "›"}</span></button>`;
     if (open) {
       const opts = sortedPlayers().filter(p => p.id === u.playerId || !linkedIds.has(p.id));
       body += `<div class="uedit">
-        <div class="field"><input type="text" data-input="uname" maxlength="30" value="${esc(u.displayName)}" style="color:var(--text)"><button class="link" data-act="userRename" data-id="${u.id}">Cambiar nombre</button></div>
-        <div class="field"><span>Rol</span><select data-input="uedit" data-uid="${u.id}" data-k="role" ${me ? "disabled" : ""}><option value="jugador" ${u.role === "jugador" ? "selected" : ""}>Jugador</option><option value="admin" ${u.role === "admin" ? "selected" : ""}>Administrador</option></select></div>
-        <div class="field"><span>Ficha</span><select data-input="uedit" data-uid="${u.id}" data-k="playerId">${pOpts(u.playerId, opts)}</select></div>
+        <div class="field"><input type="text" data-input="uname" maxlength="30" value="${esc(u.displayName)}" style="color:var(--text)"><button class="link" data-act="userRename" data-id="${esc(u.id)}">Cambiar nombre</button></div>
+        <div class="field"><span>Ficha</span><select data-input="uedit" data-uid="${esc(u.id)}" data-k="playerId">${pOpts(u.playerId, opts)}</select></div>
         ${u.devices.map(d => `<div class="field"><span>📱 ${esc(d.ua || "Dispositivo")}<span class="sub" style="display:block">desde ${new Date(d.createdAt).toLocaleDateString("es-ES")} · última vez ${new Date(d.lastSeenAt).toLocaleDateString("es-ES")}</span></span>
-          ${me && u.devices.length === 1 ? "" : `<button class="link" data-act="deviceRemove" data-id="${d.id}" style="color:var(--down)">Olvidar</button>`}</div>`).join("")}
-        ${me ? "" : `<div style="padding:10px 14px 14px"><button class="btn ${u.active ? "danger" : "sec"}" data-act="userActive" data-id="${u.id}" data-v="${u.active ? 0 : 1}">${u.active ? "Desactivar (pierde el acceso)" : "Reactivar"}</button></div>`}</div>`;
+          ${me && u.devices.length === 1 ? "" : `<button class="link" data-act="deviceRemove" data-id="${esc(d.id)}" style="color:var(--down)">Olvidar</button>`}</div>`).join("")}
+        ${me ? "" : `<div style="padding:10px 14px 14px"><button class="btn ${u.active ? "danger" : "sec"}" data-act="userActive" data-id="${esc(u.id)}" data-v="${u.active ? 0 : 1}">${u.active ? "Desactivar (pierde el acceso)" : "Reactivar"}</button></div>`}</div>`;
     }
   });
   body += `</div><div class="section-foot">«Olvidar» un dispositivo le obliga a identificarse otra vez. Desactivar a alguien le quita el acceso en todos sus dispositivos.</div>`;
   return sheetWrap(`<button data-act="close">Cerrar</button>`, "Usuarios", `<span style="min-width:72px"></span>`, body);
 }
 
-/* ---- Registro de cambios (administrador) ---- */
+/* ---- Registro de cambios ---- */
 const ACTION_TXT = {
   "player.create": "añadió al jugador", "player.update": "modificó al jugador", "player.delete": "borró al jugador",
   "match.create": "registró un partido", "match.update": "corrigió un partido", "match.delete": "borró un partido", "match.confirm": "confirmó un partido",
   "settings.update": "cambió los ajustes", "import": "restauró una copia de seguridad", "backup.export": "descargó una copia de seguridad",
-  "user.first-admin": "entró el primero y es el administrador", "user.register": "entró por primera vez", "user.update": "modificó un usuario",
+  "user.first-admin": "entró el primero", "user.register": "entró por primera vez", "user.update": "modificó un usuario",
   "device.request": "pidió entrar desde un dispositivo nuevo", "device.approve": "aprobó un dispositivo nuevo", "device.reject": "rechazó un dispositivo nuevo",
-  "device.auto-approve": "recuperó el acceso de administrador", "device.logout": "salió de un dispositivo", "device.remove": "olvidó un dispositivo"
+  "device.auto-approve": "recuperó el acceso", "device.logout": "salió de un dispositivo", "device.remove": "olvidó un dispositivo"
 };
 function auditTarget(e) {
   const v = e.after || e.before;
@@ -1198,7 +1305,7 @@ function openMatch(prefill, match) {
   const f = match ? { ...match, confirmDelete: false }
     : { id: null, date: todayStr(), a1: "", a2: "", b1: "", b2: "", setsA: 0, setsB: 0, confirmDelete: false };
   if (prefill) [f.a1, f.a2, f.b1, f.b2] = prefill;
-  else if (!match && !isAdmin() && myPlayer()) f.a1 = myPlayer();
+  else if (!match && myPlayer()) f.a1 = myPlayer();
   sheet = { type: "match", f }; renderSheet(compute());
 }
 function openPlayer(p) {
@@ -1245,11 +1352,31 @@ const A = {
   async msave() {
     const f = sheet.f; if (!matchCheck(f).ok) return;
     const prev = f.id ? S.matches[f.id] : null;
-    const pending = prev ? prev.status === "pending" : !isAdmin() && policy() === "propuesta";
+    const pending = prev ? prev.status === "pending" : policy() === "propuesta";
     const m = cleanMatch(f.id || uid(), { ...(prev || {}), ...f, createdAt: prev ? prev.createdAt : Date.now(),
       status: pending ? "pending" : "confirmed", createdBy: prev ? prev.createdBy : S.me.id, createdByPlayer: prev ? prev.createdByPlayer : myPlayer() });
     closeSheet();
-    if (await Store.putMatch(m)) toast(pending ? "Guardado. Queda pendiente de confirmar." : "Partido guardado");
+    // Partido nuevo: durante 10 s se puede deshacer desde el aviso
+    const undo = prev ? null : { label: "Deshacer", act: "undoMatch", id: m.id };
+    const saving = Store.putMatch(m);
+    toast(pending ? "Guardado. Queda pendiente de confirmar." : "Partido guardado", undo);
+    await saving;
+  },
+  async undoMatch(d) {
+    document.getElementById("toast").innerHTML = "";
+    if (!S.matches[d.id]) return;
+    if (await Store.delMatch(d.id)) toast("Partido deshecho");
+  },
+  undoAsk() { S.ui.confirmUndo = true; render(); },
+  chartFocus(d) { S.ui.chartFocus = S.ui.chartFocus === d.id ? null : d.id; render(); },
+  hfToggle() { S.ui.hfOpen = !S.ui.hfOpen; render(); },
+  hfClear() { S.ui.hf = { player: "", partner: "", rival: "", from: "", to: "", state: "all" }; render(); },
+  undoCancel() { S.ui.confirmUndo = false; render(); },
+  async undoLast() {
+    S.ui.confirmUndo = false;
+    const m = myLastMatch();
+    if (m && await Store.delMatch(m.id)) toast("Partido deshecho. El ELO se ha recalculado.");
+    else render();
   },
   async confirmMatch(d) { if (sheet) closeSheet(); if (await Store.confirmMatch(d.id)) toast("Resultado confirmado. Ya cuenta para el ranking."); },
   mdelAsk() { sheet.f.confirmDelete = true; renderSheet(compute()); },
@@ -1257,11 +1384,12 @@ const A = {
   async mdelDo() { const id = sheet.f.id; closeSheet(); await Store.delMatch(id); },
   async allPlay(d) {
     const v = d.v === "1";
-    const changed = Object.values(S.players).filter(p => p.playsToday !== v);
-    for (const p of changed) await Store.putPlayer({ ...p, playsToday: v });
+    const changed = Object.values(S.players).filter(p => p.playsToday !== v).map(p => ({ ...p, playsToday: v }));
+    if (!changed.length) return;
+    await Store.run(changed.map(p => ({ op: "set", path: "players/" + p.id, data: bodyOf(p) })), () => changed.forEach(p => S.players[p.id] = p));
   },
-  newPlayer() { if (isAdmin()) openPlayer(null); },
-  editPlayer(d) { const p = S.players[d.id]; if (p && isAdmin()) openPlayer(p); },
+  newPlayer() { openPlayer(null); },
+  editPlayer(d) { const p = S.players[d.id]; if (p) openPlayer(p); },
   async psave() {
     const P = sheet.f; if (!playerCheck(P).ok) return;
     const existing = P.id ? S.players[P.id] : null;
@@ -1378,8 +1506,8 @@ document.addEventListener("submit", async e => {
 });
 document.addEventListener("change", async e => {
   const el = e.target; const k = el.dataset && el.dataset.input; if (!k) return;
-  if (k === "balanced") { if (!isAdmin()) return; S.settings.balanced = el.checked; Store.putSettings(); }
-  else if (k === "policy") { if (!isAdmin()) return; S.settings.matchPolicy = el.value; Store.putSettings(); }
+  if (k === "balanced") { S.settings.balanced = el.checked; Store.putSettings(); }
+  else if (k === "policy") { S.settings.matchPolicy = el.value; Store.putSettings(); }
   else if (k === "plays") { const p = S.players[el.dataset.id]; if (p && canTogglePlays(p)) Store.putPlayer({ ...p, playsToday: el.checked }); }
   else if (k === "mf" && sheet && sheet.type === "match") { if (el.dataset.k === "date") { if (el.value) sheet.f.date = el.value; } else sheet.f[el.dataset.k] = el.value; renderSheet(compute()); }
   else if (k === "uedit" && sheet && sheet.type === "users") {
@@ -1387,6 +1515,11 @@ document.addEventListener("change", async e => {
     if (await adminPost("/api/admin/user", body, "Usuario actualizado")) { loadUsersSheet(); Sync.poll(); } else loadUsersSheet();
   }
   else if (k === "auditMonth" && sheet && sheet.type === "audit") { sheet.month = el.value; loadAudit(); }
+  else if (k === "hf") {
+    S.ui.hf[el.dataset.k] = el.value;
+    if (el.dataset.k === "player") { S.ui.hf.partner = ""; S.ui.hf.rival = ""; }
+    render();
+  }
   else if (k === "statPeriod") { S.ui.period = el.value; if (sheet && sheet.type === "detail") renderSheet(compute()); render(); }
   else if (k === "h2h") { S.ui[el.dataset.k] = el.value; render(); }
 });
@@ -1406,7 +1539,6 @@ boot();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 <style id="gradas-css">
-body::before{background:linear-gradient(var(--veil),var(--veil)),#2f7a58 !important}
 .pista-c{position:fixed;top:14px;bottom:14px;z-index:-1;pointer-events:none;border:7px solid rgba(214,236,255,.55);outline:2px solid #56626b;border-radius:10px;background:#2765b3;overflow:hidden}
 .pista-c svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pista-c:after{content:"";position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at center,rgba(255,255,255,.12),rgba(0,0,0,.25)),linear-gradient(var(--veil),var(--veil))}
@@ -1579,11 +1711,24 @@ body::before{background:linear-gradient(var(--veil),var(--veil)),#2f7a58 !import
       }
       var z = { el: el, fans: fans, w: zw, H: H, f: cfg[1], bocadillo: null, fan: null };
       zonas.push(z);
-      // un bocadillo por grada; cambia cada 15 s (la derecha va desfasada 7,5 s)
+    });
+    arrancar();
+  }
+
+  // Un bocadillo por grada; cambia cada 15 s (la derecha va desfasada 7,5 s).
+  // Con la app en segundo plano se paran los temporizadores (no gastan batería) y con «Reducir movimiento» no hay bocadillos.
+  var menosMovimiento = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function parar() { timers.forEach(function (t) { clearTimeout(t); clearInterval(t); }); timers = []; }
+  function arrancar() {
+    parar();
+    if (menosMovimiento || document.hidden) return;
+    zonas.forEach(function (z, zi) {
       var desfase = zi === 0 ? 300 : CAMBIO_MS / 2;
       timers.push(setTimeout(function () { hablar(z); timers.push(setInterval(function () { hablar(z); }, CAMBIO_MS)); }, desfase));
     });
   }
+  function onVisible() { if (document.hidden) parar(); else arrancar(); }
+  document.addEventListener("visibilitychange", onVisible);
 
   function hablar(z) {
     if (z.bocadillo) { var viejo = z.bocadillo; viejo.classList.add("fuera"); setTimeout(function () { viejo.remove(); }, 220); }
@@ -1610,7 +1755,7 @@ body::before{background:linear-gradient(var(--veil),var(--veil)),#2f7a58 !import
   var rt;
   function onResize() { clearTimeout(rt); rt = setTimeout(build, 200); }
   window.addEventListener("resize", onResize);
-  window.__gradasStop = function () { clearTimeout(rt); window.removeEventListener("resize", onResize); limpiar(); };
+  window.__gradasStop = function () { clearTimeout(rt); window.removeEventListener("resize", onResize); document.removeEventListener("visibilitychange", onVisible); limpiar(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();
 })();
 </script>

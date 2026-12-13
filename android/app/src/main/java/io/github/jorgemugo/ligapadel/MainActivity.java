@@ -54,9 +54,14 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 String url = request.getUrl().toString();
                 if (url.startsWith(home)) return false;          // la propia app
-                try {                                             // cualquier otro enlace: en el navegador
-                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-                } catch (ActivityNotFoundException ignored) { }
+                // Cualquier otro enlace se abre fuera, pero solo si es https o de correo: nunca intent:, file:,
+                // javascript: ni otros esquemas que podrían abrir otras apps o archivos del móvil.
+                String scheme = request.getUrl().getScheme();
+                if ("https".equalsIgnoreCase(scheme) || "mailto".equalsIgnoreCase(scheme)) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                    } catch (ActivityNotFoundException ignored) { }
+                }
                 return true;
             }
 
@@ -74,7 +79,7 @@ public class MainActivity extends Activity {
         String html = "<!DOCTYPE html><html lang='es'><head><meta name='viewport' content='width=device-width,initial-scale=1'>"
             + "<style>body{font:17px -apple-system,Roboto,sans-serif;display:flex;min-height:90vh;align-items:center;justify-content:center;"
             + "text-align:center;padding:24px;color:#333;background:#F2F2F7}@media(prefers-color-scheme:dark){body{background:#000;color:#eee}}"
-            + "a{display:inline-block;margin-top:18px;padding:12px 22px;border-radius:12px;background:#1E9E5A;color:#fff;text-decoration:none;font-weight:600}</style>"
+            + "a{display:inline-block;margin-top:18px;padding:12px 22px;border-radius:12px;background:#157A45;color:#fff;text-decoration:none;font-weight:600}</style>"
             + "</head><body><div><div style='font-size:44px'>📡</div><p>" + getString(R.string.sin_conexion) + "</p>"
             + "<a href='" + home + "'>Reintentar</a></div></body></html>";
         web.loadDataWithBaseURL(null, html, "text/html", "utf-8", null);

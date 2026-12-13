@@ -4,9 +4,15 @@ import { httpError } from "./util.mjs";
 
 export const SCHEMA = 2;
 const ID_RE = /^[A-Za-z0-9_\-.~:@+]{1,100}$/;
+// Nombres que en JavaScript tienen un significado especial en los objetos: nunca se aceptan como identificador
+// (evita que unos datos manipulados cambien el comportamiento de los objetos de la app: «prototype pollution»).
+const RESERVED = new Set(["__proto__", "constructor", "prototype"]);
+export const validId = (x) => ID_RE.test(x) && !RESERVED.has(x);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_PLAYERS = 200, MAX_MATCHES = 20000, MAX_RECENT_OPS = 1000;
-export const MATCH_POLICIES = ["admin", "propuesta", "directo"];
+// Sin roles: todos los miembros del grupo pueden hacer lo mismo.
+// «propuesta» = el partido cuenta cuando lo confirma alguien distinto de quien lo registró; «directo» = cuenta al momento.
+export const MATCH_POLICIES = ["propuesta", "directo"];
 export const DEFAULT_SETTINGS = { k: 32, bonus: 0.25, balanced: true, matchPolicy: "directo" };
 
 export const emptyState = () => ({ schema: SCHEMA, rev: 0, players: {}, matches: {}, settings: { ...DEFAULT_SETTINGS }, recentOps: [] });
@@ -20,8 +26,8 @@ export function migrate(raw, now = Date.now()) {
   if (!s.schema || s.schema < 2) {
     const out = emptyState();
     out.rev = Number(s.rev) || 0;
-    for (const [id, p] of Object.entries(s.players || {})) { try { out.players[id] = cleanPlayer(p, null); } catch { out.players[id] = legacyPlayer(p); } }
-    for (const [id, m] of Object.entries(s.matches || {})) out.matches[id] = legacyMatch(m);
+    for (const [id, p] of Object.entries(s.players || {})) { if (!validId(id)) continue; try { out.players[id] = cleanPlayer(p, null); } catch { out.players[id] = legacyPlayer(p); } }
+    for (const [id, m] of Object.entries(s.matches || {})) if (validId(id)) out.matches[id] = legacyMatch(m);
     out.settings = cleanSettings({ ...DEFAULT_SETTINGS, ...(s.settings || {}) });
     out.migratedFrom = 1; out.migratedAt = now;
     s = out;
@@ -49,8 +55,8 @@ function legacyMatch(m) {
 export function fromBackup(d) {
   const s = emptyState();
   if (!d || typeof d !== "object") return s;
-  for (const p of Array.isArray(d.players) ? d.players : []) if (p && ID_RE.test(String(p.id))) s.players[String(p.id)] = legacyPlayer(p);
-  for (const m of Array.isArray(d.matches) ? d.matches : []) if (m && ID_RE.test(String(m.id))) s.matches[String(m.id)] = legacyMatch(m);
+  for (const p of Array.isArray(d.players) ? d.players : []) if (p && validId(String(p.id))) s.players[String(p.id)] = legacyPlayer(p);
+  for (const m of Array.isArray(d.matches) ? d.matches : []) if (m && validId(String(m.id))) s.matches[String(m.id)] = legacyMatch(m);
   if (d.settings && typeof d.settings === "object") s.settings = cleanSettings({ ...DEFAULT_SETTINGS, ...d.settings });
   return s;
 }
@@ -80,7 +86,7 @@ export function cleanMatchCore(d) {
   const date = String(d.date || "");
   if (!DATE_RE.test(date) || isNaN(Date.parse(date + "T00:00:00Z"))) throw httpError(400, "Fecha no válida.");
   const ids = ["a1", "a2", "b1", "b2"].map(k => String(d[k] || ""));
-  if (!ids.every(x => ID_RE.test(x))) throw httpError(400, "Faltan jugadores.");
+  if (!ids.every(x => validId(x))) throw httpError(400, "Faltan jugadores.");
   if (new Set(ids).size !== 4) throw httpError(400, "Un jugador no puede estar dos veces en el mismo partido.");
   const setsA = Number(d.setsA), setsB = Number(d.setsB);
   if (![setsA, setsB].every(x => Number.isInteger(x) && x >= 0 && x <= 7)) throw httpError(400, "Los sets deben estar entre 0 y 7.");
@@ -97,12 +103,11 @@ export function cleanSettings(d) {
 }
 
 /* ---------- Operaciones con permisos ---------- */
-// actor: { id, role, playerId }. Las rutas son las mismas que usa la app: players/<id>, matches/<id>, config/settings.
+// actor: { id, playerId }. Todos los usuarios activos tienen los mismos permisos. Las rutas son las mismas que usa la app: players/<id>, matches/<id>, config/settings.
 // Devuelve { state, changes } (changes = lista para el registro de auditoría).
 export function applyOps(state, ops, actor, { now = Date.now(), opId = null } = {}) {
   if (!Array.isArray(ops) || ops.length === 0 || ops.length > 500) throw httpError(400, "Operaciones no válidas");
   if (!actor || !actor.id) throw httpError(401, "Inicia sesión para continuar.");
-  const isAdmin = actor.role === "admin";
   const next = { ...state, rev: (state.rev || 0) + 1, players: { ...state.players }, matches: { ...state.matches }, settings: { ...state.settings } };
   const changes = [];
   const used = (pid) => Object.values(next.matches).some(m => [m.a1, m.a2, m.b1, m.b2].includes(pid));
@@ -111,7 +116,6 @@ export function applyOps(state, ops, actor, { now = Date.now(), opId = null } = 
     if (!o || typeof o.path !== "string" || !["set", "delete", "confirm", "import"].includes(o.op)) throw httpError(400, "Operación no válida");
 
     if (o.op === "import") {
-      if (!isAdmin) throw httpError(403, "Solo el administrador puede restaurar copias de seguridad.");
       const b = fromBackup(o.data);
       let np = 0, nm = 0;
       for (const [id, p] of Object.entries(b.players)) { next.players[id] = { ...p, createdAt: p.createdAt || now }; np++; }
@@ -122,7 +126,6 @@ export function applyOps(state, ops, actor, { now = Date.now(), opId = null } = 
     }
 
     if (o.path === "config/settings") {
-      if (!isAdmin) throw httpError(403, "Solo el administrador puede cambiar los ajustes.");
       if (o.op !== "set") throw httpError(400, "Operación no válida");
       const before = next.settings;
       next.settings = cleanSettings({ ...next.settings, ...obj(o.data) });
@@ -131,13 +134,12 @@ export function applyOps(state, ops, actor, { now = Date.now(), opId = null } = 
     }
 
     const m = /^(players|matches)\/(.+)$/.exec(o.path);
-    if (!m || !ID_RE.test(m[2])) throw httpError(400, "Ruta no válida");
+    if (!m || !validId(m[2])) throw httpError(400, "Ruta no válida");
     const [, col, id] = m;
 
     if (col === "players") {
       const prev = next.players[id];
       if (o.op === "delete") {
-        if (!isAdmin) throw httpError(403, "Solo el administrador puede borrar jugadores.");
         if (!prev) continue;
         if (used(id)) throw httpError(409, "Ese jugador tiene partidos registrados y no se puede borrar.");
         delete next.players[id];
@@ -146,11 +148,6 @@ export function applyOps(state, ops, actor, { now = Date.now(), opId = null } = 
       }
       if (o.op !== "set") throw httpError(400, "Operación no válida");
       const p = cleanPlayer(o.data, prev);
-      if (!isAdmin) {
-        // Un jugador solo puede marcar quién juega hoy (para organizar el partido).
-        const onlyToday = prev && p.name === prev.name && p.initialElo === prev.initialElo && p.sortIndex === prev.sortIndex;
-        if (!onlyToday) throw httpError(403, "Solo el administrador puede modificar jugadores.");
-      }
       const dup = Object.entries(next.players).some(([oid, q]) => oid !== id && q.name.toLowerCase() === p.name.toLowerCase());
       if (dup) throw httpError(409, "Ya hay un jugador con ese nombre.");
       next.players[id] = p;
@@ -163,7 +160,6 @@ export function applyOps(state, ops, actor, { now = Date.now(), opId = null } = 
     const policy = next.settings.matchPolicy || DEFAULT_SETTINGS.matchPolicy;
     if (o.op === "delete") {
       if (!prev) continue;
-      if (!isAdmin && prev.createdBy !== actor.id) throw httpError(403, "Solo quien registró el partido o el administrador pueden borrarlo.");
       delete next.matches[id];
       changes.push({ action: "match.delete", target: id, before: prev });
       continue;
@@ -171,10 +167,7 @@ export function applyOps(state, ops, actor, { now = Date.now(), opId = null } = 
     if (o.op === "confirm") {
       if (!prev) throw httpError(404, "Ese partido ya no existe.");
       if (prev.status !== "pending") continue;                              // ya confirmado: no se repite
-      if (!isAdmin) {
-        const rival = rivalTeamOf(prev, prev.createdByPlayer);
-        if (!actor.playerId || !rival.includes(actor.playerId)) throw httpError(403, "Solo un jugador de la pareja rival o el administrador puede confirmar este resultado.");
-      }
+      if (prev.createdBy === actor.id) throw httpError(403, "Tu propio resultado lo tiene que confirmar otra persona del grupo.");
       next.matches[id] = { ...prev, status: "confirmed", confirmedBy: actor.id, confirmedAt: now };
       changes.push({ action: "match.confirm", target: id, before: prev, after: next.matches[id] });
       continue;
@@ -184,12 +177,10 @@ export function applyOps(state, ops, actor, { now = Date.now(), opId = null } = 
     for (const k of ["a1", "a2", "b1", "b2"]) if (!next.players[core[k]]) throw httpError(400, "Uno de los jugadores no existe.");
     let rec;
     if (!prev) {
-      if (!isAdmin && policy === "admin") throw httpError(403, "Solo el administrador puede registrar partidos.");
-      const status = isAdmin || policy === "directo" ? "confirmed" : "pending";
+      const status = policy === "propuesta" ? "pending" : "confirmed";
       rec = { ...core, createdAt: now, status, createdBy: actor.id, createdByPlayer: actor.playerId || null, updatedBy: null, updatedAt: null,
               confirmedBy: status === "confirmed" ? actor.id : null, confirmedAt: status === "confirmed" ? now : null, season: null };
     } else {
-      if (!isAdmin && prev.createdBy !== actor.id) throw httpError(403, "Solo quien registró el partido o el administrador pueden corregirlo.");
       rec = { ...prev, ...core, updatedBy: actor.id, updatedAt: now };
     }
     next.matches[id] = rec;
@@ -199,12 +190,6 @@ export function applyOps(state, ops, actor, { now = Date.now(), opId = null } = 
   if (Object.keys(next.players).length > MAX_PLAYERS || Object.keys(next.matches).length > MAX_MATCHES) throw httpError(413, "Demasiados datos");
   if (opId) next.recentOps = [[opId, now], ...(state.recentOps || [])].slice(0, MAX_RECENT_OPS);
   return { state: next, changes };
-}
-
-function rivalTeamOf(m, creatorPlayer) {
-  if ([m.a1, m.a2].includes(creatorPlayer)) return [m.b1, m.b2];
-  if ([m.b1, m.b2].includes(creatorPlayer)) return [m.a1, m.a2];
-  return [m.a1, m.a2, m.b1, m.b2];        // lo registró alguien que no jugó: vale cualquiera de los cuatro
 }
 
 /** Estado que se envía al navegador (sin datos internos). */

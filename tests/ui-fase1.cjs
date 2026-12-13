@@ -1,12 +1,13 @@
-// Fase 1: estadísticas comparadas con un cálculo de referencia independiente (tests/fixtures-stats-gen.py)
-// y ELO comparado con el motor de la versión original. Requiere: DEV_DATA=memoria npm run dev
+// Fase 1: estadísticas comparadas con un cálculo de referencia independiente (tests/fixtures-stats-gen.mjs)
+// y ELO comparado con el motor de la versión original (opcional, ORIG=ruta/al/app.html antiguo).
+// Requiere: build local con SIN_CIFRAR=1 y `npm run dev` recién arrancado (datos vacíos). Ver CLAUDE.md.
 const { chromium } = require("playwright");
-const fs = require("fs"), vm = require("vm"), path = require("path");
-const BASE = process.env.BASE || "http://localhost:8888/sin-cifrar";
-const SHOTS = process.env.SHOTS || "/tmp";
+const fs = require("fs"), vm = require("vm"), path = require("path"), os = require("os");
+const BASE = process.env.BASE || "http://localhost:8888/sin-cifrar.html";
+const SHOTS = process.env.SHOTS || os.tmpdir();
 const ORIG = process.env.ORIG;   // app.html de la versión anterior (opcional)
 // las fechas de los partidos se generan respecto a hoy, así que la referencia se recalcula en cada ejecución
-require("child_process").execFileSync("python3", [path.join(__dirname, "fixtures-stats-gen.py")]);
+require("child_process").execFileSync(process.execPath, [path.join(__dirname, "fixtures-stats-gen.mjs")]);
 const { backup, ref } = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures-stats.json"), "utf8"));
 const ok = (c, m) => { if (!c) throw new Error("FALLO: " + m); console.log("✓", m); };
 const close = (a, b) => Math.abs(a - b) < 1e-6;
@@ -42,7 +43,7 @@ const close = (a, b) => Math.abs(a - b) < 1e-6;
   // pantallas
   await pg.click('nav >> text=Estadísticas'); await pg.waitForSelector('.lb');
   ok(await pg.locator('.lb').count() === 8, "8 clasificaciones en Estadísticas");
-  await pg.screenshot({ path: SHOTS + "/f1-estadisticas.png", fullPage: true });
+  await pg.screenshot({ path: path.join(SHOTS, "f1-estadisticas.png"), fullPage: true });
   await pg.selectOption('[data-input=statPeriod]', "30d"); await pg.waitForTimeout(200);
   const lead = await pg.textContent('.lb >> nth=0');
   const exp30 = Object.entries(ref.periods["30d"]).sort((a, b) => b[1].wins - a[1].wins)[0];
@@ -52,10 +53,10 @@ const close = (a, b) => Math.abs(a - b) < 1e-6;
   ok(await pg.locator('.sheet .chart svg').count() === 1, "ficha: gráfica del periodo");
   const txt = await pg.textContent('.sheet');
   ok(txt.includes("Mejor compañero") && txt.includes("Rival favorito") && txt.includes("Rival más duro") && txt.includes("Máximo"), "ficha: compañero, rivales y ELO máximo");
-  await pg.screenshot({ path: SHOTS + "/f1-ficha.png", fullPage: false });
+  await pg.screenshot({ path: path.join(SHOTS, "f1-ficha.png"), fullPage: false });
   await pg.click('[data-act=close]');
   await pg.setViewportSize({ width: 1440, height: 900 }); await pg.waitForTimeout(500);
-  await pg.screenshot({ path: SHOTS + "/f1-escritorio.png" });
+  await pg.screenshot({ path: path.join(SHOTS, "f1-escritorio.png") });
   ok(errs.length === 0, "sin errores de JavaScript " + JSON.stringify(errs));
   await b.close();
 })().catch(e => { console.error(e.message); process.exit(1); });

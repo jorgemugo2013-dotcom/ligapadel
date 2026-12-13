@@ -1,9 +1,9 @@
-// /api/auth/*: identificación del dispositivo. La primera persona que entra es la administradora.
+// /api/auth/*: identificación del dispositivo. No hay roles: todos los miembros del grupo pueden hacer lo mismo.
 import { db } from "./lib/kv.mjs";
 import { json, readBody, checkWriteOrigin, handleError, httpError, newId, clientIp, sha256 } from "./lib/util.mjs";
 import {
   loadUsers, mutateUsers, publicUser, findUserByName, cleanName, nameKey, deviceHash, deviceHeader, newDeviceToken,
-  requireUser, rateLimit, uaShort, shortId, activeAdmins
+  requireUser, rateLimit, uaShort, shortId, anyActiveDevice
 } from "./lib/auth.mjs";
 import { audit } from "./lib/audit.mjs";
 import { mutateLeague } from "./lib/league.mjs";
@@ -40,15 +40,14 @@ export default async (req, context) => {
         const taken = findUserByName(doc, name);
         if (taken) {
           if (!body.claim) throw httpError(409, `Ya hay alguien llamado ${taken.displayName}.`, { nameTaken: true, name: taken.displayName });
-          if (taken.active === false) throw httpError(403, "Ese usuario está desactivado. Habla con el administrador.");
-          // Si es el único administrador y no le queda ningún dispositivo, se aprueba solo (si no, nadie podría administrar).
-          const hasDevices = Object.values(doc.devices).some(d => d.userId === taken.id && d.status === "active");
-          const lockedOutAdmin = taken.role === "admin" && !hasDevices && activeAdmins(doc).length === 1;
-          doc.devices[hash] = { status: lockedOutAdmin ? "active" : "pending", userId: taken.id, createdAt: now, lastSeenAt: now, ua };
-          return { value: doc, result: lockedOutAdmin ? { user: taken, claimed: true } : { pending: true, name: taken.displayName } };
+          if (taken.active === false) throw httpError(403, "Ese usuario está desactivado. Habla con alguien del grupo.");
+          // Lo aprueba cualquier otro dispositivo activo del grupo. Solo si no queda ninguno activo (nadie podría aprobarlo)
+          // se aprueba solo.
+          const nobody = !anyActiveDevice(doc);
+          doc.devices[hash] = { status: nobody ? "active" : "pending", userId: taken.id, createdAt: now, lastSeenAt: now, ua };
+          return { value: doc, result: nobody ? { user: taken, claimed: true } : { pending: true, name: taken.displayName } };
         }
-        const first = Object.keys(doc.users).length === 0;
-        const u = { id: newId(), displayName: name, role: first ? "admin" : "jugador", playerId: null, active: true, createdAt: now, lastSeenAt: now };
+        const u = { id: newId(), displayName: name, playerId: null, active: true, createdAt: now, lastSeenAt: now };
         doc.users[u.id] = u;
         doc.devices[hash] = { status: "active", userId: u.id, createdAt: now, lastSeenAt: now, ua };
         return { value: doc, result: { user: u, created: true } };
@@ -61,7 +60,7 @@ export default async (req, context) => {
       let user = out.user;
       if (out.created) {
         user = await linkPlayer(store, user);
-        await audit(store, { id: user.id, username: user.displayName }, [{ action: user.role === "admin" ? "user.first-admin" : "user.register", target: user.id, after: { name: user.displayName, role: user.role } }]);
+        await audit(store, { id: user.id, username: user.displayName }, [{ action: "user.register", target: user.id, after: { name: user.displayName } }]);
       } else if (out.claimed) {
         await audit(store, { id: user.id, username: user.displayName }, [{ action: "device.auto-approve", target: user.id }]);
       }
@@ -88,7 +87,6 @@ export default async (req, context) => {
         const hash = Object.keys(doc.devices).find(h => shortId(h) === id && doc.devices[h].status === "pending");
         if (!hash) throw httpError(404, "Esa petición ya no existe.");
         const d = doc.devices[hash];
-        if (user.role !== "admin" && d.userId !== user.id) throw httpError(403, "Solo esa persona o el administrador pueden aprobarlo.");
         if (body.approve) doc.devices[hash] = { ...d, status: "active", approvedBy: user.id, approvedAt: Date.now() };
         else delete doc.devices[hash];
         return { value: doc, result: { userId: d.userId, name: doc.users[d.userId] && doc.users[d.userId].displayName } };
@@ -125,4 +123,3 @@ async function linkPlayer(store, user) {
   });
 }
 
-export const config = { path: "/api/auth/*" };

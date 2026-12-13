@@ -4,7 +4,7 @@ Ranking ELO de pádel por parejas para un grupo privado de amigos.
 
 - **iPhone:** web en GitHub Pages, instalable en la pantalla de inicio.
 - **Android:** app (APK) que abre esa misma web a pantalla completa.
-- **Datos:** en el repositorio **privado** `datos_liga_padel`. Los dos móviles leen y escriben ahí, así que están siempre sincronizados (cada 5 s).
+- **Datos:** en el repositorio **privado** `datos_liga_padel`. Los dos móviles leen y escriben ahí, así que están siempre sincronizados (cada 15 s, y al momento al volver a abrir la app).
 
 ```
 ligapadel (público)                         datos_liga_padel (privado)
@@ -62,7 +62,7 @@ En **Settings → Secrets and variables → Actions → New repository secret**,
 ### 5. Pasar los datos desde Netlify
 
 1. En la web de Netlify: **Ajustes → Copia de seguridad → Copiar**. Guarda el texto.
-2. **Entra tú el primero** en la web nueva (el primero que escribe su nombre es el administrador).
+2. **Entra** en la web nueva con tu nombre. No hay administrador: todos los del grupo pueden hacer lo mismo.
 3. **Ajustes → Copia de seguridad → Restaurar**: pega el texto y comprueba el ranking.
 4. Pasa a tus amigos el enlace, la contraseña del grupo y el APK. Cada uno entra con su nombre, igual que antes, y queda vinculado a su ficha de jugador.
 5. Cuando todo cuadre, borra el sitio de Netlify (**Site configuration → Delete site**).
@@ -86,7 +86,8 @@ Casi nunca hace falta actualizar el APK: la app abre la web, así que los cambio
 - **Token mínimo.** Solo sirve para leer y escribir contenido en `datos_liga_padel`: no puede tocar el código, la web ni otros repositorios.
 - **Contraseña recordada sin exponerla.** «Recordar en este dispositivo» guarda la clave como **no exportable** (IndexedDB): ningún script puede leerla, solo usarla.
 - **Dispositivos identificados.** Cada móvil tiene un identificador secreto aleatorio de 256 bits. En los datos solo se guarda su huella (SHA-256).
-- **Permisos y validación.** Los permisos (administrador o jugador), la validación de datos y la aprobación de dispositivos nuevos funcionan igual que en la versión de Netlify.
+- **Validación y dispositivos.** No hay roles: todos pueden hacer lo mismo. Se validan los datos (nombres, sets de 0 a 7, fechas, identificadores) y un móvil nuevo que quiere entrar con un nombre ya usado lo tiene que aprobar alguien del grupo.
+- **Copias automáticas.** Cada lunes, el repositorio de datos guarda una copia en zip en sus «Releases» (se conservan 26).
 - **Cambios trazables.** Cada cambio es un commit en `datos_liga_padel`. Se puede ver quién cambió qué y **recuperar cualquier versión anterior** desde el historial de GitHub.
 - **Política de seguridad de contenido (CSP).** La app solo puede conectarse a la propia web y a `api.github.com`.
 - **El service worker no guarda datos.** Nunca guarda en caché peticiones a GitHub.
@@ -101,11 +102,13 @@ Casi nunca hace falta actualizar el APK: la app abre la web, así que los cambio
 
 ```bash
 npm install
-npm test                                   # pruebas de reglas, permisos y almacén de GitHub
+npm test                                   # pruebas de reglas, ELO, emparejamiento y almacén de GitHub
 GROUP_PASSWORD=prueba-local-1234 DATA_TOKEN=local DATA_REPO=yo/datos \
   API_BASE=http://localhost:8899 SIN_CIFRAR=1 npm run build
 npm run dev                                # web en :8888 y GitHub simulado en :8899
-node tests/ui-sync.cjs                     # dos móviles (iPhone y Android) sincronizándose
+npm run test:ui                            # con el servidor recién arrancado: dos móviles sincronizándose y estadísticas
 ```
+
+La primera vez, para las pruebas de interfaz: `npx playwright install chromium`.
 
 Para simular un GitHub lento o con caché: `FAKE_LATENCY_MS=300 FAKE_STALE_MS=2500 npm run dev`.
