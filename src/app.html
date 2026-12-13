@@ -153,7 +153,8 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-
 nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:500;color:var(--muted);padding:4px 0}
 nav.tabs button svg{width:26px;height:26px}
 nav.tabs button.on{color:var(--accent)}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--sb));background:rgba(30,30,30,.92);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:40;max-width:90%;text-align:center;animation:fade .2s}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--sb));background:rgba(30,30,30,.92);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:40;max-width:90%;text-align:center;animation:fade .2s;display:flex;align-items:center;gap:12px}
+.toast .tbtn{color:#7EE2A8;font-weight:700;min-height:44px;padding:0 6px;font-size:15px}
 .loading{padding:80px 20px;text-align:center;color:var(--muted)}
 .authwrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:calc(24px + var(--st)) 16px calc(24px + var(--sb))}
 .authcard{width:100%;max-width:380px;background:var(--card);border-radius:22px;padding:26px 20px;box-shadow:0 10px 40px rgba(0,0,0,.25);text-align:center}
@@ -459,10 +460,12 @@ const fmtShort = s => parseDay(s).toLocaleDateString("es-ES", { day: "numeric", 
 const fmtLong = s => { const t = parseDay(s).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); return t.charAt(0).toUpperCase() + t.slice(1); };
 const num = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
 
-function toast(msg) {
+// action (opcional): { label, act, id } → botón dentro del aviso (p. ej. «Deshacer»); entonces dura 10 s.
+function toast(msg, action) {
   const el = document.getElementById("toast");
-  el.innerHTML = '<div class="toast">' + esc(msg) + "</div>";
-  clearTimeout(toast.t); toast.t = setTimeout(() => el.innerHTML = "", 2600);
+  el.innerHTML = '<div class="toast" role="status">' + esc(msg) +
+    (action ? ` <button class="tbtn" data-act="${esc(action.act)}" data-id="${esc(action.id || "")}">${esc(action.label)}</button>` : "") + "</div>";
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.innerHTML = "", action ? 10000 : 2600);
 }
 
 /* Datos saneados (los datos compartidos no son de confianza) */
@@ -632,6 +635,20 @@ function vRanking(C) {
 }
 
 /* ---- Partidos ---- */
+// Último partido que registré yo en las últimas 24 h (lo que se puede deshacer con un toque)
+function myLastMatch() {
+  if (!S.me) return null;
+  const since = Date.now() - 24 * 3600e3;
+  return Object.values(S.matches).filter(m => m.createdBy === S.me.id && m.createdAt >= since).sort((a, b) => b.createdAt - a.createdAt)[0] || null;
+}
+function undoCard(names) {
+  const m = myLastMatch();
+  if (!m) return "";
+  const t = `${esc(names[m.a1] || "?")} y ${esc(names[m.a2] || "?")} ${m.setsA}-${m.setsB} ${esc(names[m.b1] || "?")} y ${esc(names[m.b2] || "?")}`;
+  if (S.ui.confirmUndo) return `<div class="card" style="padding:14px;margin-top:6px"><b>¿Deshacer tu último partido?</b><div class="sub" style="margin-top:4px">${t} (${fmtShort(m.date)}). Se borrará y el ELO de todos se recalculará.</div>
+    <div class="btnrow"><button class="btn sec" data-act="undoCancel">Cancelar</button><button class="btn danger solid" data-act="undoLast">Deshacer</button></div></div>`;
+  return `<div class="btnrow" style="margin-top:6px"><button class="btn sec" data-act="undoAsk">↶ Deshacer mi último partido</button></div><div class="section-foot">${t}</div>`;
+}
 function matchRow(r, names, highlight) {
   const m = r.m;
   let badge;
@@ -659,6 +676,7 @@ function vPartidos(C) {
   const can = C.players.length >= 4 && canCreateMatch();
   let h = header("Partidos", can ? `<button class="iconbtn" data-act="newMatch" aria-label="Nuevo partido">+</button>` : "") + "<main>" + staleBanner();
   const names = namesOf(C);
+  h += undoCard(names);
   if (C.pending.length) {
     h += `<div class="section-title">Pendientes de confirmar (${C.pending.length})</div><div class="card">` + C.pending.map(m => pendingRow(m, names)).join("") + `</div>
       <div class="section-foot">No cuentan para el ranking hasta que se confirman.</div>`;
@@ -1259,7 +1277,24 @@ const A = {
     const m = cleanMatch(f.id || uid(), { ...(prev || {}), ...f, createdAt: prev ? prev.createdAt : Date.now(),
       status: pending ? "pending" : "confirmed", createdBy: prev ? prev.createdBy : S.me.id, createdByPlayer: prev ? prev.createdByPlayer : myPlayer() });
     closeSheet();
-    if (await Store.putMatch(m)) toast(pending ? "Guardado. Queda pendiente de confirmar." : "Partido guardado");
+    // Partido nuevo: durante 10 s se puede deshacer desde el aviso
+    const undo = prev ? null : { label: "Deshacer", act: "undoMatch", id: m.id };
+    const saving = Store.putMatch(m);
+    toast(pending ? "Guardado. Queda pendiente de confirmar." : "Partido guardado", undo);
+    await saving;
+  },
+  async undoMatch(d) {
+    document.getElementById("toast").innerHTML = "";
+    if (!S.matches[d.id]) return;
+    if (await Store.delMatch(d.id)) toast("Partido deshecho");
+  },
+  undoAsk() { S.ui.confirmUndo = true; render(); },
+  undoCancel() { S.ui.confirmUndo = false; render(); },
+  async undoLast() {
+    S.ui.confirmUndo = false;
+    const m = myLastMatch();
+    if (m && await Store.delMatch(m.id)) toast("Partido deshecho. El ELO se ha recalculado.");
+    else render();
   },
   async confirmMatch(d) { if (sheet) closeSheet(); if (await Store.confirmMatch(d.id)) toast("Resultado confirmado. Ya cuenta para el ranking."); },
   mdelAsk() { sheet.f.confirmDelete = true; renderSheet(compute()); },
