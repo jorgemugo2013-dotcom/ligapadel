@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Tema" parent="@android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:statusBarColor">#1E9E5A</item>
+        <!-- Mismos colores que la web: barra de estado gris clara (como la cabecera) e iconos oscuros -->
+        <item name="android:statusBarColor">#F2F2F7</item>
+        <item name="android:windowLightStatusBar">true</item>
         <item name="android:navigationBarColor">#F2F2F7</item>
-        <item name="android:windowBackground">@android:color/white</item>
-        <item name="android:colorAccent">#1E9E5A</item>
+        <!-- Verde de la pista mientras carga: sin destello blanco -->
+        <item name="android:windowBackground">@color/fondo_pista</item>
+        <item name="android:colorAccent">#157A45</item>
     </style>
 </resources>
