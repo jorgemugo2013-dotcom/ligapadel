@@ -41,3 +41,9 @@ export function request(method, path, body) {
 }
 
 export function forgetDevice() { setDevice(""); }
+
+/** Cupo de peticiones a GitHub que le queda al token ({ remaining, reset }), si se conoce. */
+export function rateInfo() {
+  const s = globalThis.__PADEL_STORE__;
+  return s && typeof s.rate === "function" ? s.rate() : { remaining: null, reset: null };
+}

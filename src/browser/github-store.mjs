@@ -28,6 +28,7 @@ export function githubStore(cfg) {
   const api = (cfg.api || "https://api.github.com").replace(/\/$/, "");
   const doFetch = cfg.fetch || ((...a) => fetch(...a));
   const cache = new Map();            // key → { etag, sha, data }
+  let rate = { remaining: null, reset: null };   // cupo de peticiones a GitHub que le queda al token
   const superseded = new Map();       // key → Set de SHA que este móvil ya ha sustituido (lecturas atrasadas de GitHub)
   const base = `${api}/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/`;
   const fileUrl = (key) => {
@@ -43,11 +44,12 @@ export function githubStore(cfg) {
     let r;
     try { r = await doFetch(url, { cache: "no-store", ...opts }); }
     catch (e) { throw httpError(503, "No hay conexión con GitHub. Revisa tu conexión a internet."); }
-    if (r.status === 401) throw httpError(503, "La clave de acceso a los datos no es válida o ha caducado. Avisa al administrador.");
+    const left = r.headers.get("x-ratelimit-remaining"), reset = r.headers.get("x-ratelimit-reset");
+    if (left !== null && left !== "") rate = { remaining: Number(left), reset: reset ? Number(reset) * 1000 : null };
+    if (r.status === 401) throw httpError(503, "La clave de acceso a los datos no es válida o ha caducado. Avisa a quien gestiona la app.");
     if (r.status === 403 || r.status === 429) {
-      const left = r.headers.get("x-ratelimit-remaining");
       if (left === "0" || r.status === 429) throw httpError(503, "Demasiadas peticiones a GitHub en poco tiempo. Espera un minuto.");
-      throw httpError(503, "La clave de acceso a los datos no tiene permiso sobre el repositorio. Avisa al administrador.");
+      throw httpError(503, "La clave de acceso a los datos no tiene permiso sobre el repositorio. Avisa a quien gestiona la app.");
     }
     return r;
   }
@@ -78,6 +80,7 @@ export function githubStore(cfg) {
 
   return {
     kind: "github",
+    rate() { return { ...rate }; },
     async getWithMetadata(key) {
       const e = await readRaw(key);
       return e.sha ? { data: structuredClone(e.data), etag: e.sha, metadata: {} } : null;
@@ -110,6 +113,5 @@ export function githubStore(cfg) {
       await call(fileUrl(key), { method: "DELETE", headers: headers({ "content-type": "application/json" }), body: JSON.stringify(body) });
       cache.delete(key);
     },
-    async list() { return { blobs: [] }; }       // el código actual no lo usa
   };
 }

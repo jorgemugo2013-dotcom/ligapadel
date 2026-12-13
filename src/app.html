@@ -227,13 +227,26 @@ const API = {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const newOpId = () => (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).slice(0, 40);
 
-/* Sincronización: lee cada 5 s y envía los cambios de uno en uno.
+/* Sincronización: lee cada 15 s (más despacio si a GitHub le queda poco cupo) y envía los cambios de uno en uno.
    Cada envío lleva un identificador único: si se repite por un corte de red, el servidor no lo aplica dos veces. */
 // Los cambios pendientes se guardan también en el móvil: si se cierra la app antes de que lleguen a GitHub,
 // se envían al volver a abrirla (el identificador de operación evita aplicarlos dos veces).
 const PENDING_LS = "padel-liga-pendientes";
 const Sync = {
-  queue: [], flushing: false, pollTimer: null, started: false,
+  queue: [], flushing: false, pollTimer: null, started: false, fails: 0,
+  // Cada cuánto se leen los datos. Si al token le quedan pocas peticiones a GitHub, se espera más.
+  pollEvery() {
+    let left = null;
+    try { left = PadelBackend.rateInfo().remaining; } catch (e) {}
+    if (left !== null && left < 200) return 120000;
+    if (left !== null && left < 800) return 60000;
+    return 15000;
+  },
+  schedulePoll() {
+    clearTimeout(this.pollTimer);
+    if (!this.started) return;
+    this.pollTimer = setTimeout(() => { if (!document.hidden) this.poll(); this.schedulePoll(); }, this.pollEvery());
+  },
   persist() {
     try {
       const items = this.queue.concat(this.current ? [this.current] : []).map(i => ({ ops: i.ops, opId: i.opId, user: S.me && S.me.id }));
@@ -249,9 +262,9 @@ const Sync = {
       if (mine.length) { this.queue.push(...mine.map(i => ({ ops: i.ops, opId: i.opId, resolve() {}, reject() {} }))); this.flush(); }
     } catch (e) {}
     this.poll();
-    this.pollTimer = setInterval(() => { if (!document.hidden) this.poll(); }, 5000);
+    this.schedulePoll();
   },
-  stop() { clearInterval(this.pollTimer); this.started = false; this.queue = []; },
+  stop() { clearTimeout(this.pollTimer); clearTimeout(this.retryT); this.started = false; this.queue = []; },
   async poll() {
     if (!this.started || this.flushing || this.queue.length) return;
     try { const d = await API.req("GET", "/api/data"); if (!this.flushing && !this.queue.length) applyServer(d); }
@@ -267,19 +280,19 @@ const Sync = {
       const item = this.queue.shift();
       this.current = item; this.persist(); render();
       try {
-        let res;
-        try { res = await API.req("POST", "/api/data", { opId: item.opId, ops: item.ops }); }
-        catch (e) {
-          if (e.status === 0 || e.status === 409 || e.status >= 500) { await sleep(800); res = await API.req("POST", "/api/data", { opId: item.opId, ops: item.ops }); }
-          else throw e;
-        }
-        this.current = null; this.persist();
+        const res = await API.req("POST", "/api/data", { opId: item.opId, ops: item.ops });
+        this.current = null; this.fails = 0; this.persist();
         applyServer(res); item.resolve(res);
       } catch (e) {
-        if (e.status === 0) {                       // sin conexión: se queda pendiente y se reintenta más tarde
+        // Sin conexión, GitHub caído o choque con otro móvil que guardaba a la vez: el cambio NO se pierde.
+        // Se queda el primero de la cola y se reintenta con esperas cada vez más largas (2 s, 4 s, 8 s… hasta 1 min).
+        // Es seguro repetirlo: el identificador de operación evita que se aplique dos veces.
+        const transient = e.status === 0 || e.status >= 500 || (e.status === 409 && e.body && e.body.retry);
+        if (transient) {
           this.queue.unshift(item); this.current = null; this.persist(); this.flushing = false;
+          this.fails++;
           handleApiError(e, true); render();
-          clearTimeout(this.retryT); this.retryT = setTimeout(() => this.flush(), 15000);
+          clearTimeout(this.retryT); this.retryT = setTimeout(() => this.flush(), Math.min(60000, 1000 * 2 ** this.fails));
           return;
         }
         this.current = null; this.persist();
@@ -293,7 +306,7 @@ const Sync = {
 };
 window.addEventListener("beforeunload", (e) => { if (Sync.queue.length || Sync.current) { e.preventDefault(); e.returnValue = ""; } });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) Sync.poll(); });
-window.addEventListener("online", () => { Sync.flush(); Sync.poll(); });
+window.addEventListener("online", () => { Sync.fails = 0; Sync.flush(); Sync.poll(); });
 
 function applyServer(d) {
   if (!d) return;
@@ -311,7 +324,7 @@ function applyServer(d) {
 }
 function handleApiError(e, quiet) {
   if (e && e.status === 401) { Sync.stop(); S.me = null; sheet = null; renderSheet(); S.auth.firstUser = false; showAuth("name", e.message); return; }
-  if (e && e.status === 0) { if (!S.stale) { S.stale = true; render(); } if (!quiet) toast(e.message); return; }
+  if (e && (e.status === 0 || (e.status === 409 && e.body && e.body.retry))) { if (e.status === 0 && !S.stale) { S.stale = true; render(); } if (!quiet) toast(e.message); return; }
   if (!quiet) toast((e && e.message) || "No se ha podido guardar.");
 }
 
@@ -1254,8 +1267,9 @@ const A = {
   async mdelDo() { const id = sheet.f.id; closeSheet(); await Store.delMatch(id); },
   async allPlay(d) {
     const v = d.v === "1";
-    const changed = Object.values(S.players).filter(p => p.playsToday !== v);
-    for (const p of changed) await Store.putPlayer({ ...p, playsToday: v });
+    const changed = Object.values(S.players).filter(p => p.playsToday !== v).map(p => ({ ...p, playsToday: v }));
+    if (!changed.length) return;
+    await Store.run(changed.map(p => ({ op: "set", path: "players/" + p.id, data: bodyOf(p) })), () => changed.forEach(p => S.players[p.id] = p));
   },
   newPlayer() { openPlayer(null); },
   editPlayer(d) { const p = S.players[d.id]; if (p) openPlayer(p); },
